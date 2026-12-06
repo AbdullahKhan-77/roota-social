@@ -1,0 +1,64 @@
+{
+  "_note": "Background music, all CC0 1.0 (public domain) from the FreePD archive (github.com/0lhi/FreePD). Each file is a 60 s excerpt. 'formats' = which post formats use the track; videos rotate through the matching tracks. Add your own files here and list them below.",
+  "tracks": [
+    {
+      "file": "3 am West End.mp3",
+      "formats": [
+        "crash_fix",
+        "hook",
+        "explainer"
+      ],
+      "mood": "late-night, steady electronic"
+    },
+    {
+      "file": "Circuit.mp3",
+      "formats": [
+        "crash_fix",
+        "hook",
+        "explainer"
+      ],
+      "mood": "techy, driving"
+    },
+    {
+      "file": "Beat Thee.mp3",
+      "formats": [
+        "crash_fix",
+        "hook",
+        "carousel"
+      ],
+      "mood": "mid-tempo beat"
+    },
+    {
+      "file": "Arpent.mp3",
+      "formats": [
+        "stat",
+        "carousel",
+        "explainer"
+      ],
+      "mood": "arpeggiated synth"
+    },
+    {
+      "file": "Blippy Trance.mp3",
+      "formats": [
+        "stat",
+        "carousel"
+      ],
+      "mood": "light, pulsing"
+    },
+    {
+      "file": "Study and Relax.mp3",
+      "formats": [
+        "note"
+      ],
+      "mood": "calm, warm"
+    },
+    {
+      "file": "Screen Saver.mp3",
+      "formats": [
+        "note",
+        "stat"
+      ],
+      "mood": "soft ambient"
+    }
+  ]
+}
