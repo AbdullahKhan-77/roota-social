@@ -1,0 +1,455 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+{% include "_brand.css.j2" %}
+:root{--paper:#F5F4F0;--paper2:#ECEBE6;--ink:#0B0C0C;--ink2:#3A3F3E;--deep:#0E9F5A;--mint:#BFF5D9;--W:{{ W }}px;--H:{{ H }}px}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--paper);color:var(--ink)}
+.layer{position:absolute;inset:0}
+#bg{z-index:0;overflow:hidden;background:var(--paper)}
+#bg .haze{position:absolute;border-radius:50%;filter:blur(90px)}
+#gl{position:absolute;inset:0;z-index:20;pointer-events:none}
+.stage{z-index:10}
+.scene{position:absolute;inset:0;visibility:hidden}
+.grain{z-index:60;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.chrome{position:absolute;z-index:50;left:{{ 70 if landscape else 64 }}px;top:{{ 56 if landscape else 150 }}px;display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:34px;letter-spacing:.01em;color:var(--ink)}
+.chrome svg{width:38px;height:38px}
+.chrome svg .m-dot{fill:var(--ink)}
+
+/* ---------- kinetic type (sentence case, soft blur-in like the reference) ---------- */
+.kt{position:absolute;font-family:var(--body);font-weight:500;letter-spacing:-.025em;line-height:1.05;color:var(--ink);white-space:nowrap}
+.kt .wd{display:inline-block;margin-right:.24em;will-change:transform,filter,opacity}
+.kt .hl{color:var(--deep)}
+.vline{position:absolute;width:3px;background:var(--ink);transform-origin:top}
+.caret{display:inline-block;width:.06em;height:.9em;background:var(--ink);margin-left:.04em;vertical-align:-.08em}
+
+/* ---------- devices ---------- */
+.phone{position:absolute;border-radius:86px;background:#0E0F0F;padding:16px;box-shadow:0 60px 120px -40px rgba(20,30,25,.45),0 0 0 2px #2A2D2C inset;transform-style:preserve-3d}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:70px;overflow:hidden;background:#0B0C0C}
+.phone .island{position:absolute;left:50%;top:22px;width:150px;height:42px;margin-left:-75px;border-radius:30px;background:#000;z-index:5}
+.monitor{position:absolute;transform-style:preserve-3d}
+.monitor .bezel{position:relative;border-radius:26px;background:#0E0F0F;padding:18px 18px 44px;box-shadow:0 70px 140px -50px rgba(20,30,25,.5)}
+.monitor .scr{position:relative;width:1280px;height:800px;border-radius:10px;overflow:hidden;background:#0B0C0C;transform-origin:0 0}
+.monitor .neck{width:180px;height:110px;margin:0 auto;background:linear-gradient(#D9D8D3,#C9C8C2);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.monitor .foot{width:360px;height:16px;margin:0 auto;border-radius:8px;background:#C3C2BC}
+
+/* ---------- Roota app (concept UI, dark like the website) ---------- */
+.app{position:absolute;inset:0;display:flex;font-family:var(--body);color:var(--text);background:#0B0C0C}
+.app .side{width:230px;border-right:1px solid #1F2322;padding:26px 18px;display:flex;flex-direction:column;gap:6px}
+.app .side .lg{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:26px;margin:0 8px 22px}
+.app .side .lg svg{width:28px;height:28px}
+.app .nav{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:17px;color:#9BA19F}
+.app .nav.on{background:#161918;color:var(--text)}
+.app .nav .soon{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;border:1px solid #3A3F3E;padding:2px 6px;border-radius:5px;color:#8C9391}
+.app .main{flex:1;padding:28px 32px;position:relative;overflow:hidden}
+.app h4{font-size:24px;font-weight:600;display:flex;align-items:center;gap:12px}
+.app h4 .env{font-family:var(--mono);font-size:13px;color:var(--accent);border:1px solid #1E4D35;background:#0F1F17;padding:3px 8px;border-radius:6px;font-weight:400}
+.app .ex{position:absolute;right:30px;top:30px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#8C9391;border:1px solid #3A3F3E;padding:4px 8px}
+.app .thead,.app .row{display:grid;grid-template-columns:1fr 170px 110px 90px;align-items:center;gap:12px;padding:0 16px}
+.app .thead{margin-top:24px;height:38px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:#6E7573;text-transform:uppercase}
+.app .row{height:84px;border-top:1px solid #1C201F;font-size:17px;border-radius:12px}
+.app .row b{font-weight:600;display:block}
+.app .row small{font-family:var(--mono);font-size:13px;color:#8C9391}
+.app .row .sig{color:var(--bad);font-family:var(--mono);font-size:13px}
+.app .row .new{font-family:var(--mono);font-size:12px;color:#0B0C0C;background:var(--accent);padding:3px 8px;border-radius:6px;justify-self:start}
+.app .row.sel{background:#141917;box-shadow:inset 3px 0 0 var(--accent)}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:660px;background:#111313;border-left:1px solid #232726;padding:30px 32px;box-shadow:-40px 0 80px rgba(0,0,0,.5)}
+.drawer .t{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:#8C9391;text-transform:uppercase}
+.drawer h5{font-size:25px;font-weight:600;margin-top:8px;line-height:1.25}
+.drawer h5 em{font-style:normal;color:var(--bad);font-family:var(--mono);font-size:20px}
+.ev{margin-top:20px;border:1px solid #232726;border-radius:14px;overflow:hidden}
+.ev div{display:grid;grid-template-columns:150px 1fr;padding:12px 16px;border-top:1px solid #1E2221;font-family:var(--mono);font-size:15px}
+.ev div:first-child{border-top:0}
+.ev span{color:#8C9391;text-transform:uppercase;font-size:12px;letter-spacing:.1em;align-self:center}
+.why{margin-top:18px;font-size:17px;line-height:1.5;color:#C9CECC}
+.why code{font-family:var(--mono);background:#1C201F;padding:1px 6px;border-radius:5px;font-size:15px;color:var(--text)}
+.askbtn{margin-top:20px;display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#06140C;font-weight:600;font-size:17px;padding:13px 20px;border-radius:12px}
+.fix{margin-top:18px;background:#070808;border:1px solid #1E2221;border-radius:12px;padding:12px 0;font-family:var(--mono);font-size:15px}
+.fix div{white-space:pre;padding:2px 16px;min-height:1.5em}
+.fix .m{color:var(--bad-soft);background:rgba(236,94,84,.08)}.fix .p{color:var(--accent-soft);background:rgba(52,226,138,.07)}
+.cost{margin-top:14px;font-family:var(--mono);font-size:13px;color:#8C9391;display:flex;gap:14px;flex-wrap:wrap}
+.cost b{color:var(--accent);font-weight:400}
+/* phone screens */
+.ps{position:absolute;inset:0;padding:92px 34px 40px;font-family:var(--body);color:var(--text)}
+.ps .clock{text-align:center;font-family:var(--display);font-weight:800;font-size:150px;line-height:.9;margin-top:40px}
+.ps .date{text-align:center;font-size:22px;color:#C9CECC;margin-top:10px}
+.nt{background:rgba(30,33,32,.92);border-radius:28px;padding:20px 22px;margin-top:40px;backdrop-filter:blur(10px)}
+.nt .h{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.02em}
+.nt .h .d{width:26px;height:26px;border-radius:7px;background:rgba(236,94,84,.18);display:grid;place-items:center}
+.nt .h .d::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.nt .h .tm{margin-left:auto;font-weight:400;color:#8C9391;text-transform:none}
+.nt .b{margin-top:8px;font-size:18px;line-height:1.4}
+.nt .b .r{color:var(--bad);font-family:var(--mono);font-size:15px}
+.nt.ok{border:1.5px solid rgba(52,226,138,.6);background:rgba(16,24,20,.95)}
+.nt.ok .h svg{width:26px;height:26px}
+.nt .tag{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#8C9391;border:1px solid #3A3F3E;padding:3px 7px;border-radius:5px}
+.set h6{font-size:30px;font-weight:600;margin-top:20px}
+.set .grp{margin-top:22px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#6E7573;text-transform:uppercase}
+.opt{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-top:10px;border-radius:16px;background:#141716;font-size:19px}
+.opt i{width:22px;height:22px;border-radius:50%;border:2px solid #4A504E;flex:none;display:grid;place-items:center}
+.opt.on{background:#10221A;box-shadow:inset 0 0 0 1.5px rgba(52,226,138,.6)}
+.opt.on i{border-color:var(--accent)} .opt.on i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.opt small{margin-left:auto;font-family:var(--mono);font-size:12px;color:#8C9391}
+.kv{display:flex;justify-content:space-between;padding:14px 18px;margin-top:10px;border-radius:16px;background:#141716;font-size:17px}
+.kv b{color:var(--accent);font-weight:600}
+
+/* ---------- collage ring ---------- */
+.ringwrap{position:absolute;left:50%;top:50%;width:0;height:0;perspective:1600px}
+.ring{position:absolute;transform-style:preserve-3d}
+.card{position:absolute;width:300px;margin-left:-150px;margin-top:-90px;border-radius:20px;padding:18px 20px;font-family:var(--mono);font-size:15px;line-height:1.5;backface-visibility:visible;box-shadow:0 30px 60px -25px rgba(20,30,25,.35)}
+.card.dk{background:#111313;color:#C3C8C6}.card.lt{background:#fff;color:var(--ink);border:1px solid #E2E1DB}
+.card .r{color:var(--bad)}.card .g{color:var(--deep)}
+.card .h{font-family:var(--body);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+
+/* ---------- logo + CTA ---------- */
+.word{position:absolute;left:0;right:0;text-align:center;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.01em;color:var(--ink);line-height:1}
+.cta{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:28px}
+.cta .btn{display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:var(--paper);font-family:var(--body);font-weight:600;font-size:40px;padding:26px 48px;border-radius:999px}
+.cta .url{font-family:var(--mono);font-size:28px;color:var(--ink2);letter-spacing:.06em}
+.note{position:absolute;font-family:var(--mono);font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+#cursor{position:absolute;z-index:35;width:44px;height:44px;left:0;top:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.ripple{position:absolute;z-index:34;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid var(--accent);opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script src="/vendor/gsap/gsap.min.js"></script>
+</head>
+<body>
+<div class="layer" id="bg"></div>
+<div class="layer stage" id="stage"></div>
+<canvas id="gl" width="{{ W }}" height="{{ H }}"></canvas>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2.5 20 12l-7 1.6L9.5 21z" fill="#fff" stroke="#0B0C0C" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<div class="ripple" id="ripple"></div>
+<div class="chrome">{% include "_logo.svg.j2" %}<span>{{ brand.name }}</span></div>
+<div class="layer grain"></div>
+<script>window.SPEC = {{ spec_json|safe }}; window.BRAND = {{ brand_json|safe }};</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const S = window.SPEC, B = window.BRAND, W = {{ W }}, H = {{ H }}, LAND = W > H;
+const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const stage = document.getElementById('stage'), bg = document.getElementById('bg');
+const LOGO_SVG = document.querySelector('.chrome svg').outerHTML;
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+const cues = [];
+const scenes = {};
+const scene = name => { const s = $('div', 'scene', stage); scenes[name] = s; return s; };
+const show = (n, at) => tl.set(scenes[n], { visibility: 'visible' }, at);
+const hide = (n, at) => tl.set(scenes[n], { visibility: 'hidden' }, at);
+
+/* ---------------- background haze (soft green / mint fog, slowly drifting) ---------------- */
+const hz = [[0.15, 1.02, 0.9, '#BFF5D9'], [0.75, 1.08, 1.0, '#D6F7E6'], [0.95, 0.15, 0.6, '#E8F6EE'], [0.45, 1.15, 0.8, '#9DEBC4']].map(([x, y, s, c]) => {
+  const e = $('div', 'haze', bg); const d = Math.max(W, H) * s * 0.75;
+  Object.assign(e.style, { width: d + 'px', height: d + 'px', left: (x * W - d / 2) + 'px', top: (y * H - d / 2) + 'px', background: c, opacity: 0.85 });
+  return e; });
+const HZ = { t: 0 };
+
+/* ---------------- kinetic text helpers ---------------- */
+const FS = LAND ? 104 : 92;
+function words(parent, text, hl, x, y, size = FS, align = 'center') {
+  const k = $('div', 'kt', parent); k.style.fontSize = size + 'px';
+  const hs = new Set((hl || '').toLowerCase().split(/\s+/).filter(Boolean).map(w => w.replace(/[^a-z0-9']/g, '')));
+  text.split(' ').forEach(w => $('span', 'wd' + (hs.has(w.toLowerCase().replace(/[^a-z0-9']/g, '')) ? ' hl' : ''), k, w));
+  k.style.left = x + 'px'; k.style.top = y + 'px';
+  k.style.transform = align === 'center' ? 'translate(-50%,-50%)' : 'translate(0,-50%)';
+  return k;
+}
+function blurIn(k, at, stagger = 0.13, dir = 1) {
+  const ws = k.querySelectorAll('.wd');
+  tl.fromTo(ws, { opacity: 0, x: -70 * dir, filter: 'blur(16px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.9, stagger, immediateRender: true }, at);
+  return at + stagger * ws.length + 0.5;
+}
+function blurOut(k, at) { tl.to(k.querySelectorAll('.wd'), { opacity: 0, x: 60, filter: 'blur(14px)', duration: 0.45, stagger: 0.03, ease: 'power2.in' }, at); }
+function typewriter(k, text, at, cps = 14) {   // "Make|" style
+  const span = k.querySelector('.wd'); const P = { n: 0 }; span.textContent = ''; span.dataset.full = text;
+  typers.push({ span, P }); tl.to(P, { n: text.length, duration: text.length / cps, ease: 'none' }, at);
+  for (let i = 0; i < text.length; i += 2) cues.push([at + i / cps, 'type']);
+  return at + text.length / cps;
+}
+const typers = [];
+function vline(parent, x, y0, h, at, dur = 0.7) {
+  const l = $('div', 'vline', parent); Object.assign(l.style, { left: x + 'px', top: y0 + 'px', height: h + 'px' });
+  tl.fromTo(l, { scaleY: 0, transformOrigin: 'top' }, { scaleY: 1, duration: dur * 0.5, ease: 'power3.inOut', immediateRender: true }, at)
+    .to(l, { scaleY: 0, transformOrigin: 'bottom', duration: dur * 0.5, ease: 'power3.inOut' }, at + dur * 0.5);
+}
+
+/* ---------------- cursor ---------------- */
+const cur = document.getElementById('cursor'), rip = document.getElementById('ripple');
+const C = { x: W * 1.1, y: H * 0.8, o: 0 };
+function moveTo(x, y, at, dur = 0.9) { tl.to(C, { x, y, duration: dur, ease: 'power3.inOut' }, at); }
+function click(at) {
+  tl.to(C, { s: 0.85, duration: 0.08, ease: 'power2.in' }, at).to(C, { s: 1, duration: 0.15, ease: 'power2.out' }, at + 0.08);
+  tl.fromTo(rip, { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 1.4, duration: 0.6, ease: 'power2.out', immediateRender: false }, at);
+  cues.push([at, 'tick']);
+}
+C.s = 1;
+const OB = { k: 0, m: 0 };   // k: 0 hidden..1 shown; m: 0 = intro layout, 1 = edge layout (logo/CTA)
+const EDGE = LAND ? [[0.08,0.16],[0.93,0.14],[0.06,0.85],[0.95,0.86],[0.14,0.5],[0.86,0.48],[0.3,0.1],[0.93,0.64]]
+                  : [[0.12,0.1],[0.9,0.12],[0.08,0.94],[0.92,0.92],[0.1,0.5],[0.92,0.46],[0.5,0.97],[0.75,0.06]];
+const FLAG = { sel: 0, opt: 0 };
+const FOL = [];   // {el, P:{k}} : cursor eases toward the element's live on-screen position
+function follow(el, at, dur = 0.9, hold = 1.0, ax = 0.5, ay = 0.55) { const P = { k: 0 }; FOL.push({ el, P, ax, ay });
+  tl.to(P, { k: 1, duration: dur, ease: 'power3.inOut' }, at).set(P, { k: 0 }, at + dur + hold); return at + dur; }
+
+/* ================= S1 intro: phone at 3:07 + title ================= */
+const s1 = scene('intro');
+const PH = LAND ? { w: 470, h: 960, x: W * 0.66, y: H * 0.56 } : { w: 560, h: 1150, x: W * 0.5, y: H * 0.6 };
+function phone(parent, conf) {
+  const p = $('div', 'phone', parent); Object.assign(p.style, { width: conf.w + 'px', height: conf.h + 'px', left: (conf.x - conf.w / 2) + 'px', top: (conf.y - conf.h / 2) + 'px' });
+  $('div', 'island', p); const scr = $('div', 'scr', p); return [p, scr]; }
+const [ph1, scr1] = phone(s1, PH);
+const ps1 = $('div', 'ps', scr1);
+$('div', 'clock', ps1, '3:07'); $('div', 'date', ps1, 'Tuesday · ' + S.service);
+const alert1 = $('div', 'nt', ps1); alert1.innerHTML = `<div class="h"><span class="d"></span>On-call alert<span class="tm">now</span></div><div class="b">${S.service} crashed<br><span class="r">${S.signal}</span></div>`;
+const t1 = words(s1, B.name, '', LAND ? W * 0.08 : W * 0.5, LAND ? H * 0.42 : H * 0.17, LAND ? 230 : 190, LAND ? 'left' : 'center');
+t1.style.fontFamily = 'var(--display)'; t1.style.fontWeight = 800; t1.style.textTransform = 'uppercase'; t1.style.letterSpacing = '.01em';
+const t1b = words(s1, S.intro_sub, '', LAND ? W * 0.08 : W * 0.5, LAND ? H * 0.58 : H * 0.245, 44, LAND ? 'left' : 'center'); t1b.style.color = 'var(--ink2)';
+show('intro', 0);
+tl.fromTo(ph1, { y: 260, rotateX: 18, rotateZ: -6, opacity: 0 }, { y: 0, rotateX: 0, rotateZ: 0, opacity: 1, duration: 1.4, immediateRender: true }, 0);
+tl.fromTo(alert1, { y: -80, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.6)', immediateRender: true }, 1.0);
+tl.to(alert1, { keyframes: { x: [0, -10, 9, -6, 4, 0] }, duration: 0.45, ease: 'none' }, 1.15);
+cues.push([1.0, 'alert']);
+tl.fromTo(t1.querySelectorAll('.wd'), { opacity: 0, y: 40, filter: 'blur(18px)', letterSpacing: '.2em' }, { opacity: 1, y: 0, filter: 'blur(0px)', letterSpacing: '.01em', duration: 1.2, immediateRender: true }, 0.35);
+blurIn(t1b, 0.9, 0.07);
+tl.to([ph1, t1, t1b], { opacity: 0, y: -60, filter: 'blur(12px)', duration: 0.5, ease: 'power2.in' }, 3.7);
+hide('intro', 4.25);
+
+/* ================= S2 kinetic statement ================= */
+const s2 = scene('kinetic');
+let t = 4.2; show('kinetic', t);
+const k2a = words(s2, S.line1, S.line1_hl, W / 2, H * 0.5);
+let e2 = blurIn(k2a, t + 0.15);
+vline(s2, W * (LAND ? 0.76 : 0.82), H * 0.18, H * 0.34, t + 0.2);
+vline(s2, W * (LAND ? 0.42 : 0.3), H * 0.56, H * 0.3, t + 0.9);
+blurOut(k2a, e2 + 0.6);
+const k2b = words(s2, S.line2, S.line2_hl, W / 2, H * 0.5);
+let e2b = blurIn(k2b, e2 + 1.0, 0.12);
+blurOut(k2b, e2b + 0.6);
+const k2c = words(s2, '', '', W / 2, H * 0.5); $('span', 'wd', k2c); k2c.querySelector('.wd').remove(); k2c.innerHTML = '<span class="wd"></span><span class="caret"></span>';
+const typeAt = e2b + 1.0;
+const e2c = typewriter(k2c, S.line3, typeAt, 16);
+tl.fromTo(k2c, { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: true }, typeAt - 0.05);
+tl.to(k2c, { opacity: 0, filter: 'blur(12px)', duration: 0.35, ease: 'power2.in' }, e2c + 0.6);
+hide('kinetic', e2c + 1.0);
+
+/* ================= S3 collage ring ================= */
+t = e2c + 1.0; const s3 = scene('collage'); show('collage', t);
+const rw = $('div', 'ringwrap', s3), ring = $('div', 'ring', rw);
+const CARDS = [
+  ['dk', '<div class="h">core dump</div>core.32891 · 1.8 GB'], ['lt', '<div class="h">On-call</div><span class="r">● orders-api crashed</span>'],
+  ['dk', 'rip 0x55d0c41a9f3e<br>rdi <span class="r">0x0</span>'], ['lt', '#0 ConnectionPool::acquire()<br>#1 OrderRepo::find()'],
+  ['dk', '<span class="r">SIGSEGV</span> at 0x60b82188d451'], ['lt', '<div class="h">#incidents</div>"anyone seen this before?"'],
+  ['dk', 'frame #3 ?? (inlined)<br>symbols: stripped'], ['lt', '<div class="h">Repro</div>works on my machine ✓'],
+  ['dk', 'mov rax, [rdi+0x18]'], ['lt', '<div class="h">minidump</div>a17c…3f.dmp'],
+];
+const R = LAND ? 620 : 470;
+const cards = CARDS.map(([c, h], i) => { const e = $('div', 'card ' + c, ring); e.innerHTML = h;
+  e.style.transform = `rotateY(${i * 36}deg) translateZ(${R}px) translateY(${(i % 3 - 1) * 90}px)`; return e; });
+const k3 = words(s3, S.line4, S.line4_hl, W / 2, H * 0.5, LAND ? 96 : 86); k3.style.zIndex = 5;
+const RG = { ry: -30, rx: -10 };
+tl.fromTo(cards, { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.05, immediateRender: true }, t);
+tl.fromTo(RG, { ry: -60 }, { ry: 90, duration: 4.4, ease: 'power1.inOut', immediateRender: true }, t);
+const e3 = blurIn(k3, t + 0.5, 0.12);
+tl.to(cards, { opacity: 0, duration: 0.4, ease: 'power2.in' }, t + 4.0); blurOut(k3, t + 3.9);
+hide('collage', t + 4.45);
+
+/* ================= S4 3D logo reveal (WebGL) ================= */
+t = t + 4.45; const s4 = scene('logo'); show('logo', t);
+const G = { on: 0, ry: -1.5, rx: 0.3, s: 0.3, x: 0, y: 0.2 };
+tl.set(OB, { m: 1 }, t - 0.05);
+tl.set(G, { on: 1 }, t).fromTo(G, { ry: -1.5, s: 0.3 }, { ry: -0.15, rx: 0.12, s: 1, duration: 1.8, immediateRender: false }, t);
+const w4 = $('div', 'word', s4, B.name); w4.style.fontSize = (LAND ? 170 : 160) + 'px'; w4.style.top = (LAND ? H * 0.69 : H * 0.62) + 'px';
+tl.fromTo(w4, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.0, ease: 'expo.inOut', immediateRender: true }, t + 0.8);
+const k4 = words(s4, S.meet_line, S.meet_hl, W / 2, LAND ? H * 0.84 : H * 0.72, 46); k4.style.color = 'var(--ink2)';
+blurIn(k4, t + 1.4, 0.06);
+cues.push([t + 0.2, 'swell'], [t + 0.9, 'pop']);
+tl.to(G, { s: 0.2, ry: 1.2, duration: 0.5, ease: 'power3.in' }, t + 3.2).set(G, { on: 0 }, t + 3.7);
+tl.to([w4, k4], { opacity: 0, filter: 'blur(10px)', duration: 0.4, ease: 'power2.in' }, t + 3.2);
+hide('logo', t + 3.75);
+
+/* ================= S5 monitor: dashboard use case ================= */
+t = t + 3.75; const s5 = scene('dash'); show('dash', t);
+const MS = LAND ? 0.82 : 0.66;   // monitor scale
+const mon = $('div', 'monitor', s5); const bez = $('div', 'bezel', mon); const mscr = $('div', 'scr', bez);
+$('div', 'neck', mon); $('div', 'foot', mon);
+const monW = (1280 + 36) * MS, monH = (800 + 62 + 126) * MS;
+Object.assign(mon.style, { left: (W / 2 - monW / 2) + 'px', top: (LAND ? H * 0.53 : H * 0.55) - monH / 2 + 'px', transform: `scale(${MS})`, transformOrigin: '0 0' });
+const app = $('div', 'app', mscr);
+const side = $('div', 'side', app); side.innerHTML = `<div class="lg">${LOGO_SVG}<span>${B.name}</span></div>
+  <div class="nav on">● Crashes</div><div class="nav">Integrations</div><div class="nav">Your AI</div><div class="nav">Night Guard <span class="soon">SOON</span></div><div class="nav">Settings</div>`;
+const main = $('div', 'main', app);
+main.innerHTML = `<h4>Crashes <span class="env">${S.service} · prod</span></h4><span class="ex">EXAMPLE</span>
+  <div class="thead"><span>Crash</span><span>Service</span><span>Events</span><span></span></div>`;
+const rows = S.crashes.map((c, i) => { const r = $('div', 'row', main);
+  r.innerHTML = `<div><b>${c.title}</b><span class="sig">${c.sig}</span></div><small>${c.svc}</small><small>${c.n}</small>${i === 0 ? '<span class="new">NEW</span>' : '<span></span>'}`; return r; });
+const drawer = $('div', 'drawer', main);
+drawer.innerHTML = `<div class="t">Why it crashed</div><h5>${S.crashes[0].title} <em>${S.crashes[0].sig}</em></h5>
+  <div class="ev">${S.evidence.map(e => `<div><span>${e.k}</span><b>${e.v}</b></div>`).join('')}</div>
+  <div class="why">${S.root_cause_html}</div><div class="askbtn">✦ Ask your AI for a fix</div>
+  <div class="fix">${S.diff.map(d => `<div class="${d.op === '-' ? 'm' : 'p'}" data-full="${(d.op === '-' ? '- ' : '+ ') + d.code.replace(/"/g, '&quot;')}"></div>`).join('')}</div>
+  <div class="cost"><span><b>●</b> ${S.ai_provider} · your key</span><span>${S.tokens}</span><span>code never leaves your servers</span></div>`;
+const evEls = drawer.querySelectorAll('.ev div'), why = drawer.querySelector('.why'), ask = drawer.querySelector('.askbtn'),
+      fixEls = [...drawer.querySelectorAll('.fix div')], cost = drawer.querySelector('.cost');
+const k5 = words(s5, S.case1, S.case1_hl, W / 2, LAND ? H * 0.12 : H * 0.2, LAND ? 64 : 62);
+// device enters tilted, settles, then the camera pushes into the screen
+tl.fromTo(mon, { opacity: 0, y: 200, rotateX: 22 }, { opacity: 1, y: 0, rotateX: 0, duration: 1.4, immediateRender: true }, t);
+blurIn(k5, t + 0.3, 0.08);
+tl.fromTo(rows, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.12, immediateRender: true }, t + 0.8);
+// map a point in screen-local px to page px
+const scrX = px => (W / 2 - monW / 2) + (18 + px) * MS, scrY = py => ((LAND ? H * 0.53 : H * 0.55) - monH / 2) + (18 + py) * MS;
+tl.set(C, { x: W * 0.95, y: H * 0.95 }, t);
+tl.to(C, { o: 1, duration: 0.3 }, t + 1.4);
+follow(rows[0], t + 1.5, 1.0, 0.6, 0.45, 0.5); click(t + 2.6);
+tl.set(FLAG, { sel: 1 }, t + 2.62);
+tl.fromTo(drawer, { xPercent: 105 }, { xPercent: 0, duration: 0.8, immediateRender: true }, t + 2.7); cues.push([t + 2.7, 'ping']);
+// push in on the drawer
+const PUSH = LAND ? 1.55 : 1.75;
+const S2 = MS * PUSH, monLeft = W / 2 - monW / 2, monTop = (LAND ? H * 0.53 : H * 0.55) - monH / 2;
+const pushX = (W - 40) - (18 + 1280) * S2 - monLeft, pushY = (LAND ? H * 0.06 : H * 0.2) - (18 + 40) * S2 - monTop + 40;
+tl.to(mon, { scale: S2, x: pushX, y: pushY, duration: 1.6, ease: 'power3.inOut' }, t + 3.2);
+tl.to(k5, { opacity: 0, filter: 'blur(10px)', duration: 0.4 }, t + 3.0);
+tl.fromTo(evEls, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, stagger: 0.25, immediateRender: true }, t + 3.6);
+S.evidence.forEach((_, i) => cues.push([t + 3.6 + i * 0.25, 'row']));
+tl.fromTo(why, { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: true }, t + 4.5);
+tl.fromTo([ask, ...fixEls.map(f => f.parentElement)], { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: true }, t + 5.0);
+// cursor follows the push: we keep it in page space and move it to where the button now sits
+follow(ask, t + 5.0, 0.9, 3.4, 0.5, 0.6); click(t + 6.0);
+tl.to(ask, { scale: 0.96, duration: 0.08, yoyo: true, repeat: 1 }, t + 6.0);
+fixEls.forEach((f, i) => { const P = { n: 0 }; typers.push({ span: f, P, full: f.dataset.full });
+  tl.to(P, { n: f.dataset.full.length, duration: f.dataset.full.length / 30, ease: 'none' }, t + 6.3 + i * 0.9);
+  for (let c = 0; c < f.dataset.full.length; c += 3) cues.push([t + 6.3 + i * 0.9 + c / 30, 'type']); });
+tl.fromTo(cost, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, immediateRender: true }, t + 8.6); cues.push([t + 8.6, 'success']);
+tl.to(C, { o: 0, duration: 0.3 }, t + 9.2);
+tl.to(mon, { opacity: 0, scale: MS * PUSH * 1.08, filter: 'blur(14px)', duration: 0.5, ease: 'power2.in' }, t + 10.6);
+hide('dash', t + 11.15);
+
+/* ================= S6 phone: your servers, your AI + morning brief ================= */
+t = t + 11.15; const s6 = scene('phone2'); show('phone2', t);
+const PH2 = LAND ? { w: 470, h: 960, x: W * 0.68, y: H * 0.55 } : { w: 560, h: 1150, x: W * 0.5, y: H * 0.6 };
+const [ph2, scr2] = phone(s6, PH2);
+const ps2 = $('div', 'ps set', scr2);
+ps2.innerHTML = `<h6>Your AI</h6><div class="grp">Model provider</div>${S.providers.map((p, i) => `<div class="opt" data-i="${i}"><i></i>${p}${i === S.providers.length - 1 ? '<small>on-prem</small>' : ''}</div>`).join('')}
+  <div class="grp">Where Roota runs</div><div class="kv"><span>Deployment</span><b>Self-hosted · Docker</b></div><div class="kv"><span>Code sent to third parties</span><b>Never</b></div>`;
+const opts = ps2.querySelectorAll('.opt');
+const brief = $('div', 'nt ok', scr2); Object.assign(brief.style, { position: 'absolute', left: '24px', right: '24px', top: '70px' });
+brief.innerHTML = `<div class="h">${LOGO_SVG}Roota · morning brief<span class="tm">9:00</span></div><div class="b">${S.brief}</div><span class="tag">NIGHT GUARD · IN DEVELOPMENT</span>`;
+const k6 = words(s6, S.case2, S.case2_hl, LAND ? W * 0.07 : W / 2, LAND ? H * 0.44 : H * 0.17, LAND ? 76 : 64, LAND ? 'left' : 'center');
+const k6b = words(s6, S.case2b, S.case2b_hl, LAND ? W * 0.07 : W / 2, LAND ? H * 0.58 : H * 0.235, LAND ? 76 : 64, LAND ? 'left' : 'center');
+if (LAND) { k6.style.whiteSpace = 'normal'; k6.style.width = (W * 0.5) + 'px'; k6b.style.whiteSpace = 'normal'; k6b.style.width = (W * 0.5) + 'px'; }
+tl.fromTo(ph2, { opacity: 0, y: 240, rotateY: -16 }, { opacity: 1, y: 0, rotateY: 0, duration: 1.3, immediateRender: true }, t);
+tl.fromTo(opts, { opacity: 0, x: 30 }, { opacity: 1, x: 0, stagger: 0.1, duration: 0.5, immediateRender: true }, t + 0.5);
+blurIn(k6, t + 0.4, 0.09);
+const optEl = opts[opts.length - 1];
+const phx = PH2.x - PH2.w / 2 + 16, phy = PH2.y - PH2.h / 2 + 16;
+tl.set(C, { x: W * 0.96, y: H * 0.98 }, t + 1.2).to(C, { o: 1, duration: 0.3 }, t + 1.3);
+follow(optEl, t + 1.4, 1.0, 1.4, 0.55, 0.55);
+click(t + 2.5); tl.set(FLAG, { opt: 1 }, t + 2.52);
+blurIn(k6b, t + 2.8, 0.09);
+tl.to(C, { o: 0, duration: 0.3 }, t + 3.4);
+tl.fromTo(brief, { y: -120, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.5)', immediateRender: true }, t + 4.4); cues.push([t + 4.4, 'ping']);
+tl.to(ph2, { scale: 1.12, y: LAND ? 60 : 120, duration: 2.6, ease: 'sine.inOut' }, t + 4.2);
+tl.to([ph2, k6, k6b], { opacity: 0, filter: 'blur(12px)', duration: 0.5, ease: 'power2.in' }, t + 7.0);
+hide('phone2', t + 7.55);
+
+/* ================= S7 scattered statement ================= */
+t = t + 7.55; const s7 = scene('scatter'); show('scatter', t);
+const k7a = words(s7, S.line5a, '', W * (LAND ? 0.3 : 0.45), H * 0.42, LAND ? 104 : 88);
+const k7b = words(s7, S.line5b, S.line5b_hl, W * (LAND ? 0.62 : 0.55), H * (LAND ? 0.58 : 0.53), LAND ? 104 : 88);
+blurIn(k7a, t + 0.1, 0.14); const e7 = blurIn(k7b, t + 0.9, 0.14);
+vline(s7, W * 0.5, H * 0.08, H * 0.3, t + 0.2);
+blurOut(k7a, e7 + 0.5); blurOut(k7b, e7 + 0.55);
+hide('scatter', e7 + 1.05);
+
+/* ================= S8 CTA ================= */
+t = e7 + 1.05; const s8 = scene('cta'); show('cta', t);
+const k8 = words(s8, '', '', W / 2, H * (LAND ? 0.34 : 0.36), LAND ? 150 : 128); k8.innerHTML = '<span class="wd"></span><span class="caret"></span>';
+const e8 = typewriter(k8, S.cta_line, t + 0.3, 12);
+tl.fromTo(k8, { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: true }, t + 0.25);
+const ctaB = $('div', 'cta', s8); ctaB.style.top = (H * (LAND ? 0.5 : 0.48)) + 'px';
+ctaB.innerHTML = `<span class="btn">${S.cta} <span>→</span></span><span class="url">${B.website}</span>`;
+tl.fromTo(ctaB, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: 'back.out(1.6)', immediateRender: true }, e8 + 0.2); cues.push([e8 + 0.2, 'cta']);
+const G2 = { at: e8 + 0.4 };
+tl.set(OB, { m: 1 }, t).fromTo(OB, { k: 0 }, { k: 1, duration: 1.2, ease: 'back.out(1.4)', immediateRender: false }, t + 0.2);
+const TOTAL = e8 + 3.4;
+tl.to({}, { duration: 0.01 }, TOTAL - 0.01);
+
+/* ================= WebGL clay objects + 3D logo ================= */
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const sc = new THREE.Scene();
+sc.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100); cam.position.set(0, 0, 20);
+const key = new THREE.DirectionalLight('#ffffff', 2.4); key.position.set(-5, 8, 10); sc.add(key);
+const fill = new THREE.DirectionalLight('#DFFBEA', 0.8); fill.position.set(6, -3, 6); sc.add(fill);
+const clay = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.48, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.6, sheenColor: new THREE.Color('#ffffff') });
+const mats = { green: clay(B.colors.accent), mint: clay('#BFF5D9'), cream: clay('#EDEBE3'), ink: clay('#1B1E1D'), white: clay('#FFFFFF') };
+const geos = [new RoundedBoxGeometry(1.3, 1.3, 1.3, 6, 0.32), new THREE.SphereGeometry(0.75, 48, 32), new THREE.TorusGeometry(0.68, 0.27, 32, 64),
+  new THREE.CapsuleGeometry(0.4, 0.9, 12, 24), new RoundedBoxGeometry(1.9, 0.5, 1.2, 6, 0.2)];
+const VW = 2 * Math.tan(THREE.MathUtils.degToRad(15)) * 20, VWW = VW * (W / H);   // visible height/width at z=0
+// clay objects: [geo, mat, x, y, z, scale] in screen fractions; appear in intro / logo / CTA
+const LAYOUT = LAND ? [
+  [0, 'green', 0.86, 0.22, 1, 1.0], [1, 'mint', 0.47, 0.78, 0, 0.9], [2, 'cream', 0.92, 0.72, 2, 1.0], [3, 'ink', 0.52, 0.2, -1, 0.9],
+  [1, 'green', 0.36, 0.3, -2, 0.55], [4, 'white', 0.8, 0.9, 1, 0.9], [2, 'green', 0.56, 0.55, -3, 0.6], [0, 'mint', 0.97, 0.45, -2, 0.7]
+] : [
+  [0, 'green', 0.84, 0.36, 1, 1.0], [1, 'mint', 0.16, 0.42, 0, 0.95], [2, 'cream', 0.85, 0.8, 2, 1.0], [3, 'ink', 0.14, 0.78, -1, 0.9],
+  [1, 'green', 0.3, 0.92, -2, 0.6], [4, 'white', 0.72, 0.95, 1, 0.9], [2, 'green', 0.12, 0.6, -3, 0.65], [0, 'mint', 0.9, 0.6, -2, 0.7]];
+const objs = LAYOUT.map(([g, m, fx, fy, z, s], i) => { const o = new THREE.Mesh(geos[g], mats[m]);
+  o.userData = { base: new THREE.Vector3((fx - 0.5) * VWW, (0.5 - fy) * VW, z), s, ph: i * 1.7 }; sc.add(o); return o; });
+tl.fromTo(OB, { k: 0 }, { k: 1, duration: 1.4, ease: 'back.out(1.4)', immediateRender: true }, 0.4).to(OB, { k: 0, duration: 0.5, ease: 'power2.in' }, 3.6);
+// 3D Roota mark on paper: green clay ring, ink dot, green chevron
+function rrect(x, y, w, h, r, hole) { const s = hole ? new THREE.Path() : new THREE.Shape(); s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+function capsule(x1, y1, x2, y2, r) { const a = Math.atan2(y2 - y1, x2 - x1), s = new THREE.Shape(); s.absarc(x2, y2, r, a - Math.PI / 2, a + Math.PI / 2, false); s.absarc(x1, y1, r, a + Math.PI / 2, a + 3 * Math.PI / 2, false); return s; }
+const ringS = rrect(-1.6, -1.6, 3.2, 3.2, 0.85); ringS.holes.push(rrect(-1.3, -1.3, 2.6, 2.6, 0.58, true));
+const ex = { depth: 0.42, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 5, curveSegments: 32 };
+const glossG = new THREE.MeshPhysicalMaterial({ color: B.colors.accent, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
+const glossI = new THREE.MeshPhysicalMaterial({ color: '#111312', roughness: 0.3, clearcoat: 1 });
+const logo = new THREE.Group();
+const dotS = new THREE.Shape(); dotS.absarc(-0.55, 0, 0.27, 0, Math.PI * 2, false);
+[[ringS, glossG], [dotS, glossI], [capsule(0.05, 0.5, 0.58, 0, 0.15), glossG], [capsule(0.58, 0, 0.05, -0.5, 0.15), glossG]].forEach(([s, m]) => {
+  const g = new THREE.ExtrudeGeometry(s, ex); g.translate(0, 0, -0.21); logo.add(new THREE.Mesh(g, m)); });
+sc.add(logo);
+// clay objects also orbit the logo scene and the CTA
+const LOGO_T = [scenes.logo, scenes.cta];
+
+function renderGL(time) {
+  const showObjs = OB.k > 0.001 || G.on > 0.5;
+  const k = Math.max(OB.k, G.on > 0.5 ? 1 : 0);
+  objs.forEach((o, i) => { const u = o.userData, f = Math.sin(time * 0.8 + u.ph);
+    const ex2 = (EDGE[i][0] - 0.5) * VWW, ey2 = (0.5 - EDGE[i][1]) * VW;
+    const bx = u.base.x + (ex2 - u.base.x) * OB.m, by = u.base.y + (ey2 - u.base.y) * OB.m, bz = u.base.z + (-3 - u.base.z) * OB.m;
+    o.visible = showObjs; o.position.set(bx, by + f * 0.18, bz);
+    o.rotation.set(time * 0.25 + u.ph, time * 0.35 + u.ph * 0.5, 0); o.scale.setScalar(Math.max(0.001, u.s * k)); });
+  logo.visible = G.on > 0.5;
+  logo.rotation.set(G.rx, G.ry + Math.sin(time * 0.9) * 0.04, 0); logo.scale.setScalar(G.s * (LAND ? 1 : 0.9));
+  logo.position.set(G.x, G.y + (LAND ? 0.9 : 1.4), 0);
+  renderer.render(sc, cam);
+}
+function applyDOM(time) {
+  let cx = C.x, cy = C.y;
+  for (const f of FOL) if (f.P.k > 0) { const r = f.el.getBoundingClientRect(); const tx = r.left + r.width * f.ax, ty = r.top + r.height * f.ay;
+    cx = cx + (tx - cx) * f.P.k; cy = cy + (ty - cy) * f.P.k; }
+  cur.style.opacity = C.o; cur.style.transform = `translate(${cx}px,${cy}px) scale(${C.s})`;
+  rip.style.left = (cx + 6) + 'px'; rip.style.top = (cy + 6) + 'px';
+  ring.style.transform = `rotateX(${RG.rx}deg) rotateY(${RG.ry}deg)`;
+  rows[0].classList.toggle('sel', FLAG.sel > 0.5); optEl.classList.toggle('on', FLAG.opt > 0.5);
+  typers.forEach(({ span, P, full }) => { const f = full || span.dataset.full; span.textContent = f.slice(0, Math.round(P.n)); });
+  hz.forEach((e, i) => { e.style.transform = `translate(${Math.sin(time * 0.15 + i) * 80}px, ${Math.cos(time * 0.12 + i * 2) * 50}px)`; });
+}
+window.__fit = () => {
+  document.querySelectorAll('.kt').forEach(k => { if (getComputedStyle(k).whiteSpace !== 'nowrap') return;
+    const typed = k.querySelector('[data-full]'); if (typed) typed.textContent = typed.dataset.full;   // measure the full typed text
+    const x = parseFloat(k.style.left), centered = k.style.transform.includes('-50%,');
+    const room = centered ? 2 * Math.min(x, W - x) : W - x;           // space available around its anchor
+    const maxW = Math.min(room, W) - (LAND ? 0.1 : 0.12) * W;
+    let fs = parseFloat(getComputedStyle(k).fontSize);
+    while (k.scrollWidth > maxW && fs > 30) { fs -= 2; k.style.fontSize = fs + 'px'; }
+    if (typed) typed.textContent = ''; });
+};
+window.__total = TOTAL; window.__cues = cues;
+window.__seek = time => { tl.seek(time); applyDOM(time); renderGL(time); };
+window.__ready = true; window.__seek(0);
+</script>
+</body></html>
