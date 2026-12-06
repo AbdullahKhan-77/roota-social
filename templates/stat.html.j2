@@ -1,0 +1,25 @@
+{% extends "base.html.j2" %}
+{% block style %}
+.wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:30px}
+.num{font-family:var(--display);font-weight:900;font-size:{{ number_size }}px;line-height:1;margin-top:10px;letter-spacing:-.01em;text-transform:uppercase}
+.num em{font-style:normal;color:var(--accent)}
+.label{font-size:76px;max-width:900px}
+.ctx{font-size:33px;line-height:1.45;color:var(--muted);max-width:860px}
+.bars{margin-top:18px;display:flex;flex-direction:column;gap:24px}
+.bar{display:grid;grid-template-columns:250px 1fr 130px;align-items:center;gap:24px;font-family:var(--mono);font-size:22px;color:var(--muted)}
+.bar .t{height:14px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:99px;background:#4A504E}
+.bar.us{color:var(--text)} .bar.us .t i{background:var(--accent)}
+.bar .val{text-align:right}
+.src{font-family:var(--mono);font-size:17px;color:#5A605E}
+{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="eyebrow kick">{{ v.kicker }}</div>
+  <div class="num">{{ v.number|accent_unit }}</div>
+  <div class="disp label">{{ v.label }}</div>
+  {% if v.context %}<p class="ctx">{{ v.context }}</p>{% endif %}
+  {% if v.bars %}<div class="bars">{% for b in v.bars %}<div class="bar{% if b.highlight %} us{% endif %}"><span>{{ b.label }}</span><span class="t"><i style="width:{{ b.pct }}%"></i></span><span class="val">{{ b.value }}</span></div>{% endfor %}</div>{% endif %}
+  {% if v.source %}<div class="src">{{ v.source }}</div>{% endif %}
+</div>
+{% endblock %}
