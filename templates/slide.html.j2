@@ -1,0 +1,37 @@
+{% extends "base.html.j2" %}
+{% block style %}
+.wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:38px}
+.cover h1,.cta h1{font-size:{{ headline_size }}px}
+.idx{font-family:var(--mono);font-size:26px;letter-spacing:.14em;color:var(--accent);display:flex;align-items:center;gap:18px}
+.idx b{font-family:var(--display);font-weight:900;font-size:150px;letter-spacing:0;line-height:.8;color:var(--accent)}
+.pt h2{font-size:{{ title_size }}px}
+.pt p{font-size:38px;line-height:1.42;color:var(--muted);max-width:880px}
+.pt .codeblk{font-size:{{ code_size|default(24) }}px;border:1px solid var(--border);border-radius:14px}
+.pt .codeblk .no{width:40px;color:#4B5150;flex:none}
+.cta .pillbtn{align-self:flex-start;font-size:40px;padding:28px 50px}
+.cta p{font-size:34px;color:var(--muted);line-height:1.45;max-width:860px}
+{% endblock %}
+{% block footer_right %}{% if s.type != 'cta' %}<span class="count">{{ page }} <i></i> SWIPE</span>{% else %}<span class="count">{{ page }}</span>{% endif %}{% endblock %}
+{% block body %}
+{% if s.type == 'cover' %}
+<div class="wrap cover">
+  <div class="eyebrow kick">{{ s.kicker }}</div>
+  <h1 class="disp">{{ s.headline|hl(s.highlight) }}</h1>
+  {% if s.subline %}<p class="sub">{{ s.subline }}</p>{% endif %}
+</div>
+{% elif s.type == 'point' %}
+<div class="wrap pt">
+  <div class="idx"><b>{{ '%02d' % s.n }}</b></div>
+  <h2 class="disp">{{ s.title|hl(s.highlight) }}</h2>
+  {% if s.body %}<p>{{ s.body }}</p>{% endif %}
+  {% if s.code %}<div class="codeblk">{% for line in s.code %}<div class="ln"><span class="no">{{ loop.index }}</span><span>{{ line|syntax(s.language|default('cpp')) }}</span></div>{% endfor %}</div>{% endif %}
+</div>
+{% else %}
+<div class="wrap cta">
+  <div class="eyebrow kick">{{ s.kicker|default(brand.eyebrow) }}</div>
+  <h1 class="disp">{{ s.headline|hl(s.highlight) }}</h1>
+  {% if s.body %}<p>{{ s.body }}</p>{% endif %}
+  <span class="pillbtn">{{ s.cta|default(brand.cta) }} <span>→</span></span>
+</div>
+{% endif %}
+{% endblock %}
