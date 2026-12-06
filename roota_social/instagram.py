@@ -13,7 +13,7 @@ GRAPH = "https://graph.instagram.com"
 class Instagram:
     def __init__(self) -> None:
         self.token = os.environ["INSTAGRAM_ACCESS_TOKEN"]
-        self.version = os.getenv("INSTAGRAM_API_VERSION", "v23.0")
+        self.version = (os.getenv("INSTAGRAM_API_VERSION") or "v23.0")
         self.base = f"{GRAPH}/{self.version}"
         self.user_id = os.getenv("INSTAGRAM_USER_ID") or self._me()
 
