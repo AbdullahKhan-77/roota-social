@@ -1,0 +1,309 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+{% include "_brand.css.j2" %}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+.a{animation-fill-mode:both}
+
+/* ---------- atmosphere: flat black like the website, soft light + grain ---------- */
+.bg{position:absolute;inset:0;z-index:0;background:radial-gradient(1400px 1200px at 20% 8%,#151717 0%,var(--bg) 62%)}
+.bg .orb{position:absolute;width:1200px;height:1200px;left:300px;top:500px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 7%,transparent),transparent 65%);animation:orb 18s ease-in-out infinite alternate}
+@keyframes orb{to{transform:translate(-260px,-180px)}}
+.grain{position:absolute;inset:0;z-index:60;pointer-events:none;opacity:.55;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .055 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* ---------- persistent chrome (Reels-safe: content lives between y=300 and y=1500) ---------- */
+.top{position:absolute;left:84px;right:84px;top:150px;z-index:30;display:flex;align-items:center;justify-content:space-between}
+.top .logo{font-size:50px}
+.top .eyebrow{font-size:21px}
+{% if first %}.top{animation:fadeIn .8s var(--ease) both;animation-delay:.1s}{% endif %}
+
+/* ---------- scene body + motivated transitions ---------- */
+.main{position:absolute;left:84px;right:84px;top:290px;bottom:400px;z-index:10;display:flex;flex-direction:column;justify-content:center;gap:44px}
+.main{animation:{% if not first %}enter .7s var(--ease) both{% else %}none{% endif %}{% if not last %},leave .5s var(--ease-in) both{% endif %};animation-delay:0s{% if not last %},{{ dur - 0.5 }}s{% endif %}}
+@keyframes enter{from{transform:translateY(140px)}to{transform:none}}
+@keyframes leave{to{transform:translateY(-160px);opacity:0;filter:blur(8px)}}
+.wipe{position:absolute;left:0;right:0;top:0;height:2100px;z-index:40;background:var(--bg2)}
+.wipe::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:var(--accent);box-shadow:0 0 60px 10px color-mix(in srgb,var(--accent) 40%,transparent)}
+.wipe.in{animation:wipeIn .55s var(--ease-io) both}
+.wipe.out{animation:wipeOut .5s var(--ease-io) both;animation-delay:{{ dur - 0.5 }}s}
+@keyframes wipeIn{from{transform:translateY(-90px)}to{transform:translateY(-2200px)}}
+@keyframes wipeOut{from{transform:translateY(1940px)}to{transform:translateY(-90px)}}
+
+/* ---------- motion vocabulary ---------- */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes slam{0%{transform:translateY(105%) skewY(6deg);filter:blur(6px)}60%{filter:none}100%{transform:none}}
+@keyframes dropIn{0%{opacity:0;transform:translateY(-140px) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes riseIn{0%{opacity:0;transform:translateY(220px)}100%{opacity:1;transform:none}}
+@keyframes shake{0%,100%{translate:0}15%{translate:-14px}30%{translate:12px}45%{translate:-9px}60%{translate:6px}75%{translate:-3px}}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 70%,transparent)}100%{box-shadow:0 0 0 26px transparent}}
+@keyframes dim{to{opacity:.28;filter:blur(3px)}}
+@keyframes dimSoft{to{opacity:.3}}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes strike{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes clip{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(var(--push,1.1))}}
+@keyframes drift{from{transform:scale(1.06)}to{transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 90px 0 color-mix(in srgb,var(--accent) 30%,transparent)}}
+
+/* ---------- type ---------- */
+.slam{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.9;letter-spacing:-.005em}
+.slam .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em 0 .02em;margin:-.04em 0 -.02em}
+.slam .w>span{display:inline-block;animation:slam .62s var(--ease) both}
+.slam .hl{color:var(--accent)}
+.kick{font-size:25px}
+.sub{font-size:40px;line-height:1.42;color:var(--muted)}
+.extag{font-family:var(--mono);font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border:1.5px solid #3A3F3E;padding:6px 12px}
+
+/* ---------- lock screen ---------- */
+.lock{align-items:center;text-align:center;justify-content:flex-start;padding-top:40px;gap:0}
+.clock{font-family:var(--display);font-weight:900;font-size:330px;line-height:.86;letter-spacing:-.01em}
+.day{font-size:44px;font-weight:500;margin-top:10px}
+.lock .notif{width:100%;text-align:left;font-size:36px;margin-top:110px;box-shadow:0 50px 100px -30px rgba(0,0,0,.9)}
+
+/* ---------- trace ---------- */
+.trace{background:var(--surface);border:1px solid var(--border);border-radius:28px;overflow:hidden;position:relative;transform-origin:50% var(--oy,50%)}
+.trace .th{display:flex;align-items:center;gap:16px;padding:26px 30px;font-weight:700;text-transform:uppercase;font-size:24px;border-bottom:1px solid var(--border)}
+.trace .th .rdot{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--bad) 18%,transparent);display:grid;place-items:center}
+.trace .th .rdot::after{content:"";width:13px;height:13px;border-radius:50%;background:var(--bad)}
+.trace .th .extag{margin-left:auto}
+.lines{font-family:var(--mono);font-size:{{ code_size }}px;padding:20px 0;line-height:1.85;position:relative}
+.lines .ln{display:flex;white-space:pre;padding:0 30px;color:#C3C8C6;position:relative;z-index:1}
+.lines .ln .no{width:40px;flex:none;color:#4B5150}
+.scanbar{position:absolute;left:0;right:0;height:1.85em;top:20px;z-index:0;background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 5px 0 0 var(--accent);opacity:0}
+.scanbar.hit{background:color-mix(in srgb,var(--bad) 18%,transparent);box-shadow:inset 5px 0 0 var(--bad)}
+.tagx{margin-left:auto;padding-left:16px;color:var(--bad);font-size:.72em;letter-spacing:.14em;align-self:center;display:inline-block}
+
+/* ---------- why (evidence packet) ---------- */
+.notif.ok{font-size:34px}
+.notif.ok .nh svg{width:1.5em;height:1.5em}
+.cream{font-size:36px;position:relative}
+.ev{margin-top:22px;display:flex;flex-direction:column;border-top:2px solid #D5D4CE}
+.evr{display:grid;grid-template-columns:250px 1fr;gap:16px;padding:16px 0;border-bottom:2px solid #D5D4CE}
+.evr span{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.6em;color:#6A6F6D;align-self:center}
+.evr b{font-family:var(--mono);font-weight:700;font-size:.8em}
+
+/* ---------- proof ---------- */
+.diffcard{background:var(--code-bg);border:1px solid var(--border);border-radius:22px;overflow:hidden}
+.diffcard .dh{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:22px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.diffcard .codeblk{margin:0;font-size:{{ code_size }}px;border-radius:0}
+.codeblk .ln{position:relative}
+.ck{font-size:30px}
+.codeblk .del::after{content:"";position:absolute;left:60px;right:24px;top:52%;height:3px;background:var(--bad);transform-origin:left;animation:strike .45s var(--ease) both;animation-delay:var(--sd)}
+.checks{display:flex;flex-direction:column;gap:22px}
+.ck{display:flex;align-items:center;gap:22px;font-family:var(--mono);font-size:32px}
+.ck svg{width:50px;height:50px;flex:none}
+.ck .pass{color:var(--accent);font-weight:700}
+.ck path,.ck circle{stroke-dasharray:100}
+.prpill{align-self:flex-start;display:flex;align-items:center;gap:16px;font-weight:600;font-size:32px;padding:20px 30px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--accent) 60%,transparent);color:var(--text);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.prpill i{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+
+/* ---------- stat ---------- */
+.num{font-family:var(--display);font-weight:900;line-height:1;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.num em{font-style:normal;color:var(--accent)}
+.bars{display:flex;flex-direction:column;gap:30px}
+.brow{display:grid;grid-template-columns:300px 1fr 120px;align-items:center;gap:24px;font-family:var(--mono);font-size:27px;color:var(--muted)}
+.brow.us{color:var(--text)}
+.brow .t{height:18px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.brow .t i{display:block;height:100%;border-radius:99px;background:#4A504E;transform-origin:left}
+.brow.us .t i{background:var(--accent)}
+.brow .val{text-align:right}
+
+/* ---------- point / quote ---------- */
+.idx{font-family:var(--display);font-weight:900;font-size:240px;line-height:.8;color:var(--accent);overflow:hidden;height:.84em}
+.idx span{display:inline-block}
+.qmark{font-family:var(--display);font-weight:900;font-size:260px;line-height:.6;height:110px;color:var(--accent)}
+.who{display:flex;align-items:center;gap:24px}
+.av{width:96px;height:96px;border-radius:24px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:42px;background:var(--accent);color:var(--ink)}
+.who .n{font-weight:600;font-size:36px}.who .r{font-family:var(--mono);font-size:22px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.1em}
+.ptcode{font-size:{{ code_size }}px;margin-top:0;border:1px solid var(--border);border-radius:16px}
+.ptcode .no{width:44px;color:#4B5150;flex:none}
+
+/* ---------- outro: logo resolve ---------- */
+.outro{align-items:center;text-align:center;gap:64px}
+.lockup{display:flex;align-items:center;gap:34px;font-family:var(--display);font-weight:800;font-size:200px;line-height:1;text-transform:uppercase}
+.lockup svg{width:1.08em;height:1.08em;flex:none;overflow:visible;animation:shiftL .8s var(--ease-io) both;animation-delay:1.15s}
+@keyframes shiftL{from{transform:translateX(var(--shift,0px))}to{transform:none}}
+.lockup .m-box,.lockup .m-chev{stroke-dasharray:100}
+.lockup .word{animation:clip .8s var(--ease-io) both;animation-delay:1.2s}
+.outro .slam{font-size:118px}
+.outro .pillbtn{font-size:44px;padding:30px 56px}
+.outro .sub{font-size:34px;max-width:860px}
+.url{font-family:var(--mono);font-size:30px;color:var(--muted);letter-spacing:.06em}
+</style></head>
+<body>
+<div class="bg"><div class="orb bgt"></div></div>
+<div class="grain"></div>
+<div class="top"><div class="logo">{% include "_logo.svg.j2" %}<span>{{ brand.name }}</span></div>{% if pill %}<div class="eyebrow">{{ pill }}</div>{% endif %}</div>
+
+{%- macro slamtext(text, phrase, base, stagger=0.11, size=None) -%}
+<div class="slam" {% if size %}style="font-size:{{ size }}px"{% endif %} data-base="{{ base }}" data-stagger="{{ stagger }}">{%- for w, hl in text|split_hl(phrase) -%}<span class="w"><span class="{{ 'hl' if hl }}">{{ w }}</span></span>{{ ' ' }}{%- endfor -%}</div>
+{%- endmacro -%}
+{%- macro check(t) -%}
+<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29" stroke="var(--accent)" stroke-width="4" pathLength="100" class="a" style="animation:draw .45s var(--ease) both;animation-delay:{{ t }}s"/><path d="M20 33l8 8 17-18" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="a" style="animation:draw .4s var(--ease) both;animation-delay:{{ t + 0.2 }}s"/></svg>
+{%- endmacro -%}
+
+{% if not first %}<div class="wipe in"></div>{% endif %}
+{% if not last %}<div class="wipe out"></div>{% endif %}
+
+<div class="main {{ 'lock' if s.type == 'lock' }}{{ ' outro' if s.type == 'outro' }}">
+{% if s.type == 'lock' %}
+  <div class="a" style="animation:drift {{ dur }}s linear both,dimSoft .6s var(--ease) both;animation-delay:0s,{{ s.t_dim }}s"><div class="clock">{{ s.time }}</div><div class="day">{{ s.day }}</div></div>
+  <div class="notif a" style="animation:dropIn .7s var(--spring) both,shake .5s linear both;animation-delay:{{ s.t_alert }}s,{{ s.t_alert + 0.12 }}s">
+    <div class="nh"><span class="rdot a" style="animation:ring 1s ease-out 2 both;animation-delay:{{ s.t_alert + 0.3 }}s"></span>On-call alert<span class="time">{{ s.time }} AM</span></div>
+    <div class="nt">{{ s.service }}</div>
+    <div class="nb"><span class="sig mono">{{ s.signal }}</span></div>
+  </div>
+
+{% elif s.type == 'title' %}
+  <div class="eyebrow kick a" style="animation:clip .7s var(--ease) both;animation-delay:.15s">{{ s.kicker }}</div>
+  {{ slamtext(s.headline, s.highlight, 0.3, 0.11, s.size) }}
+  {% if s.subline %}<p class="sub a" style="animation:up .8s var(--ease) both;animation-delay:{{ s.t_sub }}s">{{ s.subline }}</p>{% endif %}
+
+{% elif s.type == 'trace' %}
+  <div class="eyebrow kick a" style="animation:clip .6s var(--ease) both;animation-delay:.1s">{{ s.kicker }}</div>
+  <div class="trace a" style="--push:{{ s.push }};animation:riseIn .8s var(--ease) both,push 1.4s var(--ease-io) both;animation-delay:.2s,{{ s.t_hit - 0.1 }}s">
+    <div class="th"><span class="rdot"></span>{{ s.trace_title }}<span class="extag">Example</span></div>
+    <div class="lines">
+      <div class="scanbar" id="scan"></div>
+      {% for line in s.lines %}<div class="ln a" style="animation:up .5s var(--ease) both{% if loop.index0 != s.culprit %},dim .5s var(--ease) both{% endif %};animation-delay:{{ '%.2f'|format(0.55 + loop.index0 * 0.08) }}s{% if loop.index0 != s.culprit %},{{ s.t_hit + 0.1 }}s{% endif %}"><span class="no">{{ loop.index }}</span><span>{{ line }}</span>{% if loop.index0 == s.culprit %}<span class="tagx a" style="animation:pop .45s var(--spring) both;animation-delay:{{ s.t_hit + 0.05 }}s">CRASHED HERE</span>{% endif %}</div>{% endfor %}
+    </div>
+  </div>
+  {% if s.caption %}{{ slamtext(s.caption, s.caption_hl, s.t_hit + 0.45, 0.1, 92) }}{% endif %}
+
+{% elif s.type == 'why' %}
+  <div class="notif ok a" style="animation:dropIn .7s var(--spring) both;animation-delay:.25s">
+    <div class="nh">{% include "_logo.svg.j2" %}Roota<span class="time">now</span></div>
+    <div class="nt">Why it crashed: <span class="mono">{{ s.crash_type }}</span></div>
+    <div class="nb" style="color:var(--muted)">{{ s.short_cause }}</div>
+  </div>
+  <div class="cream a" style="animation:riseIn .8s var(--ease) both;animation-delay:{{ s.t_card }}s">
+    <div class="ch"><span>Roota · evidence packet</span><span class="tag">Example</span></div>
+    <div class="ev">{% for e in s.evidence %}<div class="evr a" style="animation:clip .5s var(--ease) both;animation-delay:{{ e.t }}s"><span>{{ e.k }}</span><b>{{ e.v }}</b></div>{% endfor %}</div>
+    <div class="cx a" style="animation:up .6s var(--ease) both;animation-delay:{{ s.t_cause }}s">{{ s.root_cause|hl_code }}</div>
+  </div>
+
+{% elif s.type == 'proof' %}
+  <div class="eyebrow kick a" style="animation:clip .6s var(--ease) both;animation-delay:.1s">{{ s.kicker }}</div>
+  <div class="diffcard a" style="animation:riseIn .8s var(--ease) both;animation-delay:.2s">
+    <div class="dh"><span>{{ s.file_ref }}</span><span class="extag">Example</span></div>
+    <div class="codeblk">
+      {% for d in s.diff %}{% if d.op == '-' %}<div class="ln del" style="--sd:{{ d.t }}s"><span class="op">-</span><span>{{ d.code|syntax(s.language) }}</span></div>
+      {% else %}<div class="ln add"><span class="op a" style="animation:fadeIn .1s linear both;animation-delay:{{ d.t }}s">+</span><span data-type="{{ d.code }}" data-start="{{ d.t }}" data-cps="{{ s.cps }}" data-lang="{{ s.language }}"></span></div>{% endif %}{% endfor %}
+    </div>
+  </div>
+  <div class="checks">{% for c in s.checks %}<div class="ck a" style="animation:up .5s var(--ease) both;animation-delay:{{ c.t }}s">{{ check(c.t) }}<span><span class="pass">[pass]</span> {{ c.text }}</span></div>{% endfor %}</div>
+  <div class="prpill a" style="animation:up .6s var(--spring) both,glow 1.6s ease both;animation-delay:{{ s.t_pr }}s,{{ s.t_pr + 0.3 }}s"><i></i>PR opened · a human reviews and merges</div>
+
+{% elif s.type == 'stat' %}
+  <div class="eyebrow kick a" style="animation:clip .6s var(--ease) both;animation-delay:.15s">{{ s.kicker }}</div>
+  <div class="num a" style="font-size:{{ s.size }}px;animation:slam .7s var(--ease) both;animation-delay:.3s" data-count="{{ s.number }}" data-start=".35" data-dur="1.3"></div>
+  {{ slamtext(s.label, '', 1.0, 0.1, 96) }}
+  {% if s.bars %}<div class="bars">{% for b in s.bars %}
+    <div class="brow{{ ' us' if b.highlight }} a" style="animation:up .6s var(--ease) both;animation-delay:{{ s.t_bars + loop.index0*0.18 }}s"><span>{{ b.label }}</span><span class="t"><i class="a" style="width:{{ b.pct }}%;animation:grow 1s var(--ease) both;animation-delay:{{ s.t_bars + 0.15 + loop.index0*0.18 }}s"></i></span><span class="val">{{ b.value }}</span></div>{% endfor %}</div>{% endif %}
+  {% if s.context %}<p class="sub a" style="font-size:36px;animation:up .8s var(--ease) both;animation-delay:{{ s.t_ctx }}s">{{ s.context }}</p>{% endif %}
+
+{% elif s.type == 'point' %}
+  <div class="idx" {% if s.code %}style="font-size:170px"{% endif %}><span class="a" style="animation:slam .7s var(--ease) both;animation-delay:.15s">{{ '%02d' % s.n }}</span></div>
+  {{ slamtext(s.title, s.highlight, 0.35, 0.11, s.size) }}
+  {% if s.body %}<p class="sub a" style="animation:up .8s var(--ease) both;animation-delay:{{ s.t_body }}s">{{ s.body }}</p>{% endif %}
+  {% if s.code %}<div class="codeblk ptcode a" style="animation:riseIn .7s var(--ease) both;animation-delay:{{ s.t_code }}s">{% for line in s.code %}<div class="ln a" style="animation:up .45s var(--ease) both;animation-delay:{{ '%.2f'|format(s.t_code + 0.25 + loop.index0*0.12) }}s"><span class="no">{{ loop.index }}</span><span>{{ line|syntax(s.language) }}</span></div>{% endfor %}</div>{% endif %}
+
+{% elif s.type == 'quote' %}
+  <div class="eyebrow kick a" style="animation:clip .6s var(--ease) both;animation-delay:.15s">{{ s.kicker }}</div>
+  <div class="qmark a" style="animation:pop .5s var(--spring) both;animation-delay:.25s;transform-origin:left bottom">“</div>
+  {{ slamtext(s.quote, s.highlight, 0.45, 0.16, s.size) }}
+  <div class="who a" style="animation:up .7s var(--ease) both;animation-delay:{{ s.t_who }}s"><div class="av">{{ s.initials }}</div><div><div class="n">{{ s.author }}</div><div class="r">{{ s.role }}</div></div></div>
+
+{% elif s.type == 'outro' %}
+  <div class="lockup">
+    {% if logo %}<img src="{{ logo }}" style="height:1.08em">{% else %}<svg viewBox="0 0 32 32" fill="none" id="lmark">
+      <rect class="m-box a" x="2.4" y="2.4" width="27.2" height="27.2" rx="7.2" stroke="var(--accent)" stroke-width="2.6" pathLength="100" style="animation:draw .8s var(--ease-io) both;animation-delay:.15s"/>
+      <circle class="m-dot a" cx="11" cy="16" r="2.3" fill="var(--text)" style="transform-origin:11px 16px;animation:pop .45s var(--spring) both;animation-delay:.7s"/>
+      <path class="m-chev a" d="M15.6 11.6 20.2 16l-4.6 4.4" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="100" style="animation:draw .4s var(--ease) both;animation-delay:.85s"/></svg>{% endif %}
+    <span class="word" id="lword">{{ brand.name }}</span>
+  </div>
+  {{ slamtext(s.tagline, s.tagline_hl, 1.75, 0.13) }}
+  <p class="sub a" style="animation:up .6s var(--ease) both;animation-delay:{{ s.t_cta - 0.35 }}s">{{ s.subtagline }}</p>
+  <div class="a" style="animation:up .6s var(--spring) both;animation-delay:{{ s.t_cta }}s"><span class="pillbtn">{{ s.cta }} <span>→</span></span></div>
+  <div class="url a" style="animation:fadeIn .6s ease both;animation-delay:{{ s.t_cta + 0.3 }}s">{{ brand.website }}</div>
+{% endif %}
+</div>
+
+<script>
+const LEX = {{ lex_json|safe }};
+const SCAN = {{ scan_json|safe }};
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const ease = p => 1 - Math.pow(1 - p, 4);
+
+window.__fit = function(){
+  const main = document.querySelector('.main');
+  // code: shrink until the longest line fits
+  document.querySelectorAll('.lines, .codeblk').forEach(code=>{
+    const spans=[...code.querySelectorAll('[data-type]')];
+    spans.forEach(el=>el.textContent=el.dataset.type+'▌');
+    let size=parseFloat(getComputedStyle(code).fontSize);
+    const over=()=>[...code.querySelectorAll('.ln')].some(l=>Math.max(...[...l.children].map(c=>c.offsetLeft+c.offsetWidth)) > l.clientWidth - 24);
+    while(over() && size>16){size-=1; code.style.fontSize=size+'px';}
+    spans.forEach(el=>el.textContent='');
+  });
+  // headlines: shrink to fit the scene box, then slam in line by line
+  document.querySelectorAll('.slam').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize); const minFs = Math.max(56, fs * 0.6);
+    while (fs > minFs && (main.scrollHeight > main.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) { fs -= 4; el.style.fontSize = fs + 'px'; }
+  });
+  document.querySelectorAll('.slam').forEach(el=>{
+    const base = +el.dataset.base, st = +el.dataset.stagger, tops = [];
+    el.querySelectorAll('.w').forEach(w => { if (!tops.includes(w.offsetTop)) tops.push(w.offsetTop); });
+    el.querySelectorAll('.w').forEach((w, i) => {
+      w.firstElementChild.style.animationDelay = (base + tops.indexOf(w.offsetTop) * st + (i % 5) * 0.015) + 's';
+    });
+  });
+  // camera push centres on the crashing frame
+  const tr = document.querySelector('.trace'), cul = document.querySelector('.tagx');
+  if (tr && cul){ const r = tr.getBoundingClientRect(), c = cul.parentElement.getBoundingClientRect(); tr.style.setProperty('--oy', (c.top + c.height/2 - r.top) + 'px'); }
+  // logo lockup: mark starts centred, slides left as the wordmark wipes on
+  const lm = document.getElementById('lmark'), lw = document.getElementById('lword');
+  if (lm && lw){ lm.style.setProperty('--shift', ((lw.offsetWidth + 34) / 2) + 'px'); }
+};
+
+window.__seek = function(t, globalT){
+  for (const a of document.getAnimations()){
+    a.pause();
+    const el = a.effect && a.effect.target;
+    a.currentTime = (el && el.classList && el.classList.contains('bgt') ? globalT : t) * 1000;
+  }
+  const sb = document.getElementById('scan');
+  if (sb && SCAN){
+    const lh = document.querySelector('.lines .ln').offsetHeight;
+    let pos = 0;
+    if (t >= SCAN.start){
+      const k = (t - SCAN.start) / SCAN.step, i = Math.floor(k);
+      pos = i >= SCAN.culprit ? SCAN.culprit : i + ease(Math.min(1, (k - i) / 0.6));
+    }
+    sb.style.opacity = t >= SCAN.start ? 1 : 0;
+    sb.style.transform = `translateY(${pos * lh}px)`;
+    sb.classList.toggle('hit', t >= SCAN.hit);
+  }
+  document.querySelectorAll('[data-type]').forEach(el=>{
+    const full = el.dataset.type, start = +el.dataset.start, cps = +el.dataset.cps;
+    const n = Math.max(0, Math.min(full.length, Math.floor((t - start) * cps)));
+    el.innerHTML = (n === full.length && LEX[full]) ? LEX[full] : esc(full.slice(0, n)) + (t >= start && n < full.length ? '<span style="color:var(--accent)">▌</span>' : '');
+  });
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const raw = el.dataset.count, m = raw.match(/[0-9][0-9.,]*/);
+    let shown = raw;
+    if (m){
+      const target = parseFloat(m[0].replace(/,/g,'')), dec = (m[0].split('.')[1]||'').length;
+      const p = Math.max(0, Math.min(1, (t - +el.dataset.start) / +el.dataset.dur));
+      shown = raw.replace(m[0], (target * ease(p)).toFixed(dec));
+    }
+    el.innerHTML = shown.split(/([0-9][0-9.,]*)/).map(x => /^[0-9]/.test(x) ? esc(x) : (x ? '<em>'+esc(x)+'</em>' : '')).join('');
+  });
+};
+</script>
+</body></html>
