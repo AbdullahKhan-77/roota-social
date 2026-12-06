@@ -42,8 +42,9 @@ jobs:
           X_CLIENT_SECRET:          ${{ secrets.X_CLIENT_SECRET }}
           X_REFRESH_TOKEN:          ${{ secrets.X_REFRESH_TOKEN }}
           GH_TOKEN:                 ${{ secrets.GH_PAT }}        # lets the X refresh token be rotated and saved
-          ISSUE_TOKEN:              ${{ github.token }}          # opens the manual X reminder issue
+          ISSUE_TOKEN:              ${{ github.token }}          # opens the manual Instagram/X post issue
           X_MODE:                   ${{ vars.X_MODE || 'manual' }}
+          INSTAGRAM_MODE:           ${{ vars.INSTAGRAM_MODE || 'manual' }}
           IMAGE_HOST:               ${{ vars.IMAGE_HOST }}
           CLOUDINARY_CLOUD_NAME:    ${{ vars.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
