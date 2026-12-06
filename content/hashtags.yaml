@@ -1,0 +1,27 @@
+# Hashtags are picked from this list, never invented by the AI.
+# Each post gets: a brand tag + core tags + tags from its pillar, rotated so posts don't all look the same.
+# Platform limits: Instagram max 5 (hard limit since Dec 2025), LinkedIn 3, X 1.
+# Edit freely. Use CamelCase so they read well (#BuildInPublic, not #buildinpublic).
+
+per_platform:
+  instagram: 5
+  linkedin: 3
+  x: 1
+
+brand: [Roota]            # always first on Instagram; dropped on LinkedIn/X to save slots
+core: [Cpp, Debugging]
+
+pillars:
+  why-not-where:        [CrashAnalysis, SoftwareEngineering, CoreDump, RootCause, Programming]
+  proven-fixes:         [SRE, OnCall, DevOps, SoftwareReliability, IncidentResponse]
+  your-servers-your-ai: [SelfHosted, DevSecOps, AIEngineering, DataPrivacy, OnPrem]
+  cpp-crash-education:  [CppDeveloper, Programming, SystemsProgramming, LowLevel, CodingTips]
+  build-in-public:      [BuildInPublic, Startup, Founder, DevTools, StartupLife]
+
+# X gets one tag, matched to the topic
+x_by_pillar:
+  why-not-where: Debugging
+  proven-fixes: SRE
+  your-servers-your-ai: SelfHosted
+  cpp-crash-education: Cpp
+  build-in-public: BuildInPublic
