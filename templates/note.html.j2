@@ -1,0 +1,19 @@
+{% extends "base.html.j2" %}
+{% block style %}
+.wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:44px}
+.qmark{font-family:var(--display);font-weight:900;font-size:220px;line-height:.6;height:100px;color:var(--accent)}
+.q{font-size:{{ quote_size }}px}
+.who{display:flex;align-items:center;gap:22px}
+.av{width:80px;height:80px;border-radius:20px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:36px;background:var(--accent);color:var(--ink)}
+.who .n{font-weight:600;font-size:30px}
+.who .r{font-family:var(--mono);font-size:20px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.1em}
+{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="eyebrow kick">{{ v.kicker }}</div>
+  <div class="qmark">“</div>
+  <p class="disp q">{{ v.quote|hl(v.highlight) }}</p>
+  <div class="who"><div class="av">{{ v.initials|default('AK') }}</div>
+    <div><div class="n">{{ v.author|default('Abdullah Khan') }}</div><div class="r">{{ v.role|default('Founder, Roota') }}</div></div></div>
+</div>
+{% endblock %}
