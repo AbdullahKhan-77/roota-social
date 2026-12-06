@@ -1,0 +1,59 @@
+pillars:
+- id: why-not-where
+  name: Why, not where (forensics)
+  brief: 'Show a realistic C++ crash where the crashing line is NOT where the bug
+    is, and how Roota''s forensics name the crash type, the bad value (e.g. config->db
+    == nullptr) and where it was set. Use the evidence-packet idea. The point is the
+    WHY, never "we find the line".
+
+    '
+  formats:
+  - crash_fix
+  - carousel
+- id: proven-fixes
+  name: Proven fixes / Night Guard
+  brief: 'What Roota is building: when production crashes at 2-3 AM, Roota reproduces
+    it in a sandbox, tests a fix (replay, test suite, ASan/UBSan/TSan) and a PR with
+    evidence is waiting in the morning. A human always merges. Be clear this is what
+    we''re building. Mention the safety rules when relevant.
+
+    '
+  formats:
+  - crash_fix
+  - carousel
+  - hook
+- id: your-servers-your-ai
+  name: Your servers, your AI
+  brief: 'For teams whose code cannot leave the building (fintech, trading, defense,
+    game studios with proprietary engines): self-hosted or air-gapped, bring your
+    own model, only a small evidence packet is sent, no AI markup, token cost visible
+    per crash. No competitor comparisons.
+
+    '
+  formats:
+  - stat
+  - hook
+  - note
+- id: cpp-crash-education
+  name: Why C++ production crashes are hard
+  brief: 'Useful, saveable knowledge for C++ engineers from knowledge.md: the crashing
+    line isn''t the buggy line, stripped release builds, crashes you can''t reproduce
+    locally, reading minidumps, crash classes (use-after-free, iterator invalidation,
+    null deref, data races, double free). 80% teaching, 20% Roota.
+
+    '
+  formats:
+  - carousel
+  - hook
+- id: build-in-public
+  name: Building Roota in public
+  brief: 'Founder-voice notes from Abdullah: talking to C++ teams about their last
+    production crash, what he is learning, looking for design partners (free for 3
+    months for real crashes and feedback). Honest, humble, specific. Never invent
+    call results, customers or numbers.
+
+    '
+  formats:
+  - note
+  - hook
+ideas: []
