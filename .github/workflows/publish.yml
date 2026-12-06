@@ -13,7 +13,7 @@ on:
 
 permissions:
   contents: write
-  issues: write          # daily "Today's X post" reminder issue
+  issues: write          # daily "Today's post" issue
 
 concurrency: { group: publish, cancel-in-progress: false }
 
@@ -42,9 +42,10 @@ jobs:
           X_CLIENT_SECRET:          ${{ secrets.X_CLIENT_SECRET }}
           X_REFRESH_TOKEN:          ${{ secrets.X_REFRESH_TOKEN }}
           GH_TOKEN:                 ${{ secrets.GH_PAT }}        # lets the X refresh token be rotated and saved
-          ISSUE_TOKEN:              ${{ github.token }}          # opens the manual Instagram/X post issue
-          X_MODE:                   ${{ vars.X_MODE || 'manual' }}
+          ISSUE_TOKEN:              ${{ github.token }}          # opens the daily "Today's post" issue
+          LINKEDIN_MODE:            ${{ vars.LINKEDIN_MODE || 'manual' }}   # set repo variable to "auto" to post by itself
           INSTAGRAM_MODE:           ${{ vars.INSTAGRAM_MODE || 'manual' }}
+          X_MODE:                   ${{ vars.X_MODE || 'manual' }}
           IMAGE_HOST:               ${{ vars.IMAGE_HOST }}
           CLOUDINARY_CLOUD_NAME:    ${{ vars.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
