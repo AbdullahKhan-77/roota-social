@@ -31,7 +31,7 @@
   <div class="eyebrow kick">{{ s.kicker|default(brand.eyebrow) }}</div>
   <h1 class="disp">{{ s.headline|hl(s.highlight) }}</h1>
   {% if s.body %}<p>{{ s.body }}</p>{% endif %}
-  <span class="pillbtn">{{ s.cta|default(brand.cta) }} <span>→</span></span>
+  <span class="pillbtn">{{ brand.cta }} <span>→</span></span>
 </div>
 {% endif %}
 {% endblock %}
