@@ -1,0 +1,84 @@
+{
+  "title": "night-guard-automation-flow",
+  "linkedin_text": "Production crashes at 3 AM often lead to manual firefighting. We are building Roota to automate the reproduction and verification process. The goal is to provide a tested fix and a PR for your review when you start your day. We are looking for C++ teams to join as design partners.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "We are building Roota to reproduce production crashes and verify fixes while you sleep.\n\nJoin the waitlist, link in bio.",
+  "x_text": "We are building Roota to reproduce production crashes and verify fixes while you sleep. Join the waitlist: tryroota.dev",
+  "alt_text": "Diagram showing the planned Night Guard flow of crash detection, sandbox reproduction, automated verification, and PR creation.",
+  "format": "crash_fix",
+  "visual": {
+    "pill": "Proven fixes",
+    "kicker": "The 3 AM loop",
+    "title": "We reproduce the crash and verify the fix.",
+    "highlight": "verify the fix",
+    "language": "cpp",
+    "service": "auth-svc",
+    "signal": "SIGSEGV at 0x7ffff7a0b12",
+    "trace_title": "auth-svc · SIGSEGV",
+    "trace_lines": [
+      "#0 Session::get() session.cpp:44",
+      "#1 Auth::verify() auth.cpp:112",
+      "#2 Middleware::run() mid.cpp:20",
+      "#3 Server::handle() net.cpp:89"
+    ],
+    "culprit_index": 0,
+    "file_ref": "src/session.cpp:44",
+    "evidence": [
+      {
+        "k": "Crash type",
+        "v": "use-after-free"
+      },
+      {
+        "k": "Bad value",
+        "v": "ptr freed in Session::clear()"
+      },
+      {
+        "k": "Set in",
+        "v": "Session::reset() session.cpp:12"
+      }
+    ],
+    "root_cause": "The session object is deleted while still being accessed by the auth middleware.",
+    "short_cause": "Object deleted while in use.",
+    "fix_diff": [
+      {
+        "op": "-",
+        "code": "delete ptr;"
+      },
+      {
+        "op": "+",
+        "code": "ptr.reset();"
+      }
+    ],
+    "verify": [
+      "Original crash replayed: fixed",
+      "512 / 512 tests pass",
+      "ASan + TSan clean"
+    ]
+  },
+  "pillar": "proven-fixes",
+  "kind": "post",
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "OnCall",
+      "DevOps"
+    ],
+    "linkedin": [
+      "Debugging",
+      "OnCall",
+      "DevOps"
+    ],
+    "x": [
+      "SRE"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "OnCall",
+    "DevOps"
+  ],
+  "created": "2026-12-06T22:56:59+00:00"
+}

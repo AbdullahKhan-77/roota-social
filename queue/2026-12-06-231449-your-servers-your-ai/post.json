@@ -1,0 +1,41 @@
+{
+  "title": "Your servers, your AI",
+  "linkedin_text": "Fintech and defense teams cannot send source code to external vendors. Roota runs fully self-hosted on your infrastructure. You plug in the AI model your team already trusts. We send a compact evidence packet, not your repo. You see exactly what you pay for in token costs.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota runs on your servers. Your code stays local, and you use the AI model you already trust.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota runs on your infrastructure. No code leaves your servers, and you use your own AI models. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing Roota processing evidence packets locally within company infrastructure.",
+  "format": "note",
+  "visual": {
+    "pill": "Your servers",
+    "kicker": "Founder note",
+    "quote": "If you are in defense or trading, your code cannot leave the building. Roota runs on your servers and uses your own trusted AI model.",
+    "highlight": "your code cannot leave the building"
+  },
+  "pillar": "your-servers-your-ai",
+  "kind": "reel",
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "DevSecOps",
+      "AIEngineering"
+    ],
+    "linkedin": [
+      "Debugging",
+      "DevSecOps",
+      "AIEngineering"
+    ],
+    "x": [
+      "SelfHosted"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "DevSecOps",
+    "AIEngineering"
+  ],
+  "created": "2026-12-06T23:14:49+00:00"
+}

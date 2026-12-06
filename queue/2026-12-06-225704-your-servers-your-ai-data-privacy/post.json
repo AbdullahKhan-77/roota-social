@@ -1,0 +1,55 @@
+{
+  "title": "your-servers-your-ai-data-privacy",
+  "linkedin_text": "Code cannot leave your infrastructure. Defense, fintech, and game engine teams require strict data isolation. Roota runs on your servers using your model. We send a compact evidence packet, not your codebase. You pay your provider directly.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota runs on your servers and uses your own AI model. No code leaves the building.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota runs on your servers and uses your own model. We send a compact evidence packet, not your entire codebase. Join the waitlist: tryroota.dev",
+  "alt_text": "A comparison showing Roota sends a compact evidence packet rather than an entire source repository.",
+  "format": "stat",
+  "visual": {
+    "pill": "Data Privacy",
+    "kicker": "Your Servers",
+    "number": "$0",
+    "label": "Zero AI markup on your token usage.",
+    "context": "Roota sends a compact evidence packet to your model, keeping your full repo on-premise.",
+    "bars": [
+      {
+        "label": "Traditional AI",
+        "value": "Repo scan",
+        "pct": 95
+      },
+      {
+        "label": "Roota",
+        "value": "Evidence pkt",
+        "pct": 10,
+        "highlight": true
+      }
+    ]
+  },
+  "pillar": "your-servers-your-ai",
+  "kind": "reel",
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "SelfHosted",
+      "DevSecOps"
+    ],
+    "linkedin": [
+      "Debugging",
+      "SelfHosted",
+      "DevSecOps"
+    ],
+    "x": [
+      "SelfHosted"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "SelfHosted",
+    "DevSecOps"
+  ],
+  "created": "2026-12-06T22:57:04+00:00"
+}
