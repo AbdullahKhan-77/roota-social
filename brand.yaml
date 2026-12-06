@@ -1,0 +1,66 @@
+# Roota brand system, taken from the tryroota.dev website.
+# Every image and video is rendered from these values.
+
+name: Roota
+tagline: "Your code crashed. Here's the fix."
+subtagline: "AI crash debugging for C++. Your servers. Your AI. Proven fixes."
+tagline_highlight: "Here's the fix."
+eyebrow: "For whoever is on call tonight"
+website: tryroota.dev
+cta: "Start free"
+handles:
+  linkedin: "Roota"
+  instagram: "@tryroota"
+
+# Optional: path to your official logo SVG/PNG (transparent). Empty = built-in vector
+# recreation of the Roota mark (rounded square, dot + chevron prompt).
+logo_path: ""
+
+colors:
+  bg: "#0B0C0C"          # page black
+  bg_2: "#101111"
+  surface: "#131515"     # phone / cards
+  surface_2: "#1B1E1D"   # notification cards
+  border: "#262A29"
+  text: "#ECEEED"        # off-white (also the pill button)
+  muted: "#8C9391"
+  accent: "#34E28A"      # Roota green
+  accent_soft: "#7DEFB6" # green in code
+  bad: "#EC5E54"         # crash red
+  bad_soft: "#FFAAA3"    # red in code
+  cream: "#ECEBE6"       # light example card
+  ink: "#0B0C0C"         # text on cream / on white
+  code_bg: "#070808"
+
+fonts:
+  display: "Big Shoulders Display"   # tall condensed uppercase headlines
+  body: "Geist"
+  mono: "Geist Mono"
+
+# Voice guide passed to the LLM for every post.
+voice: |
+  Founder-led, technical, honest. Written by Abdullah, founder of Roota.
+  Talk like an engineer who has been paged at 3 AM, not like a marketer.
+  Short sentences. Concrete, realistic C++ production crashes.
+  No hype, no arguments with competitors, max 2 emojis per post.
+  Every post serves ONE of Roota's four pillars: why-not-where forensics, your servers,
+  your AI, proven fixes. The facts you may use are in content/knowledge.md: nothing else.
+  CTA: Start free at tryroota.dev (or, for build-in-public posts, invite C++ teams to be design partners).
+
+# Posting rhythm: one item per day, posted to LinkedIn, Instagram and X, repeating this cycle.
+#   post      = designed image or carousel
+#   reel      = short motion video (9-24 s): Instagram Reel, LinkedIn video, X video
+#   explainer = ~40 s 3D SaaS explainer video on all three
+schedule:
+  cycle: [post, post, reel, post, explainer]
+  random_delay_minutes: 90   # each day's post goes out at a slightly different time
+
+# Motion videos (1080x1920, 30 fps).
+# explainer_style: studio = light, reference-style film (16:9 + 9:16); dark = 3D dark film (9:16)
+video:
+  enabled: true
+  explainer_style: studio
+  ui_sounds: true      # quiet real UI clicks (Kenney, CC0) on on-screen events
+  # Background music: drop royalty-free tracks into assets/audio/music/ (each video rotates through them),
+  # or set one fixed file here, e.g. music: "assets/audio/music/focus.mp3"
+  music: ""
