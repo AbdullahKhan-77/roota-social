@@ -1,0 +1,89 @@
+{
+  "title": "forensics-why-not-where",
+  "linkedin_text": "A crash at pool.cpp:212 is not the bug. The pointer was already null. Roota traces the memory back to Config::init where the state was corrupted. We send this context to your LLM so you get a fix, not just a stack trace. Start free at tryroota.dev",
+  "instagram_caption": "Stop staring at the crash line. Roota traces the null pointer back to the source. tryroota.dev",
+  "x_text": "Stop staring at the crash line. Roota finds the bad value and traces it back to the source.",
+  "alt_text": "A technical dashboard showing a null pointer dereference crash, identifying the bad value config->db and tracing its origin to Config::init.",
+  "format": "crash_fix",
+  "visual": {
+    "pill": "Why, not where",
+    "kicker": "Crashed here. Broke there.",
+    "title": "It crashed in acquire(). The bug was in init().",
+    "highlight": "The bug was in init().",
+    "language": "cpp",
+    "service": "matching-engine",
+    "signal": "SIGNAL 11 (SIGSEGV) at 0x60b82188d451",
+    "trace_title": "matching-engine · SIGSEGV",
+    "trace_lines": [
+      "#0 ConnectionPool::acquire() pool.cpp:212",
+      "#1 OrderRepo::find(id) repo.cpp:64",
+      "#2 Handler::get_order() api.cpp:131",
+      "#3 Router::dispatch() router.cpp:77",
+      "#4 Worker::run() worker.cpp:40"
+    ],
+    "culprit_index": 0,
+    "file_ref": "db/pool.cpp:212",
+    "evidence": [
+      {
+        "k": "Crash type",
+        "v": "null pointer read"
+      },
+      {
+        "k": "Bad value",
+        "v": "config->db == nullptr"
+      },
+      {
+        "k": "Set in",
+        "v": "Config::init() config.cpp:88"
+      }
+    ],
+    "root_cause": "init() returns early when DB_URL is empty, so db is never set.",
+    "short_cause": "init() skips db when DB_URL is empty.",
+    "fix_diff": [
+      {
+        "op": "-",
+        "code": "if (url.empty()) return;"
+      },
+      {
+        "op": "+",
+        "code": "if (url.empty())"
+      },
+      {
+        "op": "+",
+        "code": "  throw ConfigError(\"DB_URL missing\");"
+      }
+    ],
+    "verify": [
+      "Original crash replayed: no longer occurs",
+      "214 / 214 tests pass",
+      "ASan + UBSan clean"
+    ]
+  },
+  "pillar": "why-not-where",
+  "kind": "post",
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "CoreDump",
+      "RootCause"
+    ],
+    "linkedin": [
+      "Cpp",
+      "CoreDump",
+      "RootCause"
+    ],
+    "x": [
+      "Debugging"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "CoreDump",
+    "RootCause"
+  ],
+  "created": "2026-12-06T00:32:40+00:00"
+}
