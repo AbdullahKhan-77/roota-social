@@ -46,14 +46,14 @@ Works alongside existing tools: import crashes from Sentry and BugSplat; keep yo
 C++ game studios (engine/Unreal crashes on player machines), code-cannot-leave teams (fintech, trading, telecom,
 banking, defense), C++ infrastructure (databases, streaming, robotics, embedded), software houses.
 
-## Plans (starting points; only mention if the post is about pricing)
+## Planned pricing (not live yet; only mention if the post is about pricing, and say "planned")
 Free $0 (forensics + 25 AI analyses/month with your own key). Team $99/mo flat for up to 10 users.
 Business $499/mo (Night Guard features on roadmap, self-hosted Docker). Enterprise from $12,000/yr (air-gapped).
 Flat team price, not per developer. No AI markup.
 
 ## Stage (be honest)
-Roota is early: the waitlist/free signup is at tryroota.dev; the core "why it crashed" engine is the MVP being
-built; Night Guard features are on the roadmap. Founder Abdullah is talking to C++ teams and looking for
+Roota is NOT live yet. Only the waitlist is open, at tryroota.dev. Nobody can use the product today.
+The core "why it crashed" engine is the MVP being built; Night Guard features are on the roadmap. Founder Abdullah is talking to C++ teams and looking for
 design partners (free for 3 months in exchange for real crashes and feedback).
 
 ## NEVER say (wrong pitch / unnecessary arguments)
@@ -64,4 +64,5 @@ design partners (free for 3 months in exchange for real crashes and feedback).
 - Invented statistics, customer names, testimonials, benchmarks or percentages.
 - That Night Guard, auto-rollback, bisect or verified PRs are available today.
 - That Roota merges code or acts in production without the team's rules and approval.
+- That anyone can sign up, start free, try Roota or use it today. It is pre-launch: waitlist only.
 - Hype words: revolutionary, game-changer, 10x, magic, "AI will replace engineers".
