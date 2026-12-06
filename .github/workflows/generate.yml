@@ -1,0 +1,59 @@
+# Every Monday: writes the next 7 items of the posting cycle (post, post, reel, post, explainer, ...).
+# Autopilot (default): they go straight into the queue and post themselves daily.
+# Review mode (repo variable AUTO_APPROVE=false): opens a Pull Request instead; merge = approve.
+name: Generate drafts
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # every Monday 08:00 Pakistan time: a week's batch
+  workflow_dispatch:
+    inputs:
+      count:   { description: "How many items", default: "7" }
+      format:  { description: "hook | crash_fix | stat | note | carousel | explainer (blank = auto)", default: "" }
+      topic:   { description: "Optional specific topic", default: "" }
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120   # a week's batch includes ~1-2 explainers (~12 min each)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium && (which ffmpeg || sudo apt-get install -y ffmpeg)
+      - name: Generate posts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL:   ${{ vars.GEMINI_MODEL }}
+          GROQ_API_KEY:   ${{ secrets.GROQ_API_KEY }}
+        run: |
+          ARGS="--count ${{ github.event.inputs.count || vars.POSTS_PER_BATCH || '7' }}"
+          [ -n "${{ github.event.inputs.format }}" ] && ARGS="$ARGS --format ${{ github.event.inputs.format }}"
+          [ -n "${{ github.event.inputs.topic }}" ]  && ARGS="$ARGS --topic \"${{ github.event.inputs.topic }}\""
+          eval python -m roota_social generate $ARGS
+      - name: Auto-approve (commit straight to main)
+        if: ${{ vars.AUTO_APPROVE != 'false' }}
+        run: |
+          git config user.name "roota-bot" && git config user.email "bot@users.noreply.github.com"
+          git add queue content && git commit -m "New week of content (autopilot)" && git push
+      - name: Open review PR
+        if: ${{ vars.AUTO_APPROVE == 'false' }}
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: drafts/${{ github.run_id }}
+          title: "📝 New Roota posts to review"
+          commit-message: "New drafts"
+          body: |
+            New drafts are in `queue/`. Open **Files changed** to see the images,
+            or read each folder's `PREVIEW.md`.
+
+            - ✅ Merge = approve (they'll be posted on the publishing schedule, oldest first)
+            - ✏️ Edit `post.json` on this branch, then run `python -m roota_social rerender queue/<folder>` locally
+            - 🗑️ Delete a folder to drop that post, or close the PR to reject all
+          add-paths: |
+            queue/**
+            content/**
