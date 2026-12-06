@@ -88,7 +88,7 @@ def publish_next(dry_run: bool = False) -> Path | None:
     PUBLISHED.mkdir(exist_ok=True)
     dest = PUBLISHED / folder.name
     shutil.move(str(folder), dest)
-    if "x" not in targets and os.getenv("X_MODE", "manual") == "manual":
+    if "x" not in targets and (os.getenv("X_MODE") or "manual") == "manual":
         from .x_manual import open_issue      # free: you post it on X yourself from the issue
         open_issue(dest)
     return dest
