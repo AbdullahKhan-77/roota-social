@@ -173,6 +173,12 @@ Later, once you're approved for LinkedIn's *Community Management API*, set `LINK
 
 The app can stay in **Development mode**. You're posting to your own account, so you don't need Meta's app review.
 
+### 4b. Instagram without Facebook: manual mode (default when no token)
+If you skip step 4, Instagram is **manual**: the daily GitHub issue becomes **"Today's Instagram + X post"**
+(labels `instagram-post`, `x-post`) with the Instagram caption + hashtags ready to copy and download links
+for the image(s) or the 9:16 reel. Save to your phone, post in the Instagram app, close the issue.
+Add `INSTAGRAM_ACCESS_TOKEN` later and Instagram switches to automatic on its own.
+
 ### 5. X (Twitter): free manual mode (default)
 X's API charges per post, but posting yourself is free. So by default, each day after LinkedIn and Instagram go out,
 the agent opens a GitHub issue **"Today's X post"** (label `x-post`) with:
