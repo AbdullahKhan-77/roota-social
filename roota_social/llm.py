@@ -28,8 +28,8 @@ def _extract_json(text: str) -> dict:
 
 def _gemini(system: str, prompt: str) -> str:
     key = os.environ["GEMINI_API_KEY"]
-    # Model names change often; "gemini-flash-latest" tracks the newest free Flash model.
-    model = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+    # Model names change often; "gemini-3.1-flash-lite" tracks the newest free Flash model.
+    model = (os.getenv("GEMINI_MODEL") or "gemini-3.1-flash-lite")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
@@ -45,9 +45,9 @@ def _gemini(system: str, prompt: str) -> str:
 def _openai_compatible(system: str, prompt: str) -> str:
     if os.getenv("GROQ_API_KEY"):
         base, key = "https://api.groq.com/openai/v1", os.environ["GROQ_API_KEY"]
-        model = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+        model = (os.getenv("LLM_MODEL") or "llama-3.3-70b-versatile")
     else:
-        base, key = os.environ["LLM_BASE_URL"].rstrip("/"), os.getenv("LLM_API_KEY", "none")
+        base, key = os.environ["LLM_BASE_URL"].rstrip("/"), (os.getenv("LLM_API_KEY") or "none")
         model = os.environ["LLM_MODEL"]
     r = requests.post(
         f"{base}/chat/completions",
