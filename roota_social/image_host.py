@@ -17,7 +17,7 @@ from .render import ROOT
 
 
 def public_urls(paths: list[Path]) -> list[str]:
-    host = os.getenv("IMAGE_HOST", "github")
+    host = (os.getenv("IMAGE_HOST") or "github")
     if host == "cloudinary":
         cloud, preset = os.environ["CLOUDINARY_CLOUD_NAME"], os.environ["CLOUDINARY_UPLOAD_PRESET"]
         urls = []
