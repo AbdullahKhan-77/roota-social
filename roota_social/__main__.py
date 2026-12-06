@@ -1,0 +1,113 @@
+"""CLI:  python -m roota_social <command>
+
+  generate [--count N] [--format hook|crash_fix|stat|note|carousel|explainer] [--topic "..."]
+  explainer [--pipeline product|nightguard] [--preview]   render a brand explainer video
+  rerender <queue/folder>        re-draw images (and video) after you edit post.json
+  video <folder> [--preview]     render just the video (--preview: 4 stills, fast)
+  rescore <folder> [--music F]   swap the soundtrack of an existing video in seconds
+  samples                        render examples/samples.json to examples/rendered/
+  publish [--dry-run]            post the oldest queued item
+  refresh-instagram-token        print a fresh 60-day Instagram token
+"""
+import argparse
+import json
+from pathlib import Path
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="roota_social")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    g = sub.add_parser("generate")
+    g.add_argument("--count", type=int, default=1)
+    g.add_argument("--format", choices=["hook", "crash_fix", "stat", "note", "carousel", "explainer"])
+    g.add_argument("--topic")
+    g.add_argument("--kind", choices=["post", "reel", "explainer"], help="override the posting cycle")
+    r = sub.add_parser("rerender")
+    r.add_argument("folder")
+    vp = sub.add_parser("video")
+    vp.add_argument("folder")
+    vp.add_argument("--preview", action="store_true")
+    rs = sub.add_parser("rescore")
+    rs.add_argument("folder")
+    rs.add_argument("--music")
+    sub.add_parser("samples")
+    p = sub.add_parser("publish")
+    p.add_argument("--dry-run", action="store_true")
+    ex = sub.add_parser("explainer")
+    ex.add_argument("--pipeline", choices=["product", "nightguard"], default="product")
+    ex.add_argument("--preview", action="store_true")
+    ex.add_argument("--no-motion-blur", action="store_true")
+    ex.add_argument("--style", choices=["studio", "dark"], default="studio")
+    ex.add_argument("--aspect", choices=["9:16", "16:9"], default="9:16")
+    sub.add_parser("refresh-instagram-token")
+    a = ap.parse_args()
+
+    if a.cmd == "generate":
+        from .generate import generate_one
+        for _ in range(a.count):
+            print("Created", generate_one(a.format, a.topic, a.kind))
+    elif a.cmd == "rerender":
+        from .generate import write_preview
+        from .render import render_post
+        folder = Path(a.folder)
+        for old in [*folder.glob("slide_*.jpg"), *folder.glob("image.jpg")]:
+            old.unlink()
+        post = json.loads((folder / "post.json").read_text(encoding="utf-8"))
+        if post.get("format") == "explainer":
+            from .explainer import render_any_explainer
+            imgs = render_any_explainer(post, folder)
+            write_preview(folder, post, imgs)
+            print("Re-rendered", folder)
+            return
+        imgs = render_post(post, folder)
+        from .video import render_video
+        if post.get("kind", "reel") == "reel":
+            render_video(post, folder / "video.mp4")
+        write_preview(folder, post, imgs)
+        print("Re-rendered", folder)
+    elif a.cmd == "video":
+        from .video import render_video, scenes_for
+        from .render import load_brand
+        folder = Path(a.folder)
+        post = json.loads((folder / "post.json").read_text(encoding="utf-8"))
+        if a.preview:
+            total = sum(s["dur"] for s in scenes_for(post, load_brand()))
+            render_video(post, folder / "preview.mp4", [round(total * x, 2) for x in (.12, .4, .65, .92)])
+            print("Preview stills written to", folder)
+        else:
+            print(render_video(post, folder / "video.mp4"))
+    elif a.cmd == "samples":
+        from .render import ROOT, render_post
+        from .video import render_video
+        for post in json.loads((ROOT / "examples" / "samples.json").read_text(encoding="utf-8")):
+            out = ROOT / "examples" / "rendered" / post["id"]
+            print(render_post(post, out), render_video(post, out / "video.mp4"))
+    elif a.cmd == "rescore":
+        from .video import rescore
+        folder = Path(a.folder)
+        print(rescore(json.loads((folder / "post.json").read_text(encoding="utf-8")), folder / "video.mp4", a.music))
+    elif a.cmd == "publish":
+        from .publish import publish_next
+        print("Done:", publish_next(a.dry_run))
+    elif a.cmd == "explainer":
+        from .explainer import render_explainer, render_studio
+        from .render import ROOT
+        post = {"title": f"Roota {a.pipeline} explainer", "format": "explainer",
+                "visual": {"pill": "Night Guard" if a.pipeline == "nightguard" else "How it works", "pipeline": a.pipeline}}
+        if a.style == "studio":
+            out = ROOT / "examples" / "rendered" / "studio-explainer" / f"video_{a.aspect.replace(':', 'x')}.mp4"
+            pv = [1.8, 6.0, 12.5, 17.6, 24.5, 28.5, 33.0, 44.0] if a.preview else None
+            print(render_studio(post, out, aspect=a.aspect, preview=pv, motion_blur=not a.no_motion_blur))
+            return
+        out = ROOT / "examples" / "rendered" / f"explainer-{a.pipeline}" / "video.mp4"
+        if a.preview:
+            print(render_explainer(post, out, preview=[2.6, 7.9, 12.9, 17.5, 23.0, 31.5, 37.2, 42.0]))
+        else:
+            print(render_explainer(post, out, motion_blur=not a.no_motion_blur))
+    elif a.cmd == "refresh-instagram-token":
+        from .instagram import Instagram
+        print(Instagram().refresh_token())
+
+
+if __name__ == "__main__":
+    main()
