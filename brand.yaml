@@ -7,7 +7,8 @@ subtagline: "AI crash debugging for C++. Your servers. Your AI. Proven fixes."
 tagline_highlight: "Here's the fix."
 eyebrow: "For whoever is on call tonight"
 website: tryroota.dev
-cta: "Start free"
+cta: "Join the waitlist"
+launched: false            # pre-launch: every caption and video ends with "Join the waitlist"
 handles:
   linkedin: "Roota"
   instagram: "@tryroota"
@@ -45,7 +46,8 @@ voice: |
   No hype, no arguments with competitors, max 2 emojis per post.
   Every post serves ONE of Roota's four pillars: why-not-where forensics, your servers,
   your AI, proven fixes. The facts you may use are in content/knowledge.md: nothing else.
-  CTA: Start free at tryroota.dev (or, for build-in-public posts, invite C++ teams to be design partners).
+  Roota is NOT live yet. CTA is always: join the waitlist at tryroota.dev (build-in-public posts may also
+  invite C++ teams to be design partners). Never say start free, sign up, try it now, free trial or available now.
 
 # Posting rhythm: one item per day, posted to LinkedIn, Instagram and X, repeating this cycle.
 #   post      = designed image or carousel
