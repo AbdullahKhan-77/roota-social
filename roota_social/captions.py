@@ -94,3 +94,28 @@ def pick_hashtags(post: dict, pillar: str) -> dict[str, list[str]]:
 def with_x_tags(text: str, tags: list[str]) -> str:
     tail = " ".join("#" + t for t in tags)
     return text if not tags or len(text) + len(tail) + 2 > 280 else f"{text}\n\n{tail}"
+
+
+# ---------------------------------------------------------------- pre-launch call to action
+# Roota isn't live yet, so every caption ends with the waitlist line, added here by code (never by the AI).
+_OLD_CTA = re.compile(r"(?i)[^.!?\n]*(tryroota\.dev|link in bio|start(ing)? (for )?free|sign ?up|waitlist|join us at)[^.!?\n]*[.!?]?")
+
+
+def waitlist_line(platform: str, link: bool = True) -> str:
+    try:
+        site = (yaml.safe_load((ROOT / "brand.yaml").read_text(encoding="utf-8")) or {}).get("website", "tryroota.dev")
+    except Exception:
+        site = "tryroota.dev"
+    if platform == "instagram" or not link:
+        return "Join the waitlist, link in bio."
+    return f"Join the waitlist: {site}"
+
+
+def with_cta(text: str, platform: str, link: bool = True) -> str:
+    """Remove any CTA line the AI wrote, then end with the waitlist line. Safe to run twice."""
+    body = re.sub(r"\n{3,}", "\n\n", re.sub(r"(?m)[ \t]+$", "", _OLD_CTA.sub("", (text or "").strip()))).strip()
+    line = waitlist_line(platform, link)
+    if platform == "x":
+        sep = " " if len(body) + len(line) + 1 <= 230 else ""
+        return f"{body} {line}".strip() if sep else body[: 229 - len(line)].rstrip(" ,.") + ". " + line
+    return f"{body}\n\n{line}"
