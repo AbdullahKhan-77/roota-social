@@ -66,7 +66,7 @@ DEFAULT = {
                 {"title": "Your servers", "detail": "Self-hosted. Air-gapped if you need it."},
                 {"title": "Your AI", "detail": "Bring your own model. No AI markup."},
                 {"title": "Proven fixes", "detail": "Tested before a human merges."}],
-    "cta": "Start free",
+    "cta": "Join the waitlist",
 }
 
 
@@ -80,7 +80,7 @@ def build_spec(post: dict, brand: dict) -> dict:
     for p in v["pillars"]:   # two-line uppercase titles: break after the first word
         words = html.escape(p["title"]).split(" ", 1)
         p["title"] = words[0] + ("<br>" + words[1] if len(words) > 1 else "")
-    v["cta"] = v.get("cta") or brand.get("cta", "Start free")
+    v["cta"] = brand.get("cta") or "Join the waitlist"   # pre-launch: always the brand CTA
     return v
 
 
@@ -115,7 +115,7 @@ STUDIO_DEFAULT = {
     "providers": ["Azure OpenAI", "AWS Bedrock", "Anthropic", "Ollama (local)"],
     "brief": "1 crash fixed overnight. PR #128 is tested and waiting for your review.",
     "line5a": "Whatever you ship in C++,", "line5b": "know why it crashed.", "line5b_hl": "why",
-    "cta_line": "Start free", "cta": "Start free",
+    "cta_line": "Join the waitlist", "cta": "Join the waitlist",
 }
 
 
@@ -140,7 +140,8 @@ def render_studio(post: dict, out_path: Path, aspect: str = "9:16", preview=None
     v = {**STUDIO_DEFAULT, **{k: val for k, val in (post.get("visual") or {}).items() if val not in (None, "", [])}}
     base = build_spec(post, brand)
     v["evidence"], v["diff"], v["root_cause_html"] = base["evidence"], base["diff"], base["root_cause_html"]
-    v["cta"] = v.get("cta") or brand.get("cta", "Start free")
+    v["cta"] = brand.get("cta") or "Join the waitlist"   # pre-launch: always the brand CTA
+    v["cta_line"] = v["cta"]
     Wd, Hd = (1920, 1080) if aspect == "16:9" else (1080, 1920)
     return _record("explainer/studio.html.j2", {"spec_json": json.dumps(v).replace("</", "<\\/")}, Wd, Hd,
                    out_path, preview, motion_blur, post.get("title") or "roota-studio")
