@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+queue/*/.render_*.html
+.cache/
