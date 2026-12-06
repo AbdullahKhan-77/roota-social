@@ -1,0 +1,403 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+{% include "_brand.css.j2" %}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#gl{position:absolute;inset:0;z-index:0}
+.vignette{position:absolute;inset:0;z-index:40;pointer-events:none;background:radial-gradient(1300px 1700px at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.grain{position:absolute;inset:0;z-index:60;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .055 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.top{position:absolute;left:84px;right:84px;top:150px;z-index:50;display:flex;align-items:center;justify-content:space-between}
+.top .logo{font-size:48px}.top .eyebrow{font-size:21px}
+
+/* ---------- 3D world (DOM, crisp text) ---------- */
+.viewport{position:absolute;inset:0;z-index:10;perspective:1400px;perspective-origin:50% 48%;overflow:hidden}
+.cam{position:absolute;left:50%;top:48%;width:0;height:0;transform-style:preserve-3d}
+.set{position:absolute;left:0;top:0;transform-style:preserve-3d;visibility:hidden}
+.p3d{position:absolute;transform-style:preserve-3d;will-change:transform,filter}
+
+/* hex field */
+.hex{font-family:var(--mono);font-size:30px;color:#3C4241;white-space:pre}
+.hex.red{color:var(--bad);font-weight:700;font-size:40px;text-shadow:0 0 30px color-mix(in srgb,var(--bad) 70%,transparent)}
+
+/* panels */
+.panel{background:linear-gradient(180deg,#171A19,#111313);border:1px solid #2A2F2E;border-radius:28px;box-shadow:0 60px 120px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03) inset}
+.ph{display:flex;align-items:center;gap:14px;padding:22px 28px;border-bottom:1px solid #262A29;font-family:var(--mono);font-size:21px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.ph .rd{width:12px;height:12px;border-radius:50%;background:var(--bad);box-shadow:0 0 14px var(--bad)}
+.ph .gd{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.ph .tag{margin-left:auto;border:1.5px solid #3A3F3E;padding:4px 10px;font-size:16px}
+.regs{font-family:var(--mono);font-size:30px;line-height:1.7;padding:22px 30px;white-space:pre;color:#C3C8C6}
+.regs .k{color:#5E6563}.regs .bad{color:var(--bad);font-weight:700}
+.chip{font-family:var(--body);font-weight:600;font-size:34px;padding:22px 30px;border-radius:999px;background:rgba(19,21,21,.92);border:1.5px solid #343938;white-space:nowrap;display:flex;align-items:center;gap:16px}
+.chip i{width:14px;height:14px;border-radius:50%;background:var(--bad);flex:none}
+
+/* isometric pipeline */
+.iso{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.isoin{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.tile{position:absolute;width:300px;height:300px;margin:-150px 0 0 -150px;transform-style:preserve-3d}
+.tile .base{position:absolute;inset:0;border-radius:40px;background:#0E1010;border:2px solid #232726}
+.tile .topf{position:absolute;inset:0;border-radius:40px;background:linear-gradient(135deg,#1D2120,#141616);border:2px solid #2E3332;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transform:translateZ(var(--lift,22px));box-shadow:0 0 0 0 transparent}
+.tile .topf svg{width:110px;height:110px}
+.tile .topf b{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:40px;letter-spacing:.01em;color:var(--text);text-align:center;line-height:.95}
+.tile.on .topf{border-color:var(--accent);box-shadow:0 0 60px 6px color-mix(in srgb,var(--accent) 35%,transparent);background:linear-gradient(135deg,#1C2A22,#121816)}
+.wire{position:absolute;left:0;top:0;overflow:visible}
+.packet{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,var(--accent) 40%,transparent 70%);
+  box-shadow:0 0 60px 20px color-mix(in srgb,var(--accent) 55%,transparent);transform:translateZ(60px)}
+
+/* report UI */
+.report{width:940px}
+.rrow{display:grid;grid-template-columns:260px 1fr;padding:18px 30px;border-bottom:1px solid #222625;font-family:var(--mono);font-size:27px}
+.rrow span{color:var(--muted);text-transform:uppercase;font-size:21px;letter-spacing:.1em;align-self:center}
+.rrow b{font-weight:700}
+.rcause{padding:22px 30px;font-size:31px;line-height:1.45}
+.rcause code{font-family:var(--mono);background:#232726;padding:2px 8px;border-radius:6px;font-size:.92em}
+.rdiff{margin:0 30px;background:var(--code-bg);border:1px solid #232726;border-radius:14px;padding:16px 0;font-family:var(--mono);font-size:26px}
+.rdiff div{white-space:pre;padding:2px 22px}
+.rdiff .m{color:var(--bad-soft);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.rdiff .p{color:var(--accent-soft);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.rchecks{padding:20px 30px 6px;display:flex;flex-direction:column;gap:14px;font-family:var(--mono);font-size:26px}
+.rchecks div{display:flex;align-items:center;gap:16px}
+.rchecks i{width:30px;height:30px;border-radius:50%;border:3px solid var(--accent);display:grid;place-items:center;font-style:normal;color:var(--accent);font-size:18px;font-weight:700}
+.rchecks em{font-style:normal;color:var(--accent);font-weight:700}
+.rpr{margin:18px 30px 28px;display:flex;align-items:center;gap:16px;padding:20px 26px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:28px;font-weight:600}
+.rpr i{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+
+/* pillars */
+.pill4{width:420px;height:420px;border-radius:30px;padding:40px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(160deg,#1A1E1D,#111313);border:1.5px solid #2C3130;backface-visibility:hidden}
+.pill4 .n{font-family:var(--mono);font-size:22px;color:var(--accent);letter-spacing:.14em}
+.pill4 h3{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:76px;line-height:.9}
+.pill4 p{font-size:25px;line-height:1.4;color:var(--muted)}
+
+/* ---------- HUD (screen space captions) ---------- */
+.hud{position:absolute;inset:0;z-index:30;pointer-events:none}
+.stack{position:absolute;left:84px;right:84px;display:flex;flex-direction:column;gap:18px}
+.cap{position:relative;font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.9;letter-spacing:-.005em;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+.cap .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em 0 .02em;margin:-.04em 0 -.02em}
+.cap .w>span{display:inline-block}
+.cap .g{color:var(--accent)}.cap .r{color:var(--bad)}
+.sub{position:absolute;left:120px;right:120px;font-size:38px;line-height:1.4;color:var(--muted)}
+.kick{position:absolute;left:84px;font-family:var(--mono);font-size:24px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.stepcap{position:absolute;left:84px;right:84px;top:1150px}
+.stepcap .num{font-family:var(--mono);font-size:24px;letter-spacing:.16em;color:var(--accent)}
+.stepcap h2{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:104px;line-height:.9;margin-top:14px}
+.stepcap p{font-size:36px;line-height:1.4;color:var(--muted);margin-top:14px}
+.flash{position:absolute;inset:0;z-index:45;background:var(--accent);opacity:0;mix-blend-mode:screen}
+.cta{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:34px;text-align:center}
+.cta .pillbtn{font-size:44px;padding:30px 56px}
+.cta .url{font-family:var(--mono);font-size:30px;color:var(--muted);letter-spacing:.06em}
+.word3d{position:absolute;left:0;right:0;text-align:center;font-family:var(--display);font-weight:800;font-size:190px;text-transform:uppercase;line-height:1;letter-spacing:.01em}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script src="/vendor/gsap/gsap.min.js"></script>
+<script src="/vendor/gsap/ScrambleTextPlugin.min.js"></script>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div class="viewport"><div class="cam" id="cam"></div></div>
+<div class="hud" id="hud"></div>
+<div class="top" id="top"><div class="logo">{% include "_logo.svg.j2" %}<span>{{ brand.name }}</span></div>{% if pill %}<div class="eyebrow">{{ pill }}</div>{% endif %}</div>
+<div class="flash" id="flash"></div>
+<div class="vignette"></div><div class="grain"></div>
+
+<script>
+window.SPEC = {{ spec_json|safe }};
+window.BRAND = {{ brand_json|safe }};
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+gsap.registerPlugin(ScrambleTextPlugin);
+const S = window.SPEC, B = window.BRAND;
+const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const camEl = document.getElementById('cam'), hud = document.getElementById('hud');
+const W = 1080, H = 1920, P = 1400;
+
+/* ================= WebGL: particles, 3D logo, bloom ================= */
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(B.colors.bg);
+scene.fog = new THREE.FogExp2(new THREE.Color(B.colors.bg), 0.035);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const glcam = new THREE.PerspectiveCamera(38, W / H, 0.1, 200); glcam.position.set(0, 0, 14);
+
+// depth particles (dust in the server room)
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const N = 1400, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+const green = new THREE.Color(B.colors.accent), grey = new THREE.Color('#9AA3A0');
+for (let i = 0; i < N; i++) {
+  pos[i*3] = (rnd() - .5) * 40; pos[i*3+1] = (rnd() - .5) * 60; pos[i*3+2] = -rnd() * 120 + 10;
+  const c = rnd() < .18 ? green : grey; col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+}
+const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+const pmat = new THREE.PointsMaterial({ size: 0.07, vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false });
+const points = new THREE.Points(pg, pmat); scene.add(points);
+
+// 3D Roota mark: rounded-square ring + dot + chevron, extruded with bevels
+function rrect(x, y, w, h, r) { const s = new THREE.Shape(); s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+function rrectPath(x, y, w, h, r) { const s = new THREE.Path(); s.moveTo(x + r, y); s.quadraticCurveTo(x, y, x, y + r); s.lineTo(x, y + h - r);
+  s.quadraticCurveTo(x, y + h, x + r, y + h); s.lineTo(x + w - r, y + h); s.quadraticCurveTo(x + w, y + h, x + w, y + h - r); s.lineTo(x + w, y + r);
+  s.quadraticCurveTo(x + w, y, x + w - r, y); s.lineTo(x + r, y); return s; }
+function capsule(x1, y1, x2, y2, r) { const a = Math.atan2(y2 - y1, x2 - x1), s = new THREE.Shape();
+  s.absarc(x2, y2, r, a - Math.PI / 2, a + Math.PI / 2, false); s.absarc(x1, y1, r, a + Math.PI / 2, a + 3 * Math.PI / 2, false); return s; }
+const ring = rrect(-1.6, -1.6, 3.2, 3.2, 0.85); ring.holes.push(rrectPath(-1.3, -1.3, 2.6, 2.6, 0.58));
+const ex = { depth: 0.38, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 4, curveSegments: 32 };
+const gMat = new THREE.MeshPhysicalMaterial({ color: B.colors.accent, metalness: 0.35, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.15, emissive: B.colors.accent, emissiveIntensity: 0.04 });
+const wMat = new THREE.MeshPhysicalMaterial({ color: '#F2F4F3', metalness: 0.1, roughness: 0.3, clearcoat: 1, emissive: '#ffffff', emissiveIntensity: 0.02 });
+const rig = new THREE.Group(); scene.add(rig);
+const logo = new THREE.Group();
+const ringM = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, ex), gMat);
+const dotS = new THREE.Shape(); dotS.absarc(-0.55, 0, 0.27, 0, Math.PI * 2, false);
+const dotM = new THREE.Mesh(new THREE.ExtrudeGeometry(dotS, ex), wMat);
+const ch1 = new THREE.Mesh(new THREE.ExtrudeGeometry(capsule(0.05, 0.5, 0.58, 0, 0.15), ex), gMat);
+const ch2 = new THREE.Mesh(new THREE.ExtrudeGeometry(capsule(0.58, 0, 0.05, -0.5, 0.15), ex), gMat);
+[ringM, dotM, ch1, ch2].forEach(m => { m.geometry.translate(0, 0, -0.19); logo.add(m); });
+rig.add(logo);
+const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(4, 6, 8); rig.add(key); rig.add(key.target);
+const rim = new THREE.PointLight(B.colors.accent, 22, 30); rim.position.set(-5, 3, -3); rig.add(rim);
+const sweep = new THREE.PointLight('#ffffff', 0, 12); rig.add(sweep);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, glcam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.35, 0.5, 0.86); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const G = { logoOn: 0, rx: 0, ry: -1.4, scale: 0.4, y: 0, z: 0, sweepX: -6, bloom: 0.35, dust: 0.55 };
+
+/* ================= DOM 3D world ================= */
+const cam = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, fz: 0 };
+const items = [];   // every 3D item for depth-of-field
+// node(): a positioned 3D wrapper + an inner element that GSAP animates and DOF blurs
+function node(parent, cls, x, y, z, rx = 0, ry = 0, rz = 0, text = null) {
+  const w = $('div', 'p3d', parent);
+  w.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+  const el = $('div', cls, w, text); el.dataset.z = z;
+  gsap.set(el, { xPercent: -50, yPercent: -50 });
+  items.push(el); return el;
+}
+const sets = {};
+function set(name) { const s = $('div', 'set', camEl); s.dataset.name = name; sets[name] = s; return s; }
+
+// --- S1: hex field
+const s1 = set('open');
+const hexLines = ['0x7ffd3a1c  48 8b 07 ff 50 10', 'rip 0x55d0c41a9f3e', '#3 Router::dispatch()', 'rbx 0x0000000000000000', '#4 Worker::run()', 'SIGABRT? no.',
+  '0x60b82188d451', 'mov rax, [rdi+0x18]', '#2 Handler::get()', 'core.32891', 'rsp 0x7ffd3a1bfe80', 'libstdc++.so.6', 'frame #0 ??', '0x00000000004f2c10'];
+for (let i = 0; i < 46; i++) {
+  const z = -300 - i * 110, ang = rnd() * Math.PI * 2, rad = 340 + rnd() * 520;
+  node(s1, 'hex', Math.cos(ang) * rad, Math.sin(ang) * rad * 1.3, z, 0, (rnd() - .5) * 30, 0, hexLines[i % hexLines.length]);
+}
+const redZ = -5400;
+const red = node(s1, 'hex red', 0, 0, redZ, 0, 0, 0, S.signal);
+
+// --- S2: registers panel + pains
+const s2 = set('problem');
+const regs = node(s2, 'panel', 0, 170, 0, 4, -16, 0); regs.style.width = '860px';
+$('div', 'ph', regs).innerHTML = '<span class="rd"></span>' + 'core dump · ' + S.service + '<span class="tag">Example</span>';
+const rg = $('div', 'regs', regs);
+rg.innerHTML = `<span class="k">rip</span> 0x55d0c41a9f3e\n<span class="k">rdi</span> 0x0000000000000000\n<span class="k">rax</span> <span class="bad">0x0  ← read</span>\n<span class="k">rsp</span> 0x7ffd3a1bfe80\n<span class="k">fn </span> ${S.crash_fn}`;
+const pains = S.pains.map((t, i) => { const c = node(s2, 'chip', [-150, 150, -170][i], [-150, 520, 760][i], [240, 300, 120][i], 0, [-10, 10, -6][i]);
+  c.innerHTML = '<i></i>'; c.append(t); return c; });
+
+// --- S4: isometric pipeline
+const s4 = set('pipeline');
+const iso = $('div', 'iso', s4), isoin = $('div', 'isoin', iso);
+iso.style.transform = 'rotateX(58deg) rotateZ(-40deg)';
+const STEP = 430, nodes = S.steps.map((st, i) => [i * STEP * 0.98, (i % 2 ? 1 : -1) * 120]);
+const svgNS = 'http://www.w3.org/2000/svg';
+const wire = document.createElementNS(svgNS, 'svg'); wire.setAttribute('class', 'wire'); wire.setAttribute('width', 10); wire.setAttribute('height', 10); isoin.appendChild(wire);
+let d = `M ${nodes[0][0]} ${nodes[0][1]}`; for (let i = 1; i < nodes.length; i++) { const [x0, y0] = nodes[i-1], [x1, y1] = nodes[i]; d += ` C ${x0 + STEP/2} ${y0}, ${x1 - STEP/2} ${y1}, ${x1} ${y1}`; }
+const pathBg = document.createElementNS(svgNS, 'path'); pathBg.setAttribute('d', d); pathBg.setAttribute('fill', 'none'); pathBg.setAttribute('stroke', '#2B302F'); pathBg.setAttribute('stroke-width', '10'); pathBg.setAttribute('stroke-dasharray', '2 22'); pathBg.setAttribute('stroke-linecap', 'round'); wire.appendChild(pathBg);
+const pathFg = document.createElementNS(svgNS, 'path'); pathFg.setAttribute('d', d); pathFg.setAttribute('fill', 'none'); pathFg.setAttribute('stroke', B.colors.accent); pathFg.setAttribute('stroke-width', '10'); pathFg.setAttribute('stroke-linecap', 'round');
+pathFg.style.filter = `drop-shadow(0 0 12px ${B.colors.accent})`; wire.appendChild(pathFg);
+const plen = pathFg.getTotalLength(); pathFg.setAttribute('stroke-dasharray', `${plen} ${plen}`); pathFg.setAttribute('stroke-dashoffset', plen);
+const ICONS = {
+  dump: '<path d="M30 14h34l18 18v58a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z"/><path d="M64 14v18h18"/><path d="M56 44 44 62h14l-10 18"/>',
+  symbols: '<path d="M38 22c-10 0-12 6-12 14v8c0 6-4 10-10 10 6 0 10 4 10 10v8c0 8 2 14 12 14"/><path d="M72 22c10 0 12 6 12 14v8c0 6 4 10 10 10-6 0-10 4-10 10v8c0 8-2 14-12 14"/><path d="M48 54h14"/>',
+  forensics: '<circle cx="48" cy="48" r="24"/><path d="m66 66 22 22"/><path d="M38 48h20M48 38v20"/>',
+  packet: '<path d="M55 16 88 34v42L55 94 22 76V34Z"/><path d="M22 34l33 18 33-18M55 52v42"/>',
+  ai: '<rect x="26" y="26" width="58" height="58" rx="12"/><path d="M55 40v30M40 55h30"/><path d="M38 14v12M55 14v12M72 14v12M38 84v12M55 84v12M72 84v12"/>',
+  verify: '<path d="M55 14 88 26v26c0 22-14 36-33 44C36 88 22 74 22 52V26Z"/><path d="m40 54 11 11 20-22"/>',
+  rollback: '<path d="M30 40a30 30 0 1 1-4 26"/><path d="M28 20v20h20"/>',
+  brief: '<rect x="22" y="20" width="66" height="74" rx="8"/><path d="M36 40h38M36 54h38M36 68h24"/>',
+  detect: '<path d="M20 56h16l8-22 14 44 10-30 6 8h18"/>',
+};
+const tiles = S.steps.map((st, i) => {
+  const t = $('div', 'tile', isoin); t.style.left = nodes[i][0] + 'px'; t.style.top = nodes[i][1] + 'px';
+  $('div', 'base', t); const tf = $('div', 'topf', t);
+  tf.innerHTML = `<svg viewBox="0 0 110 110" fill="none" stroke="${B.colors.text}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${ICONS[st.icon] || ICONS.packet}</svg>`;
+  $('b', '', tf, st.label); return t; });
+const packet = $('div', 'packet', isoin);
+const PK = { p: 0 };   // 0..1 along the wire
+iso.style.transform = 'translate3d(0px,-170px,0px) rotateX(58deg) rotateZ(-40deg)';
+
+// --- S5: report UI
+const s5 = set('report');
+const rep = node(s5, 'panel report', 0, 70, 0, 6, -12, 0);
+$('div', 'ph', rep).innerHTML = '<span class="gd"></span>Roota · ' + S.service + '<span class="tag">Example</span>';
+const evRows = S.evidence.map(e => { const r = $('div', 'rrow', rep); $('span', '', r, e.k); $('b', '', r, e.v); return r; });
+const cause = $('div', 'rcause', rep); cause.innerHTML = S.root_cause_html;
+const diff = $('div', 'rdiff', rep); const diffLines = S.diff.map(x => $('div', x.op === '-' ? 'm' : 'p', diff, (x.op === '-' ? '- ' : '+ ') + x.code));
+const chk = $('div', 'rchecks', rep); const checks = S.checks.map(c => { const r = $('div', '', chk); r.innerHTML = '<i>✓</i><em>[pass]</em> '; r.append(c); return r; });
+const pr = $('div', 'rpr', rep); pr.innerHTML = '<i></i>'; pr.append(S.pr);
+
+// --- S6: pillars
+const s6 = set('pillars');
+const pil = S.pillars.map((p, i) => { const e = node(s6, 'pill4', i % 2 ? 228 : -228, i < 2 ? -250 : 240, i * -60);
+  $('div', 'n', e, String(i + 1).padStart(2, '0')); const h = $('h3', '', e); h.innerHTML = p.title; $('p', '', e, p.detail); return e; });
+
+/* ================= HUD helpers ================= */
+function stack(top) { const s = $('div', 'stack', hud); s.style.top = top + 'px'; return s; }
+function cap(text, top, size, hl, parent) {   // kinetic caption, words slam from masks
+  const c = $('div', 'cap', parent || stack(top)); c.style.fontSize = size + 'px';
+  const hlWords = new Set((hl || '').toLowerCase().split(/\s+/).filter(Boolean));
+  const norm = x => x.toLowerCase().replace(/[^a-z0-9']/g, '');
+  const hs = new Set([...hlWords].map(norm));
+  text.split(' ').forEach(w => { const m = $('span', 'w', c); $('span', hs.has(norm(w)) ? 'g' : '', m, w); c.append(' '); });
+  gsap.set(c, { autoAlpha: 0 }); return c; }
+function slamIn(tl, c, at, stagger = 0.06) { tl.set(c, { autoAlpha: 1 }, at).from(c.querySelectorAll('.w>span'), { yPercent: 115, rotate: 5, duration: 0.7, ease: 'expo.out', stagger }, at); }
+function out(tl, els, at) { tl.to(els, { autoAlpha: 0, y: -60, filter: 'blur(10px)', duration: 0.45, ease: 'power3.in' }, at); }
+function sub(text, top) { const e = $('div', 'sub', hud, text); e.style.top = top + 'px'; gsap.set(e, { autoAlpha: 0 }); return e; }
+function kick(text, top) { const e = $('div', 'kick', hud, text); e.style.top = top + 'px'; gsap.set(e, { autoAlpha: 0 }); return e; }
+
+/* ================= Master timeline ================= */
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.inOut' } });
+const show = (name, at) => tl.set(sets[name], { visibility: 'visible' }, at);
+const hide = (name, at) => tl.set(sets[name], { visibility: 'hidden' }, at);
+const flash = (at) => tl.fromTo('#flash', { opacity: 0.0 }, { opacity: 0.55, duration: 0.08, ease: 'none', immediateRender: false }, at).to('#flash', { opacity: 0, duration: 0.35, ease: 'power2.out' }, at + 0.08);
+const cues = [];   // sound cues for Python: [time, name]
+let t = 0;
+
+// S1 cold open: fly through the crash
+show('open', 0); tl.set(cam, { z: 300, rz: -4, fz: redZ }, 0);
+tl.to(cam, { z: redZ + 900, rz: 0, duration: 3.6, ease: 'power2.inOut' }, 0);
+tl.fromTo(red, { opacity: 0.2 }, { opacity: 1, duration: 0.6 }, 2.4);
+tl.to(red, { scrambleText: { text: S.signal, chars: '0123456789abcdef', speed: 0.6 }, duration: 1.4, ease: 'none' }, 1.6);
+const st1 = stack(300), c1a = cap(S.open_time, 0, 200, '', st1), c1b = cap(S.open_line, 0, 120, S.open_hl, st1);
+slamIn(tl, c1a, 0.25); slamIn(tl, c1b, 0.75); cues.push([0.3, 'alert'], [2.6, 'red']);
+tl.to(cam, { z: redZ + 300, duration: 0.6, ease: 'power3.in' }, 3.9); out(tl, [c1a, c1b], 3.95); flash(4.45); hide('open', 4.5);
+
+// S2 problem: dolly + orbit around the register dump
+t = 4.5; show('problem', t);
+tl.set(cam, { x: 0, y: 0, z: 900, rx: 0, ry: 10, rz: 0, fz: 60 }, t);
+tl.to(cam, { z: 260, ry: -6, duration: 5.6, ease: 'expo.out' }, t);
+tl.from(regs, { opacity: 0, duration: 0.5 }, t);
+const st2 = stack(300), c2a = cap(S.problem_a, 0, 104, '', st2), c2b = cap(S.problem_b, 0, 150, '', st2);
+c2b.querySelectorAll('.w>span').forEach(s => s.className = 'r');
+slamIn(tl, c2a, t + 0.3); slamIn(tl, c2b, t + 1.1); cues.push([t + 1.15, 'red']);
+pains.forEach((p, i) => { tl.from(p, { opacity: 0, scale: 0.6, duration: 0.6, ease: 'back.out(1.7)' }, t + 2.0 + i * 0.45); cues.push([t + 2.0 + i * 0.45, 'pop']); });
+out(tl, [c2a, c2b], t + 5.2); tl.to(cam, { z: -700, duration: 0.6, ease: 'power3.in' }, t + 5.3); flash(t + 5.85); hide('problem', t + 5.9);
+
+// S3 meet Roota: 3D logo
+t = 10.4;
+tl.set(G, { logoOn: 1, ry: -1.6, rx: 0.25, scale: 0.2, y: 0.6, z: -6 }, t);
+tl.to(G, { ry: -0.18, rx: 0.14, scale: 0.86, y: 0.9, z: 0, duration: 1.8, ease: 'expo.out' }, t);
+tl.to(G, { ry: 0.22, duration: 2.4, ease: 'sine.inOut' }, t + 1.8);
+tl.fromTo(G, { sweepX: -7 }, { sweepX: 7, duration: 1.4, ease: 'power2.inOut', immediateRender: false }, t + 0.9);
+tl.to(G, { bloom: 0.7, duration: 0.6, yoyo: true, repeat: 1, ease: 'sine.inOut' }, t + 0.8);
+const w3 = $('div', 'word3d', hud, B.name); w3.style.top = '1190px'; gsap.set(w3, { autoAlpha: 0 });
+tl.fromTo(w3, { autoAlpha: 0, clipPath: 'inset(0 100% 0 0)' }, { autoAlpha: 1, clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'expo.inOut', immediateRender: false }, t + 1.0);
+const s3 = sub(S.meet_line, 1400); s3.style.textAlign = 'center'; s3.style.fontSize = '40px';
+tl.fromTo(s3, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out', immediateRender: false }, t + 1.6);
+cues.push([t + 0.15, 'swell'], [t + 1.0, 'pop']);
+tl.to(G, { z: 9, scale: 1.4, duration: 0.6, ease: 'power3.in' }, t + 3.7); out(tl, [w3, s3], t + 3.7); flash(t + 4.15); tl.set(G, { logoOn: 0 }, t + 4.2);
+
+// S4 pipeline: packet travels, camera follows (isometric)
+t = 14.6; show('pipeline', t);
+tl.set(cam, { x: 0, y: 0, z: 700, rx: 0, ry: 0 }, t); tl.to(cam, { z: 150, duration: 1.2, ease: 'expo.out' }, t);
+tl.from(tiles, { opacity: 0, y: 60, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, t);
+const k4 = kick(S.pipeline_kicker, 300); tl.to(k4, { autoAlpha: 1, duration: 0.4 }, t + 0.2);
+const stepDur = 1.85, n = S.steps.length;
+const stepCaps = S.steps.map((st, i) => { const c = $('div', 'stepcap', hud); $('div', 'num', c, `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`);
+  $('h2', '', c, st.title); $('p', '', c, st.detail); gsap.set(c, { autoAlpha: 0 }); return c; });
+S.steps.forEach((st, i) => {
+  const at = t + 0.6 + i * stepDur;
+  if (i > 0) tl.to(PK, { p: i / (n - 1), duration: stepDur * 0.55, ease: 'power2.inOut' }, at - stepDur * 0.45);
+  tl.to(pathFg, { attr: { 'stroke-dashoffset': plen * (1 - i / (n - 1)) }, duration: stepDur * 0.55, ease: 'power2.inOut' }, at - stepDur * 0.45);
+  tl.add(() => {}, at);
+  const tf = tiles[i].querySelector('.topf');
+  tl.fromTo(tf, { '--lift': '22px', borderColor: '#2E3332', boxShadow: '0 0 0px 0px rgba(52,226,138,0)' },
+    { '--lift': '70px', borderColor: B.colors.accent, boxShadow: '0 0 70px 8px rgba(52,226,138,0.38)', duration: 0.5, ease: 'back.out(2)', immediateRender: false }, at);
+  tl.fromTo(stepCaps[i], { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, at);
+  if (i < n - 1) tl.to(stepCaps[i], { autoAlpha: 0, y: -40, duration: 0.3, ease: 'power2.in' }, at + stepDur - 0.32);
+  cues.push([at, i === n - 1 ? 'success' : 'tick']);
+});
+const t4end = t + 0.6 + n * stepDur;
+out(tl, [k4, stepCaps[n - 1]], t4end - 0.1); tl.to(cam, { z: -600, duration: 0.6, ease: 'power3.in' }, t4end); flash(t4end + 0.55); hide('pipeline', t4end + 0.6);
+
+// S5 report UI: camera swings in
+t = t4end + 0.6; show('report', t);
+tl.set(cam, { x: 260, y: -200, z: 1300, ry: 22, rx: -6, fz: 0 }, t);
+tl.to(cam, { x: 0, y: 0, z: -40, ry: 0, rx: 0, duration: 1.6, ease: 'expo.out' }, t);
+tl.to(cam, { z: -150, y: 90, duration: 4.6, ease: 'sine.inOut' }, t + 1.6);
+const k5 = kick(S.report_kicker, 300); tl.to(k5, { autoAlpha: 1, duration: 0.4 }, t + 0.3);
+evRows.forEach((r, i) => { tl.from(r, { opacity: 0, x: -40, duration: 0.45, ease: 'expo.out' }, t + 0.8 + i * 0.25); cues.push([t + 0.8 + i * 0.25, 'row']); });
+tl.from(cause, { opacity: 0, y: 20, duration: 0.5 }, t + 1.7);
+diffLines.forEach((l, i) => tl.from(l, { opacity: 0, x: -30, duration: 0.4, ease: 'expo.out' }, t + 2.3 + i * 0.22));
+checks.forEach((c, i) => { tl.from(c, { opacity: 0, x: -30, duration: 0.4, ease: 'expo.out' }, t + 3.2 + i * 0.35); cues.push([t + 3.2 + i * 0.35, 'chime' + i]); });
+tl.from(pr, { opacity: 0, scale: 0.9, duration: 0.5, ease: 'back.out(2)' }, t + 4.4); cues.push([t + 4.4, 'success']);
+const t5end = t + 6.3;
+out(tl, [k5], t5end - 0.5); tl.to(cam, { z: -500, duration: 0.6, ease: 'power3.in' }, t5end - 0.5); flash(t5end); hide('report', t5end + 0.05);
+
+// S6 pillars: tiles flip in at different depths
+t = t5end + 0.05; show('pillars', t);
+tl.set(cam, { x: 0, y: 0, z: 800, rx: 8, ry: -10, fz: -90 }, t); tl.to(cam, { z: 120, rx: 0, ry: 4, duration: 4.2, ease: 'expo.out' }, t);
+const c6 = cap(S.pillars_title, 300, 96, S.pillars_hl); slamIn(tl, c6, t + 0.1);
+pil.forEach((p, i) => { tl.from(p, { rotationX: -95, opacity: 0, duration: 0.8, ease: 'expo.out', transformOrigin: '50% 100%' }, t + 0.4 + i * 0.22); cues.push([t + 0.4 + i * 0.22, 'pop']); });
+const t6end = t + 4.4;
+out(tl, [c6], t6end - 0.45); tl.to(cam, { z: -500, duration: 0.55, ease: 'power3.in' }, t6end - 0.5); flash(t6end); hide('pillars', t6end + 0.05);
+
+// S7 outro: logo + tagline + CTA
+t = t6end + 0.05;
+tl.set(G, { logoOn: 1, ry: 1.4, rx: 0.1, scale: 0.25, y: 2.3, z: -4 }, t);
+tl.to(G, { ry: -0.12, scale: 0.46, z: 0, duration: 1.4, ease: 'expo.out' }, t);
+tl.fromTo(G, { sweepX: -7 }, { sweepX: 7, duration: 1.2, ease: 'power2.inOut', immediateRender: false }, t + 0.6);
+const c7 = cap(B.tagline, 980, 118, B.tagline_highlight); c7.style.textAlign = 'center'; slamIn(tl, c7, t + 0.6, 0.07);
+const cta = $('div', 'cta', hud); cta.style.top = '1290px';
+cta.innerHTML = `<span class="pillbtn">${S.cta} <span>→</span></span><span class="url">${B.website}</span>`;
+gsap.set(cta, { autoAlpha: 0 });
+tl.fromTo(cta, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'back.out(1.8)', immediateRender: false }, t + 1.5);
+cues.push([t + 0.15, 'swell'], [t + 1.5, 'cta']);
+const TOTAL = t + 4.2;
+tl.to({}, { duration: 0.01 }, TOTAL - 0.01);
+
+/* ================= per-frame update (deterministic) ================= */
+function applyCam() {
+  camEl.style.transform = `translateZ(${P}px) rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) rotateZ(${cam.rz}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z - P}px)`;
+  for (const el of items) {   // depth of field: blur by distance from focus plane
+    if (el.closest('.set').style.visibility !== 'visible') continue;
+    const dz = (+el.dataset.z) - cam.fz;
+    const b = Math.min(9, Math.max(0, (Math.abs(dz) - 220) / 130));
+    el.style.filter = b > 0.15 ? `blur(${b.toFixed(2)}px)` : 'none';
+  }
+}
+function applyPipeline() {
+  const pt = pathFg.getPointAtLength(plen * PK.p);
+  packet.style.left = pt.x + 'px'; packet.style.top = pt.y + 'px';
+  isoin.style.transform = `translate(${-pt.x}px, ${-pt.y}px)`;   // camera follows the packet across the plane
+}
+function renderGL(time) {
+  logo.visible = G.logoOn > 0.5;
+  logo.rotation.set(G.rx, G.ry + Math.sin(time * 0.9) * 0.04, 0); logo.scale.setScalar(G.scale); logo.position.set(0, G.y, G.z);
+  sweep.position.set(G.sweepX, 1.5, 3); sweep.intensity = logo.visible ? 45 : 0;
+  const gz = 14 - (time * 0.6) + (cam.z * -0.004);
+  glcam.position.set(0, 0, gz); glcam.lookAt(0, 0, gz - 14);
+  rig.position.set(0, 0, gz - 14);
+  points.rotation.z = time * 0.01;
+  bloom.strength = G.bloom;
+  composer.render();
+}
+window.__total = TOTAL;
+window.__cues = cues;
+window.__seek = (time) => { tl.seek(time); applyCam(); applyPipeline(); renderGL(time); };
+window.__ready = true;
+window.__seek(0);
+</script>
+</body></html>
