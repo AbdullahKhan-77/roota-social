@@ -1,0 +1,280 @@
+"""Write a new post (copy + image spec) with a free LLM, then render its images.
+
+Output: queue/<date>-<slug>/post.json, image(s), PREVIEW.md
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import random
+import re
+from pathlib import Path
+
+import yaml
+
+from .llm import complete_json
+from .render import ROOT, load_brand, render_post
+
+QUEUE, PUBLISHED, STATE = ROOT / "queue", ROOT / "published", ROOT / "content" / "state.json"
+
+SCHEMAS = {
+    "hook": """visual = {"pill": "2-3 word series label", "kicker": "short eyebrow, max 30 chars",
+  "headline": "punchy headline, max 60 chars", "highlight": "2-4 words copied EXACTLY from headline to style in accent italic",
+  "subline": "one supporting sentence, max 120 chars", "terminal_line": "optional crash signal shown as an on-call alert, max 38 chars, e.g. SIGNAL 11 (SIGSEGV) at 0x7f3a9c",
+  "alert_title": "optional, e.g. matching-engine crashed", "alert_time": "optional, e.g. 3:07 AM"}""",
+    "crash_fix": """visual = {"pill": "...", "kicker": "max 30 chars", "title": "max 55 chars, about the WHY or the proof", "highlight": "2-4 words copied EXACTLY from title",
+  "language": "cpp", "service": "e.g. matching-engine or session-svc", "signal": "e.g. SIGNAL 11 (SIGSEGV) at 0x60b82188d451",
+  "trace_title": "e.g. session-svc · SIGSEGV", "trace_lines": [4-5 realistic C++ stack frames, each max 46 chars],
+  "culprit_index": 0-based index of the frame where it crashed,
+  "file_ref": "file:line where it crashed, e.g. db/pool.cpp:212",
+  "evidence": [{"k": "Crash type", "v": "null pointer read"}, {"k": "Bad value", "v": "config->db == nullptr"}, {"k": "Set in", "v": "Config::init() config.cpp:88"}]  (exactly 3 rows, v max 34 chars),
+  "root_cause": "one plain-English sentence explaining WHY, may use `code` in backticks, max 100 chars",
+  "short_cause": "max 50 chars version of root_cause, no backticks",
+  "fix_diff": [{"op": "-", "code": "old line"}, {"op": "+", "code": "new line"}]  (2-3 lines total, each max 44 chars, real-looking C++),
+  "verify": ["original crash replayed: no longer occurs", "214 / 214 tests pass", "ASan + UBSan clean"] (3 short lines, max 40 chars)}""",
+    "stat": """visual = {"pill": "...", "kicker": "max 30 chars", "number": "short, e.g. 3x or $0 or 70%", "label": "what the number means, max 80 chars",
+  "context": "one sentence, max 110 chars", "source": "real source if citing a real study, else omit",
+  "bars": optional [{"label": "max 18 chars", "value": "max 8 chars", "pct": 0-100, "highlight": true for Roota}] (2-3 bars)}
+  NEVER invent statistics presented as fact. Prefer non-numeric claims like "$0 extra AI spend".""",
+    "note": """visual = {"pill": "...", "kicker": "max 30 chars", "quote": "a first-person founder line, max 140 chars",
+  "highlight": "3-7 words copied EXACTLY from quote"}""",
+    "explainer": """visual = {"pill": "2-3 words",
+  "service": "e.g. orders-api", "signal": "e.g. SIGSEGV at 0x60b82188d451", "intro_sub": "max 32 chars",
+  "line1": "calm sentence-case line, max 32 chars, e.g. Every night, something breaks.", "line1_hl": "1 word from line1",
+  "line2": "max 32 chars", "line2_hl": "1 word from line2", "line3": "max 30 chars, typed out, ends with ...",
+  "line4": "max 18 chars answer, e.g. but not why.", "line4_hl": "1 word",
+  "meet_line": "max 40 chars", "case1": "max 42 chars about the WHY", "case1_hl": "1 word",
+  "crashes": [4 rows {"title": "max 40 chars, e.g. Null read in ConnectionPool::acquire()", "sig": "SIGSEGV|SIGABRT|TSan", "svc": "service", "n": "event count"}],
+  "evidence": [3 rows {"k": "Crash type"|"Bad value"|"Set in", "v": "max 30 chars"}], "root_cause": "max 90 chars, `code` in backticks",
+  "diff": [2-3 {"op": "-"|"+", "code": "max 40 chars C++"}],
+  "case2": "max 26 chars", "case2_hl": "1 word", "case2b": "max 26 chars", "case2b_hl": "1 word",
+  "line5a": "max 28 chars", "line5b": "max 28 chars", "line5b_hl": "1 word", "cta_line": "max 14 chars, e.g. Start free"}""",
+    "carousel": """visual = {"pill": "...", "slides": [
+  {"type": "cover", "kicker": "...", "headline": "max 55 chars", "highlight": "words copied EXACTLY from headline", "subline": "max 70 chars"},
+  {"type": "point", "n": 1, "title": "max 40 chars", "highlight": "", "body": "max 120 chars",
+     "code": optional [2-4 short C++ lines, each max 40 chars], "language": "cpp"},
+  ... 3 to 5 point slides ...,
+  {"type": "cta", "kicker": "max 30 chars", "headline": "max 45 chars", "highlight": "words from headline", "body": "max 90 chars", "cta": "Start free"}]}""",
+}
+
+SYSTEM = """You are the social media lead for {name}, writing for LinkedIn and Instagram.
+VOICE:
+{voice}
+
+PRODUCT FACTS (the ONLY claims you may make; obey the NEVER list strictly):
+{knowledge}
+
+Output ONLY valid JSON. No markdown fences."""
+
+REVIEW = """You are Roota's strict brand reviewer. Check this draft post against the PRODUCT FACTS and NEVER list.
+Fix anything that: makes a claim not in the facts, uses a NEVER item, argues with or mocks a competitor,
+invents numbers/customers, says roadmap features exist today, drifts off its pillar, or pads with filler.
+Also make the captions sound human and SHORT (LinkedIn 3-6 short lines, Instagram 1-3 lines, X one or two
+sentences): no em dashes, emojis, hashtags, hype words or AI phrases like "unlock", "delve", "game-changer".
+Keep the same JSON structure and keys, keep the format "{fmt}". Return the corrected JSON only.
+
+DRAFT:
+{draft}"""
+
+BANNED = [r"exact line", r"pinpoint", r"cheaper than", r"sentry alternative", r"\brust\b", r"game.?changer",
+          r"revolution", r"\b10x\b", r"magic", r"replace (your )?engineers"]
+
+PROMPT = """Write ONE new post.
+Pillar: {pillar_name}
+Brief: {brief}
+{idea}
+Visual format: {fmt}
+
+Return JSON with exactly these keys:
+{{
+ "title": "internal short title (for the queue)",
+ "linkedin_text": "SHORT LinkedIn post: 3-6 short lines, 250-600 characters total. First line is the hook. One concrete detail (a real-looking crash, a value, a file). Last line: a specific question or 'tryroota.dev'. No hashtags.",
+ "instagram_caption": "SHORT Instagram caption: 1-3 lines, 60-200 characters. Says what the image/video shows, plus 'link in bio' if it fits. No hashtags.",
+ "x_text": "X post: one or two sentences, max 200 characters, no links, no hashtags.",
+ "alt_text": "accessibility description of the image, max 200 chars",
+ "format": "{fmt}",
+ "visual": {{...}}
+}}
+
+Schema for visual:
+{schema}
+
+Example of a good visual for this format (do NOT copy its topic):
+{example}
+
+Avoid repeating these recent posts:
+{recent}
+
+HOW THE CAPTIONS MUST SOUND (they must not read as AI-written):
+- Write like a C++ engineer texting a colleague: plain words, contractions, short sentences, some fragments.
+- Specific beats clever: name the signal, the function, the value. No vague claims.
+- No em dashes, no emojis, no hashtags, no bullet lists, no exclamation marks, no rhetorical triads.
+- Never use: delve, unlock, unleash, elevate, game-changer, revolutionize, seamless, leverage, harness, landscape,
+  realm, journey, empower, cutting-edge, robust, streamline, transformative, "in today's...", "let's dive in",
+  "here's the thing", "it's not just X, it's Y", "imagine a world", "say goodbye to", "whether you're".
+- Vary the opening: not always a question, not always "Your".
+{voice}"""
+
+
+def _slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48] or "post"
+
+
+def _recent_titles(n: int = 25) -> list[str]:
+    titles = []
+    for d in sorted([*QUEUE.glob("*/post.json"), *PUBLISHED.glob("*/post.json")], reverse=True)[:n]:
+        try:
+            titles.append(json.loads(d.read_text(encoding="utf-8")).get("title", d.parent.name))
+        except Exception:
+            pass
+    return titles
+
+
+def _voice_block() -> str:
+    from .captions import voice_examples
+    ex = voice_examples()
+    return ("\nMATCH THIS PERSON'S WRITING STYLE (rhythm, word choice, punctuation). These are posts the founder "
+            "actually wrote:\n" + ex + "\n") if ex else ""
+
+
+def _validate(post: dict, fmt: str) -> None:
+    for k in ("title", "linkedin_text", "instagram_caption", "visual"):
+        if not post.get(k):
+            raise ValueError(f"missing {k}")
+    v = post["visual"]
+    required = {"hook": ["headline"], "crash_fix": ["title", "trace_lines", "fix_diff", "file_ref", "root_cause"],
+                "stat": ["number", "label"], "note": ["quote"], "carousel": ["slides"],
+                "explainer": ["line1", "line4"]}[fmt]
+    for k in required:
+        if not v.get(k):
+            raise ValueError(f"visual.{k} missing")
+    if fmt == "crash_fix":
+        v["culprit_index"] = max(0, min(int(v.get("culprit_index", 0)), len(v["trace_lines"]) - 1))
+    if fmt == "carousel" and not (3 <= len(v["slides"]) <= 10):
+        raise ValueError("carousel needs 3-10 slides")
+    from .captions import ai_tells, clean
+    for k in ("linkedin_text", "instagram_caption", "x_text"):
+        if post.get(k):
+            post[k] = clean(post[k])
+    tells = ai_tells(" ".join(post.get(k, "") for k in ("linkedin_text", "instagram_caption", "x_text")))
+    if tells:
+        raise ValueError(f"captions sound AI-written (remove: {', '.join(tells)})")
+    if len(post["instagram_caption"]) > 400 or len(post["linkedin_text"]) > 1200:
+        raise ValueError("captions too long: keep Instagram under 200 characters and LinkedIn under 600")
+    post["linkedin_text"] = post["linkedin_text"][:2900]
+    x = re.sub(r"https?://\S+|\b\w+\.(dev|com|io|ai)\b", "", post.get("x_text") or "").strip()   # links cost 13x on X
+    if not x:
+        x = post["linkedin_text"].split("\n")[0]
+    post["x_text"] = x[:270]
+    post["instagram_caption"] = post["instagram_caption"][:2000]
+
+
+KIND_FORMATS = {"post": ["crash_fix", "hook", "stat", "note", "carousel"],
+                "reel": ["crash_fix", "hook", "note", "stat", "carousel"],
+                "explainer": ["explainer"]}
+
+
+def _next_pillar(fmt_override: str | None, kind_override: str | None = None) -> tuple[dict, str, str | None, str]:
+    """Pick the next pillar (rotating) and the next content kind from the posting cycle in brand.yaml
+    (default: post, post, reel, post, explainer)."""
+    cfg = yaml.safe_load((ROOT / "content" / "pillars.yaml").read_text(encoding="utf-8"))
+    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"i": 0, "k": 0}
+    state.setdefault("k", 0)
+    pillars = cfg["pillars"]
+    pillar = pillars[state["i"] % len(pillars)]
+    state["i"] += 1
+    cycle = (yaml.safe_load((ROOT / "brand.yaml").read_text(encoding="utf-8")).get("schedule") or {}).get(
+        "cycle", ["post", "post", "reel", "post", "explainer"])
+    if fmt_override == "explainer":
+        kind = "explainer"
+    else:
+        kind = kind_override or cycle[state["k"] % len(cycle)]
+        if not kind_override and not fmt_override:
+            state["k"] += 1
+    STATE.write_text(json.dumps(state), encoding="utf-8")
+    idea = None
+    if cfg.get("ideas"):
+        idea = cfg["ideas"].pop(0)
+        (ROOT / "content" / "pillars.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    if fmt_override:
+        fmt = fmt_override
+    elif kind == "explainer":
+        fmt = "explainer"
+    else:
+        allowed = [f for f in pillar["formats"] if f in KIND_FORMATS[kind]] or KIND_FORMATS[kind]
+        fmt = random.choice(allowed)
+    return pillar, fmt, idea, kind
+
+
+def generate_one(fmt_override: str | None = None, topic: str | None = None, kind: str | None = None) -> Path:
+    brand = load_brand()
+    pillar, fmt, idea, kind = _next_pillar(fmt_override, kind)
+    idea = topic or idea
+    examples = {p["format"]: p["visual"] for p in json.loads((ROOT / "examples" / "samples.json").read_text(encoding="utf-8"))}
+    system = SYSTEM.format(name=brand["name"], voice=brand["voice"],
+                           knowledge=(ROOT / "content" / "knowledge.md").read_text(encoding="utf-8"))
+    prompt = PROMPT.format(
+        pillar_name=pillar["name"], brief=pillar["brief"].strip(), fmt=fmt, schema=SCHEMAS[fmt],
+        idea=f"Specific topic to write about: {idea}" if idea else "",
+        example=json.dumps(examples.get(fmt, {}), indent=1),
+        recent="\n".join(f"- {t}" for t in _recent_titles()) or "(none yet)",
+        voice=_voice_block(),
+    )
+    last_err = None
+    for _ in range(3):
+        post = complete_json(system, prompt)
+        post["format"] = fmt
+        try:
+            _validate(post, fmt)
+            # second pass: brand/claims review by the same free model
+            reviewed = complete_json(system, REVIEW.format(fmt=fmt, draft=json.dumps(post, ensure_ascii=False)))
+            reviewed["format"] = fmt
+            _validate(reviewed, fmt)
+            post = reviewed
+            hits = [b for b in BANNED if re.search(b, json.dumps(post), re.I)]
+            if hits:
+                raise ValueError(f"used banned phrasing {hits}")
+            break
+        except ValueError as e:
+            last_err = e
+            prompt += f"\n\nYour previous answer was invalid ({e}). Follow the schema exactly."
+    else:
+        raise RuntimeError(f"LLM kept returning invalid posts: {last_err}")
+
+    post["pillar"] = pillar["id"]
+    post["kind"] = kind
+    from .captions import pick_hashtags
+    post["tags"] = pick_hashtags(post, pillar["id"])
+    post["hashtags"] = post["tags"]["instagram"]
+    post["created"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    folder = QUEUE / f"{dt.datetime.now():%Y-%m-%d-%H%M%S}-{_slug(post['title'])}"   # sorts in creation order
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "post.json").write_text(json.dumps(post, indent=2, ensure_ascii=False), encoding="utf-8")
+    if fmt == "explainer":
+        post["visual"].setdefault("pipeline", "nightguard" if pillar["id"] == "proven-fixes" else "product")
+        (folder / "post.json").write_text(json.dumps(post, indent=2, ensure_ascii=False), encoding="utf-8")
+        from .explainer import render_any_explainer
+        images = render_any_explainer(post, folder)
+        write_preview(folder, post, images)
+        return folder
+    images = render_post(post, folder)
+    if kind == "reel":          # posts are images only; reels also get the motion video
+        from .video import render_video
+        render_video(post, folder / "video.mp4")
+    write_preview(folder, post, images)
+    return folder
+
+
+def write_preview(folder: Path, post: dict, images: list[Path]) -> None:
+    tg = post.get("tags") or {}
+    tags = " ".join("#" + h for h in tg.get("instagram", post.get("hashtags", [])))
+    li_tags = " ".join("#" + h for h in tg.get("linkedin", post.get("hashtags", [])))
+    imgs = "\n".join(f"![]({p.name})" for p in images)
+    if (folder / "video.mp4").exists():
+        imgs += "\n\n🎬 **Video:** [video.mp4](video.mp4) (Reel / LinkedIn video)"
+    (folder / "PREVIEW.md").write_text(
+        f"# {post['title']}\n\n_pillar: {post.get('pillar')} · format: {post['format']}_\n\n{imgs}\n\n"
+        f"## LinkedIn\n\n{post['linkedin_text']}\n\n{li_tags}\n\n## Instagram\n\n{post['instagram_caption']}\n\n{tags}\n\n"
+        f"## X\n\n{post.get('x_text', '')}\n\n"
+        "---\nEdit `post.json` to change anything, then run `python -m roota_social rerender queue/<this-folder>`.\n"
+    , encoding="utf-8")
