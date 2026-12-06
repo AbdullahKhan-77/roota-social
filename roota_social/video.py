@@ -114,7 +114,7 @@ def proof(kicker: str, file_ref: str, diff: list[dict], language: str, checks: l
 def outro(brand: dict, cta: str | None = None):
     t_cta = 2.85
     return dict(type="outro", tagline=brand["tagline"], tagline_hl=brand.get("tagline_highlight", ""),
-                subtagline=brand.get("subtagline", ""), cta=cta or brand.get("cta", "Start free"),
+                subtagline=brand.get("subtagline", ""), cta=brand.get("cta") or "Join the waitlist",
                 t_cta=t_cta, dur=4.3, last=True,
                 cues=[(0.15, "swell"), (0.7, "pop"), (1.15, "whoosh_soft"), (1.75, "impact_soft"),
                       (1.88, "impact"), (t_cta, "cta")])
