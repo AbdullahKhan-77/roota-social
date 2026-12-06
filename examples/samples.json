@@ -1,0 +1,171 @@
+[
+  {
+    "id": "sample-hook",
+    "format": "hook",
+    "pillar": "proven-fixes",
+    "visual": {
+      "pill": "Night Guard",
+      "kicker": "What we're building",
+      "headline": "Crash at 3 AM. Tested fix by 9.",
+      "highlight": "Tested fix by 9.",
+      "subline": "Roota reproduces the crash, proves the patch works, and leaves a PR for a human to merge.",
+      "terminal_line": "SIGNAL 11 (SIGSEGV) at 0x60b82188d451",
+      "alert_title": "session-svc crashed",
+      "alert_time": "3:07 AM"
+    }
+  },
+  {
+    "id": "sample-crash-fix",
+    "format": "crash_fix",
+    "pillar": "why-not-where",
+    "visual": {
+      "pill": "Why, not where",
+      "kicker": "Crashed here. Broke there.",
+      "title": "It crashed in acquire(). The bug was in init().",
+      "highlight": "The bug was in init().",
+      "language": "cpp",
+      "service": "orders-api crashed",
+      "signal": "SIGNAL 11 (SIGSEGV) at 0x60b82188d451",
+      "trace_title": "orders-api · SIGSEGV",
+      "trace_lines": [
+        "#0 ConnectionPool::acquire() pool.cpp:212",
+        "#1 OrderRepo::find(id) repo.cpp:64",
+        "#2 Handler::get_order() api.cpp:131",
+        "#3 Router::dispatch() router.cpp:77",
+        "#4 Worker::run() worker.cpp:40"
+      ],
+      "culprit_index": 0,
+      "file_ref": "db/pool.cpp:212",
+      "evidence": [
+        {
+          "k": "Crash type",
+          "v": "null pointer read"
+        },
+        {
+          "k": "Bad value",
+          "v": "config->db == nullptr"
+        },
+        {
+          "k": "Set in",
+          "v": "Config::init() config.cpp:88"
+        }
+      ],
+      "root_cause": "`init()` returns early when `DB_URL` is empty, so `db` is never set.",
+      "short_cause": "init() skips db when DB_URL is empty.",
+      "fix_diff": [
+        {
+          "op": "-",
+          "code": "if (url.empty()) return;"
+        },
+        {
+          "op": "+",
+          "code": "if (url.empty())"
+        },
+        {
+          "op": "+",
+          "code": "  throw ConfigError(\"DB_URL missing\");"
+        }
+      ],
+      "verify": [
+        "Original crash replayed: no longer occurs",
+        "214 / 214 tests pass",
+        "ASan + UBSan clean"
+      ]
+    }
+  },
+  {
+    "id": "sample-stat",
+    "format": "stat",
+    "pillar": "your-servers-your-ai",
+    "visual": {
+      "pill": "Your AI",
+      "kicker": "AI markup",
+      "number": "$0",
+      "label": "Your model. Your keys. No AI markup.",
+      "context": "Roota sends your model a small evidence packet, not your repo, and shows the token cost of every crash.",
+      "bars": [
+        {
+          "label": "Whole repo",
+          "value": "huge",
+          "pct": 94
+        },
+        {
+          "label": "Evidence packet",
+          "value": "small",
+          "pct": 14,
+          "highlight": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-note",
+    "format": "note",
+    "pillar": "build-in-public",
+    "visual": {
+      "pill": "Building Roota",
+      "kicker": "Founder note",
+      "quote": "Monitoring tells you your C++ service crashed at 2 AM. I want you to wake up to a fix that's already proven.",
+      "highlight": "a fix that's already proven."
+    }
+  },
+  {
+    "id": "sample-carousel",
+    "format": "carousel",
+    "pillar": "cpp-crash-education",
+    "visual": {
+      "pill": "C++ field guide",
+      "slides": [
+        {
+          "type": "cover",
+          "kicker": "Save this",
+          "headline": "Why C++ crashes are so hard to debug",
+          "highlight": "so hard to debug",
+          "subline": "Four reasons your stack trace isn't the whole story."
+        },
+        {
+          "type": "point",
+          "n": 1,
+          "title": "The crash isn't the bug",
+          "highlight": "",
+          "body": "A pointer freed thousands of instructions earlier blows up somewhere innocent.",
+          "language": "cpp",
+          "code": [
+            "delete session;          // freed here",
+            "...",
+            "session->close();        // crashes here"
+          ]
+        },
+        {
+          "type": "point",
+          "n": 2,
+          "title": "Release builds lie",
+          "highlight": "",
+          "body": "Optimized and stripped: functions get inlined and variables disappear."
+        },
+        {
+          "type": "point",
+          "n": 3,
+          "title": "It never happens locally",
+          "highlight": "",
+          "body": "Only on customer machines, under load, or in one rare thread timing."
+        },
+        {
+          "type": "point",
+          "n": 4,
+          "title": "Minidumps need experts",
+          "highlight": "",
+          "body": "The few engineers who can read one spend their week firefighting."
+        },
+        {
+          "type": "cta",
+          "kicker": "Roota explains the why",
+          "headline": "Your code crashed. Here's the fix.",
+          "highlight": "Here's the fix.",
+          "body": "Crash type, bad value, and where it was set. On your servers, with your own AI.",
+          "cta": "Start free"
+        }
+      ]
+    }
+  }
+]
