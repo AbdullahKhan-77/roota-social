@@ -20,7 +20,7 @@ CHUNK = 4 * 1024 * 1024
 
 
 def refresh_access_token() -> str:
-    cid, secret, rt = os.environ["X_CLIENT_ID"], os.getenv("X_CLIENT_SECRET", ""), os.environ["X_REFRESH_TOKEN"]
+    cid, secret, rt = os.environ["X_CLIENT_ID"], (os.getenv("X_CLIENT_SECRET") or ""), os.environ["X_REFRESH_TOKEN"]
     headers = {"Content-Type": "application/x-www-form-urlencoded"}
     data = {"grant_type": "refresh_token", "refresh_token": rt, "client_id": cid}
     if secret:   # confidential client: HTTP basic auth
