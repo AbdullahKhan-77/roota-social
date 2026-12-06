@@ -82,13 +82,19 @@ def publish_next(dry_run: bool = False) -> Path | None:
         (folder / "post.json").write_text(json.dumps(post, indent=2, ensure_ascii=False), encoding="utf-8")
 
     if dry_run:
+        man = [p for p, mode in (("instagram", "INSTAGRAM_MODE"), ("x", "X_MODE"))
+               if p not in targets and (os.getenv(mode) or "manual") == "manual"]
+        if man:
+            print(f"  [dry-run] would open a 'Today's post' issue for: {', '.join(man)}")
         return folder
     if errors:
         raise SystemExit("Some platforms failed; post stays in queue for retry.\n" + "\n".join(errors))
     PUBLISHED.mkdir(exist_ok=True)
     dest = PUBLISHED / folder.name
     shutil.move(str(folder), dest)
-    if "x" not in targets and (os.getenv("X_MODE") or "manual") == "manual":
-        from .x_manual import open_issue      # free: you post it on X yourself from the issue
-        open_issue(dest)
+    manual = [p for p, mode in (("instagram", "INSTAGRAM_MODE"), ("x", "X_MODE"))
+              if p not in targets and (os.getenv(mode) or "manual") == "manual"]
+    if manual:
+        from .x_manual import open_issue      # free: you post these yourself from one GitHub issue
+        open_issue(dest, manual, targets)
     return dest
