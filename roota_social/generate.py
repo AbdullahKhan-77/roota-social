@@ -48,13 +48,13 @@ SCHEMAS = {
   "evidence": [3 rows {"k": "Crash type"|"Bad value"|"Set in", "v": "max 30 chars"}], "root_cause": "max 90 chars, `code` in backticks",
   "diff": [2-3 {"op": "-"|"+", "code": "max 40 chars C++"}],
   "case2": "max 26 chars", "case2_hl": "1 word", "case2b": "max 26 chars", "case2b_hl": "1 word",
-  "line5a": "max 28 chars", "line5b": "max 28 chars", "line5b_hl": "1 word", "cta_line": "max 14 chars, e.g. Start free"}""",
+  "line5a": "max 28 chars", "line5b": "max 28 chars", "line5b_hl": "1 word", "cta_line": "max 18 chars, e.g. Join the waitlist"}""",
     "carousel": """visual = {"pill": "...", "slides": [
   {"type": "cover", "kicker": "...", "headline": "max 55 chars", "highlight": "words copied EXACTLY from headline", "subline": "max 70 chars"},
   {"type": "point", "n": 1, "title": "max 40 chars", "highlight": "", "body": "max 120 chars",
      "code": optional [2-4 short C++ lines, each max 40 chars], "language": "cpp"},
   ... 3 to 5 point slides ...,
-  {"type": "cta", "kicker": "max 30 chars", "headline": "max 45 chars", "highlight": "words from headline", "body": "max 90 chars", "cta": "Start free"}]}""",
+  {"type": "cta", "kicker": "max 30 chars", "headline": "max 45 chars", "highlight": "words from headline", "body": "max 90 chars", "cta": "Join the waitlist"}]}""",
 }
 
 SYSTEM = """You are the social media lead for {name}, writing for LinkedIn and Instagram.
@@ -76,7 +76,9 @@ Keep the same JSON structure and keys, keep the format "{fmt}". Return the corre
 DRAFT:
 {draft}"""
 
-BANNED = [r"exact line", r"pinpoint", r"cheaper than", r"sentry alternative", r"\brust\b", r"game.?changer",
+BANNED = [r"start(ing)? (for )?free", r"sign ?up (now|today|free|for free)", r"free trial", r"try (it|roota)\b",
+          r"available (now|today)", r"now live", r"(we|we've|we have) launched", r"get started", r"download (it|roota|now)",
+          r"exact line", r"pinpoint", r"cheaper than", r"sentry alternative", r"\brust\b", r"game.?changer",
           r"revolution", r"\b10x\b", r"magic", r"replace (your )?engineers"]
 
 PROMPT = """Write ONE new post.
@@ -88,9 +90,9 @@ Visual format: {fmt}
 Return JSON with exactly these keys:
 {{
  "title": "internal short title (for the queue)",
- "linkedin_text": "SHORT LinkedIn post: 3-6 short lines, 250-600 characters total. First line is the hook. One concrete detail (a real-looking crash, a value, a file). Last line: a specific question or 'tryroota.dev'. No hashtags.",
- "instagram_caption": "SHORT Instagram caption: 1-3 lines, 60-200 characters. Says what the image/video shows, plus 'link in bio' if it fits. No hashtags.",
- "x_text": "X post: one or two sentences, max 200 characters, no links, no hashtags.",
+ "linkedin_text": "SHORT LinkedIn post: 3-6 short lines, 250-600 characters total. First line is the hook. One concrete detail (a real-looking crash, a value, a file). Do NOT write a call to action or the website: code adds 'Join the waitlist: tryroota.dev'. Roota is not live yet, never imply people can use it today. No hashtags.",
+ "instagram_caption": "SHORT Instagram caption: 1-3 lines, 60-200 characters. Says what the image/video shows. No call to action (code adds the waitlist line). No hashtags.",
+ "x_text": "X post: one or two sentences, max 200 characters, no links, no call to action, no hashtags.",
  "alt_text": "accessibility description of the image, max 200 chars",
  "format": "{fmt}",
  "visual": {{...}}
@@ -246,6 +248,9 @@ def generate_one(fmt_override: str | None = None, topic: str | None = None, kind
     from .captions import pick_hashtags
     post["tags"] = pick_hashtags(post, pillar["id"])
     post["hashtags"] = post["tags"]["instagram"]
+    from .captions import with_cta                       # pre-launch: every caption ends with the waitlist line
+    for k, pl in (("linkedin_text", "linkedin"), ("instagram_caption", "instagram"), ("x_text", "x")):
+        post[k] = with_cta(post.get(k, ""), pl)
     post["created"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     folder = QUEUE / f"{dt.datetime.now():%Y-%m-%d-%H%M%S}-{_slug(post['title'])}"   # sorts in creation order
     folder.mkdir(parents=True, exist_ok=True)
