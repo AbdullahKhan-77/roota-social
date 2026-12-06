@@ -37,10 +37,16 @@ def publish_next(dry_run: bool = False) -> Path | None:
     use_video = {pl: video.exists() and kind in ("reel", "explainer") for pl in ("linkedin", "instagram", "x")}
     print(f"Publishing {folder.name} ({len(images)} image(s){', video' if video.exists() else ''})")
 
-    targets = [p for p, env in (("linkedin", "LINKEDIN_ACCESS_TOKEN"), ("instagram", "INSTAGRAM_ACCESS_TOKEN"),
-                                 ("x", "X_REFRESH_TOKEN")) if os.getenv(env)]
-    if not targets and not dry_run:
-        raise SystemExit("No platform tokens set (LINKEDIN_ACCESS_TOKEN / INSTAGRAM_ACCESS_TOKEN / X_REFRESH_TOKEN).")
+    # Manual by default (you post from the daily GitHub issue). A platform is automatic only when its
+    # repo variable <PLATFORM>_MODE is "auto" AND its token secret is set.
+    plat = (("linkedin", "LINKEDIN_ACCESS_TOKEN", "LINKEDIN_MODE"), ("instagram", "INSTAGRAM_ACCESS_TOKEN", "INSTAGRAM_MODE"),
+            ("x", "X_REFRESH_TOKEN", "X_MODE"))
+    targets = [p for p, env, mode in plat if os.getenv(env) and (os.getenv(mode) or "manual").lower() == "auto"]
+    manual = [p for p, _, _ in plat if p not in targets]
+    from .captions import with_cta                       # pre-launch: waitlist line (also fixes older queued posts)
+    post["linkedin_text"] = with_cta(post.get("linkedin_text", ""), "linkedin")
+    post["instagram_caption"] = with_cta(post.get("instagram_caption", ""), "instagram")
+    x_auto_text = with_cta(post.get("x_text") or post["linkedin_text"].split("\n")[0][:200], "x", link=False)
 
     tg = post.get("tags") or {}
     tags = {pl: tg.get(pl, post.get("hashtags", [])) for pl in ("linkedin", "instagram", "x")}
@@ -57,7 +63,7 @@ def publish_next(dry_run: bool = False) -> Path | None:
             if platform == "x":
                 from .x import X
                 from .captions import with_x_tags
-                text = with_x_tags(post.get("x_text") or post["linkedin_text"].split("\n")[0][:250], tags["x"][:1])
+                text = with_x_tags(x_auto_text, tags["x"][:1])          # no link: links cost more on the X API
                 done[platform] = X().post(text, [wide if wide.exists() else video] if use_video[platform] else images)
             elif platform == "linkedin":
                 from .linkedin import LinkedIn
@@ -82,18 +88,14 @@ def publish_next(dry_run: bool = False) -> Path | None:
         (folder / "post.json").write_text(json.dumps(post, indent=2, ensure_ascii=False), encoding="utf-8")
 
     if dry_run:
-        man = [p for p, mode in (("instagram", "INSTAGRAM_MODE"), ("x", "X_MODE"))
-               if p not in targets and (os.getenv(mode) or "manual") == "manual"]
-        if man:
-            print(f"  [dry-run] would open a 'Today's post' issue for: {', '.join(man)}")
+        if manual:
+            print(f"  [dry-run] would open a 'Today's post' issue for: {', '.join(manual)}")
         return folder
     if errors:
         raise SystemExit("Some platforms failed; post stays in queue for retry.\n" + "\n".join(errors))
     PUBLISHED.mkdir(exist_ok=True)
     dest = PUBLISHED / folder.name
     shutil.move(str(folder), dest)
-    manual = [p for p, mode in (("instagram", "INSTAGRAM_MODE"), ("x", "X_MODE"))
-              if p not in targets and (os.getenv(mode) or "manual") == "manual"]
     if manual:
         from .x_manual import open_issue      # free: you post these yourself from one GitHub issue
         open_issue(dest, manual, targets)
