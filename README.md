@@ -108,7 +108,7 @@ Rendered **16:9 for LinkedIn and X** and **9:16 for Instagram**:
    in, the evidence appears, and "Ask your AI" writes the fix with its token cost.
 6. **Phone mockup**: the cursor picks a local model, the screen shows "self-hosted" and "code leaves your servers: never",
    then the Night Guard morning brief arrives (labelled in development).
-7. A scattered closing line, a typewriter *Start free|*, then the button and the URL.
+7. A scattered closing line, a typewriter *Join the waitlist|*, then the button and the URL.
 
 **`dark`:** the earlier dark 3D film (fly-through, isometric pipeline, bloom), 9:16.
 
@@ -132,6 +132,20 @@ Libraries are bundled in `vendor/` (Three.js, MIT; GSAP, free "Standard no-charg
 Canva's Autofill API (the only way to fill Canva templates automatically) needs a paid Canva Pro/Teams/Enterprise
 plan, so it can't be part of a $0 pipeline. Instead, the templates here were designed from Roota's website and standard
 motion-design principles. If you design a layout you love in Canva, send a screenshot and it can be rebuilt as a template here.
+
+## Posting mode: manual by default (no API approvals needed)
+Every day the publish job opens one GitHub issue, **"Today's post"** (label `todays-post`), with three sections:
+**LinkedIn** (post it as the Roota AI page), **Instagram** and **X**. Each has the caption ready to copy
+(waitlist line and hashtags included) and download links for the image(s) or video. GitHub emails you and
+notifies the mobile app; post, then close the issue.
+
+To let the agent post somewhere by itself later, add that platform's token secret **and** a repo variable
+`LINKEDIN_MODE`, `INSTAGRAM_MODE` or `X_MODE` = `auto` (Settings → Secrets and variables → Actions → Variables).
+
+**Pre-launch:** Roota isn't live, so `brand.yaml` has `cta: "Join the waitlist"`. Every image, carousel, reel and
+explainer ends with that button, and code (not the AI) ends every caption with "Join the waitlist: tryroota.dev"
+(Instagram: "link in bio"). Phrases like "start free", "sign up now" or "try it today" are rejected.
+At launch: change `cta` in `brand.yaml` and the stage section in `content/knowledge.md`.
 
 ## Setup (about 45 minutes, one time)
 
@@ -172,12 +186,6 @@ Later, once you're approved for LinkedIn's *Community Management API*, set `LINK
    *Secrets: Read and write* on this repo only, and save it as `GH_PAT`. The `Refresh Instagram token` workflow then renews the 60-day token every 2 weeks.
 
 The app can stay in **Development mode**. You're posting to your own account, so you don't need Meta's app review.
-
-### 4b. Instagram without Facebook: manual mode (default when no token)
-If you skip step 4, Instagram is **manual**: the daily GitHub issue becomes **"Today's Instagram + X post"**
-(labels `instagram-post`, `x-post`) with the Instagram caption + hashtags ready to copy and download links
-for the image(s) or the 9:16 reel. Save to your phone, post in the Instagram app, close the issue.
-Add `INSTAGRAM_ACCESS_TOKEN` later and Instagram switches to automatic on its own.
 
 ### 5. X (Twitter): free manual mode (default)
 X's API charges per post, but posting yourself is free. So by default, each day after LinkedIn and Instagram go out,
