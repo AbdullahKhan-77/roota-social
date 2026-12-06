@@ -1,0 +1,43 @@
+{% extends "base.html.j2" %}
+{% block style %}
+.head{margin-top:52px;display:flex;flex-direction:column;gap:22px}
+.head h1{font-size:{{ title_size }}px}
+.stack{flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:20px 0}
+.trace{background:var(--surface);border:1px solid var(--border);border-radius:22px;overflow:hidden}
+.trace .th{display:flex;align-items:center;gap:14px;padding:20px 26px;font-family:var(--body);font-weight:700;text-transform:uppercase;font-size:20px;border-bottom:1px solid var(--border)}
+.trace .th .rdot{width:30px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--bad) 18%,transparent);display:grid;place-items:center}
+.trace .th .rdot::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--bad)}
+.trace .th .t2{margin-left:auto;font-family:var(--mono);font-weight:400;text-transform:none;color:var(--muted)}
+.trace .lines{font-family:var(--mono);padding:16px 0;line-height:1.75}
+.trace .ln{display:flex;white-space:pre;padding:0 26px;color:#B9BFBD}
+.trace .ln .no{width:34px;flex:none;color:#4B5150}
+.trace .ln.culprit{background:color-mix(in srgb,var(--bad) 13%,transparent);box-shadow:inset 4px 0 0 var(--bad);color:var(--text)}
+.trace .ln.culprit .tagx{margin-left:auto;padding-left:14px;color:var(--bad);font-size:.7em;letter-spacing:.14em;align-self:center}
+.cream{font-size:30px}
+.ev{margin-top:18px;display:flex;flex-direction:column;border-top:1.5px solid #D5D4CE}
+.evr{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:10px 0;border-bottom:1.5px solid #D5D4CE;font-size:.8em}
+.evr span{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.78em;color:#6A6F6D;align-self:center}
+.evr b{font-family:var(--mono);font-weight:700}
+{% endblock %}
+{% block body %}
+<div class="head">
+  <div class="eyebrow kick">{{ v.kicker }}</div>
+  <h1 class="disp">{{ v.title|hl(v.highlight) }}</h1>
+</div>
+<div class="stack">
+  <div class="trace">
+    <div class="th"><span class="rdot"></span>{{ v.trace_title }}<span class="t2">Example</span></div>
+    <div class="lines code-size">
+      {% for line in v.trace_lines[:4] %}<div class="ln{% if loop.index0 == v.culprit_index %} culprit{% endif %}"><span class="no">{{ loop.index }}</span><span>{{ line }}</span>{% if loop.index0 == v.culprit_index %}<span class="tagx">ROOT CAUSE</span>{% endif %}</div>{% endfor %}
+    </div>
+  </div>
+  <div class="cream">
+    <div class="ch"><span>Roota · why it crashed</span><span class="tag">Example</span></div>
+    {% if v.evidence %}<div class="ev">{% for e in v.evidence %}<div class="evr"><span>{{ e.k }}</span><b>{{ e.v }}</b></div>{% endfor %}</div>{% endif %}
+    <div class="cx">{{ v.root_cause|hl_code }}</div>
+    <div class="codeblk code-size">
+      {% for d in v.fix_diff %}<div class="ln {{ 'del' if d.op == '-' else ('add' if d.op == '+' else '') }}"><span class="op">{{ d.op if d.op in '-+' else ' ' }}</span><span>{{ d.code|syntax(v.language) }}</span></div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
