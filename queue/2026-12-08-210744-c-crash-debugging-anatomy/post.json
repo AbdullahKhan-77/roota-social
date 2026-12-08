@@ -1,0 +1,89 @@
+{
+  "title": "c++ crash debugging anatomy",
+  "linkedin_text": "Production C++ crashes are rarely about the line that fails. A SIGSEGV usually points to a pointer corrupted thousands of instructions earlier. Optimized release builds strip symbols and inline functions. You cannot reproduce these locally due to thread timing or customer specific loads. This turns engineers into full-time firefighters.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Debugging C++ crashes is hard. The line that hits the signal is rarely the one with the bug.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Production C++ crashes are rarely about the line that fails. The bug happened thousands of instructions earlier. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical carousel showing why C++ crashes are difficult to reproduce, featuring memory corruption, compiler optimization, and production environmental issues.",
+  "format": "carousel",
+  "visual": {
+    "pill": "C++ crash anatomy",
+    "slides": [
+      {
+        "type": "cover",
+        "kicker": "For the team",
+        "headline": "Why C++ production crashes are hard",
+        "highlight": "hard",
+        "subline": "The crash site is rarely the crime scene."
+      },
+      {
+        "type": "point",
+        "n": 1,
+        "title": "The crash isn't the bug",
+        "highlight": "crash isn't the bug",
+        "body": "The instruction that causes the SIGSEGV is often a result of memory corruption that occurred much earlier.",
+        "language": "cpp",
+        "code": [
+          "ptr = nullptr; // bug here",
+          "...",
+          "ptr->do_work(); // crash here"
+        ]
+      },
+      {
+        "type": "point",
+        "n": 2,
+        "title": "Release builds lie",
+        "highlight": "Release builds",
+        "body": "Optimized, stripped binaries have inlined functions and missing variables, making minidumps difficult to read."
+      },
+      {
+        "type": "point",
+        "n": 3,
+        "title": "The local reproduction gap",
+        "highlight": "local reproduction",
+        "body": "Many crashes only trigger under specific customer load or rare thread interleaving you cannot replicate."
+      },
+      {
+        "type": "point",
+        "n": 4,
+        "title": "Complex crash classes",
+        "highlight": "crash classes",
+        "body": "Use-after-free, data races, and double frees leave traces that defy simple debugger stepping."
+      },
+      {
+        "type": "cta",
+        "kicker": "Building for C++ teams",
+        "headline": "Your code crashed. Here's the fix.",
+        "highlight": "Here's the fix.",
+        "body": "I am building Roota to automate forensics for C++ production crashes. We are looking for design partners.",
+        "cta": "Join the waitlist at tryroota.dev"
+      }
+    ]
+  },
+  "pillar": "cpp-crash-education",
+  "kind": "post",
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "CppDeveloper",
+      "Programming"
+    ],
+    "linkedin": [
+      "Debugging",
+      "CppDeveloper",
+      "Programming"
+    ],
+    "x": [
+      "Cpp"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "CppDeveloper",
+    "Programming"
+  ],
+  "created": "2026-12-08T21:07:44+00:00"
+}

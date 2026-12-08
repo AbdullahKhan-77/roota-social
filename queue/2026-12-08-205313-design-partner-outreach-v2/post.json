@@ -1,0 +1,132 @@
+{
+  "title": "design-partner-outreach-v2",
+  "linkedin_text": "I spent the week talking to C++ leads about their production crashes. The stack trace shows the crash site but not why the pointer was null. Roota performs forensics to trace the state back to the cause. I am looking for three more teams to join as design partners.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "I am building Roota to trace C++ crashes back to the source.\n\nJoin the waitlist, link in bio.",
+  "x_text": "C++ stack traces tell you where a crash happened, but rarely why. I am building Roota to trace the state back to the cause. Looking for design partners at Join the waitlist: tryroota.dev",
+  "alt_text": "A terminal window showing a C++ stack trace for a SIGSEGV in a production build, with highlighted registers and memory addresses.",
+  "format": "explainer",
+  "visual": {
+    "service": "telemetry-aggregator",
+    "signal": "SIGSEGV at 0x00000000",
+    "crash_fn": "std::vector::push_back()",
+    "hook": {
+      "say": "Spent the week talking to C++ leads about production crashes.",
+      "hl": "production crashes"
+    },
+    "problem": {
+      "say": "The stack trace tells you where it died, not why it happened.",
+      "hl": "not why",
+      "pains": [
+        "Inlined frames",
+        "Lost context",
+        "Brutal debugging"
+      ]
+    },
+    "cost": {
+      "say": "Engineers spend days tracing state just to find one null pointer.",
+      "hl": "days tracing"
+    },
+    "reveal": {
+      "say": "Roota does the forensics for you.",
+      "hl": "Roota"
+    },
+    "how": {
+      "say": "Roota analyzes memory, follows the data flow, and isolates the root cause.",
+      "steps": [
+        "Read dump",
+        "Track state",
+        "Map to source",
+        "Verify fix"
+      ]
+    },
+    "product": {
+      "say": "You get the crash class, the bad variable, and the fix report.",
+      "question": "What caused the crash in telemetry-aggregator?",
+      "answer": "The config map was cleared by a race condition in the update thread.",
+      "evidence": [
+        {
+          "k": "Crash type",
+          "v": "data race"
+        },
+        {
+          "k": "Bad value",
+          "v": "config_map size 0"
+        },
+        {
+          "k": "Set in",
+          "v": "Config::clear() config.cpp:42"
+        }
+      ],
+      "crashes": [
+        {
+          "title": "Race in update loop",
+          "sig": "TSan",
+          "svc": "aggregator",
+          "n": "12"
+        },
+        {
+          "title": "Null ref in fetch",
+          "sig": "SIGSEGV",
+          "svc": "gateway",
+          "n": "5"
+        },
+        {
+          "title": "Buffer overflow",
+          "sig": "SIGSEGV",
+          "svc": "ingest",
+          "n": "2"
+        }
+      ],
+      "code": [
+        "auto& val = config_map.at(key);",
+        "val.process();",
+        "// crash here"
+      ],
+      "fix": [
+        "if (config_map.contains(key))",
+        "  val.process();"
+      ]
+    },
+    "features": {
+      "say": "It runs on your servers. You pick the AI model. We build fixes.",
+      "items": [
+        "Self-hosted",
+        "Your AI",
+        "Proven fixes"
+      ]
+    },
+    "vision": {
+      "say": "I am looking for design partners to build this together.",
+      "hl": "design partners"
+    },
+    "theme": "light",
+    "pipeline": "product"
+  },
+  "pillar": "build-in-public",
+  "kind": "explainer",
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "BuildInPublic",
+      "Startup"
+    ],
+    "linkedin": [
+      "Debugging",
+      "BuildInPublic",
+      "Startup"
+    ],
+    "x": [
+      "BuildInPublic"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "BuildInPublic",
+    "Startup"
+  ],
+  "created": "2026-12-08T20:53:13+00:00"
+}

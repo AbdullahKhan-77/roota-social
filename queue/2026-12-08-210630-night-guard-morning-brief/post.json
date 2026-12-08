@@ -1,0 +1,45 @@
+{
+  "title": "night-guard-morning-brief",
+  "linkedin_text": "3 AM page. You wake up to a crash dump. We are building Roota to handle the reproduce and verify loop. Roota sandboxes the crash, runs your test suite, and prepares a PR for you. You review and merge in the morning.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "3 AM crash. We are building Roota to verify a fix against your tests by morning.\n\nJoin the waitlist, link in bio.",
+  "x_text": "We are building Roota to automate the 3 AM crash loop. It reproduces the fault, runs your test suite, and leaves a PR for you to review. Join the waitlist: tryroota.dev",
+  "alt_text": "A dark mode UI showing a production crash report at 3 AM with a verified fix ready for review.",
+  "format": "hook",
+  "visual": {
+    "pill": "Night Guard",
+    "kicker": "What we're building",
+    "headline": "Crash at 3 AM. Tested fix by 9.",
+    "highlight": "Tested fix by 9.",
+    "subline": "Roota reproduces the crash, verifies the patch, and leaves a PR for a human to merge.",
+    "terminal_line": "SIGNAL 11 (SIGSEGV) at 0x60b82188d451",
+    "alert_title": "session-svc crashed",
+    "alert_time": "3:07 AM"
+  },
+  "pillar": "proven-fixes",
+  "kind": "post",
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "DevOps",
+      "SoftwareReliability"
+    ],
+    "linkedin": [
+      "Cpp",
+      "DevOps",
+      "SoftwareReliability"
+    ],
+    "x": [
+      "SRE"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "DevOps",
+    "SoftwareReliability"
+  ],
+  "created": "2026-12-08T21:06:30+00:00"
+}
