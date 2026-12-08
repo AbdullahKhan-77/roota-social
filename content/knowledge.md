@@ -21,7 +21,7 @@ Website line: "Your code crashed. Here's the fix."
    test suite and sanitizers (ASan, UBSan, TSan for threading bugs). Only patches that pass open a PR with an
    evidence report. A human always reviews and merges.
 
-## Night Guard (the long-term product; say "we're building", never "available now")
+## Night Guard (the long-term product; say "in development" or "coming", never "available now")
 A 24-hour loop: Detect -> Protect (safe rollback / feature flag / known-good restart, only under rules the team
 writes) -> Reproduce -> Diagnose -> Fix (customer's model) -> Verify -> Hand off (PR + evidence) -> Morning brief.
 Promise: when production crashes at night, the team wakes up to a tested fix, not an alert storm.
@@ -53,8 +53,8 @@ Flat team price, not per developer. No AI markup.
 
 ## Stage (be honest)
 Roota is NOT live yet. Only the waitlist is open, at tryroota.dev. Nobody can use the product today.
-The core "why it crashed" engine is the MVP being built; Night Guard features are on the roadmap. Founder Abdullah is talking to C++ teams and looking for
-design partners (free for 3 months in exchange for real crashes and feedback).
+Roota is coming soon; Night Guard features are in development. Write about Roota as the product (third person),
+never about the people building it. Don't mention founders, hiring, fundraising or design partners.
 
 ## NEVER say (wrong pitch / unnecessary arguments)
 - "We find the exact line" or "pinpoints the line" as the selling point (every tool does this on its free tier).

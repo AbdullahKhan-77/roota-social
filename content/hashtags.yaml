@@ -16,7 +16,7 @@ pillars:
   proven-fixes:         [SRE, OnCall, DevOps, SoftwareReliability, IncidentResponse]
   your-servers-your-ai: [SelfHosted, DevSecOps, AIEngineering, DataPrivacy, OnPrem]
   cpp-crash-education:  [CppDeveloper, Programming, SystemsProgramming, LowLevel, CodingTips]
-  build-in-public:      [BuildInPublic, Startup, Founder, DevTools, StartupLife]
+  inside-roota:         [DevTools, Cpp, Debugging, SoftwareEngineering, CrashForensics]
 
 # X gets one tag, matched to the topic
 x_by_pillar:
@@ -24,4 +24,4 @@ x_by_pillar:
   proven-fixes: SRE
   your-servers-your-ai: SelfHosted
   cpp-crash-education: Cpp
-  build-in-public: BuildInPublic
+  inside-roota: DevTools

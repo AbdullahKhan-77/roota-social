@@ -14,6 +14,6 @@
   <div class="qmark">“</div>
   <p class="disp q">{{ v.quote|hl(v.highlight) }}</p>
   <div class="who"><div class="av">{{ v.initials|default('AK') }}</div>
-    <div><div class="n">{{ v.author|default('Abdullah Khan') }}</div><div class="r">{{ v.role|default('Founder, Roota') }}</div></div></div>
+    <div><div class="n">{{ brand.name }}</div><div class="r">{{ brand.subtagline|default('Crash forensics for C++') }}</div></div></div>
 </div>
 {% endblock %}

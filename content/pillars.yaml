@@ -19,9 +19,9 @@ pillars:
   - before Roota / after Roota for the same crash
 - id: proven-fixes
   name: Proven fixes / Night Guard
-  brief: 'What Roota is building: when production crashes at 2-3 AM, Roota reproduces it in a sandbox, tests a fix
-    (replay, test suite, ASan/UBSan/TSan) and a PR with evidence is waiting in the morning. A human always merges.
-    Be clear this is what we''re building. Mention the safety rules when relevant.
+  brief: 'Night Guard (in development): when production crashes at 2-3 AM, Roota reproduces it in a sandbox, tests
+    a fix (replay, test suite, ASan/UBSan/TSan) and a PR with evidence is waiting in the morning. A human always
+    merges. Be clear Night Guard is in development. Mention the safety rules when relevant.
 
     '
   formats:
@@ -70,21 +70,20 @@ pillars:
   - a checklist engineers can save
   - the one-line fix and why it works
   - common wrong guesses for this crash
-- id: build-in-public
-  name: Building Roota in public
-  brief: 'Founder-voice notes from Abdullah: talking to C++ teams about their last production crash, what he is
-    learning, looking for design partners (free for 3 months for real crashes and feedback). Honest, humble, specific.
-    Never invent call results, customers or numbers.
-
-    '
+- id: inside-roota
+  name: Inside Roota
+  brief: 'Product spotlight, in Roota''s own brand voice: one capability or one screen explained (crash inbox, forensics,
+    evidence packet, plain-language report, AI cost, crash memory, VS Code). What it shows and why it helps a C++
+    team at 3 AM. Third person, no people, no founder story, no invented customers or numbers.'
   formats:
   - note
   - hook
   angles:
-  - what I learned talking to C++ teams this week
-  - why I'm building Roota at all
-  - 'looking for design partners: what that means'
-  - a mistake I made while building
-  - what the product looks like right now (the screens)
-  - asking engineers for their last 3 AM crash story
+  - one screen, explained
+  - what's inside the evidence packet
+  - how Roota reads a minidump
+  - the 3 AM routine, with and without Roota (no competitors)
+  - who Roota is for, and who it isn't for
+  - what Roota will never do on its own (safety rules)
+  - Roota's principles in one line each
 ideas: []

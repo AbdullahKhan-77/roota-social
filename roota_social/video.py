@@ -151,8 +151,8 @@ def scenes_for(post: dict, brand: dict) -> list[dict]:
         lines = _lines_est(q, size)
         t_who = round(0.45 + lines * 0.16 + 0.6, 2)
         sc = [dict(type="quote", kicker=v.get("kicker", ""), quote=q, highlight=v.get("highlight", ""), size=size,
-                   initials=v.get("initials", "AK"), author=v.get("author", "Abdullah Khan"),
-                   role=v.get("role", f"Founder, {brand['name']}"), t_who=t_who, dur=round(t_who + 1.6 + len(q) / 60, 2),
+                   initials="R", author=brand["name"],
+                   role=brand.get("subtagline") or "Crash forensics for C++", t_who=t_who, dur=round(t_who + 1.6 + len(q) / 60, 2),
                    cues=[(0.25, "pop")] + [(0.45 + i * 0.16, "impact_soft") for i in range(lines)])]
     elif fmt == "carousel":
         sc, cta = [], None

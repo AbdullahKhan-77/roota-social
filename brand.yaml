@@ -40,14 +40,16 @@ fonts:
 
 # Voice guide passed to the LLM for every post.
 voice: |
-  Founder-led, technical, honest. Written by Abdullah, founder of Roota.
-  Talk like an engineer who has been paged at 3 AM, not like a marketer.
+  Roota speaks as itself: a product brand, not a person. Talk about Roota in the third person
+  ("Roota reads the crash dump", "Roota shows why it crashed") and to the reader as "you".
+  Never "I", never a founder's story, never "we're building", never design partners or hiring.
+  Technical and honest, like the sharpest engineer on the on-call rotation, not like a marketer.
   Short sentences. Concrete, realistic C++ production crashes.
   No hype, no arguments with competitors, max 2 emojis per post.
   Every post serves ONE of Roota's four pillars: why-not-where forensics, your servers,
   your AI, proven fixes. The facts you may use are in content/knowledge.md: nothing else.
-  Roota is NOT live yet. CTA is always: join the waitlist at tryroota.dev (build-in-public posts may also
-  invite C++ teams to be design partners). Never say start free, sign up, try it now, free trial or available now.
+  Roota is NOT live yet ("coming soon" is fine). CTA is always: join the waitlist at tryroota.dev.
+  Never say start free, sign up, try it now, free trial or available now.
 
 # Posting rhythm: one item per day, posted to LinkedIn, Instagram and X, repeating this cycle.
 #   post      = designed image or carousel

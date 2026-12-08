@@ -36,7 +36,7 @@ SCHEMAS = {
   "context": "one sentence, max 110 chars", "source": "real source if citing a real study, else omit",
   "bars": optional [{"label": "max 18 chars", "value": "max 8 chars", "pct": 0-100, "highlight": true for Roota}] (2-3 bars)}
   NEVER invent statistics presented as fact. Prefer non-numeric claims like "$0 extra AI spend".""",
-    "note": """visual = {"pill": "...", "kicker": "max 30 chars", "quote": "a first-person founder line, max 140 chars",
+    "note": """visual = {"pill": "...", "kicker": "max 30 chars", "quote": "a short statement in Roota's brand voice (a principle or a truth about crashes), max 140 chars, never first person",
   "highlight": "3-7 words copied EXACTLY from quote"}""",
     "explainer": """visual = {
   "service": "realistic C++ service name, e.g. orders-api", "signal": "e.g. SIGSEGV at 0x60b82188d451", "crash_fn": "e.g. ConnectionPool::acquire()",
@@ -116,7 +116,9 @@ ALREADY POSTED (never repeat these headlines, opening lines, angles or crash sto
 {recent}
 
 HOW THE CAPTIONS MUST SOUND (they must not read as AI-written):
-- Write like a C++ engineer texting a colleague: plain words, contractions, short sentences, some fragments.
+- Write AS ROOTA, the product brand: third person about Roota ("Roota reads the dump"), "you" for the reader.
+  Never "I", "me", "my", never "we're building", never founders, design partners, hiring or a personal story.
+- Plain words, contractions, short sentences, some fragments, like a sharp on-call engineer, not a marketer.
 - Specific beats clever: name the signal, the function, the value. No vague claims.
 - No em dashes, no emojis, no hashtags, no bullet lists, no exclamation marks, no rhetorical triads.
 - Never use: delve, unlock, unleash, elevate, game-changer, revolutionize, seamless, leverage, harness, landscape,
@@ -173,6 +175,26 @@ def _norm(t: str) -> str:
     return re.sub(r"[^a-z0-9 ]+", " ", (t or "").lower()).strip()
 
 
+FIRST_PERSON = re.compile(r"\b(I|I'm|I've|I'd|I'll)\b|\b(?:[Mm]y|[Mm]ine|[Mm]e)\b")          # case-sensitive "I"
+PERSONAL = re.compile(r"\bwe(?:'re| are) (?:still )?building\b|\bstill building\b|design partner|\bfounder\b"
+                      r"|build(?:ing)? in public|\bour journey\b|\bwe'?re hiring\b|\bi'?m building\b", re.I)
+
+
+def _personal(post: dict) -> str | None:
+    """Roota speaks as a brand: reject first-person / founder / design-partner wording in the visible text."""
+    v = post.get("visual") or {}
+    texts = [post.get(k, "") for k in ("linkedin_text", "instagram_caption", "x_text")]
+    texts += [str(v.get(k) or "") for k in ("headline", "subline", "quote", "kicker", "label", "title", "body")]
+    for sl in v.get("slides") or []:
+        texts += [str(sl.get(k) or "") for k in ("headline", "title", "body", "subline", "kicker")]
+    for t in texts:
+        m = FIRST_PERSON.search(t) or PERSONAL.search(t)
+        if m:
+            return (f'"{m.group(0)}" makes it sound like a person. Roota speaks as the product, in the third person: '
+                    "no I/me/my, no founder, no 'we're building', no design partners.")
+    return None
+
+
 def _too_similar(post: dict, history: list[dict]) -> str | None:
     """Reject drafts that repeat an earlier headline, opening line or crash function."""
     import difflib
@@ -201,7 +223,9 @@ def _voice_block() -> str:
     from .captions import voice_examples
     ex = voice_examples()
     return ("\nMATCH THIS PERSON'S WRITING STYLE (rhythm, word choice, punctuation, how posts open and close). "
-            "These are posts the founder actually wrote. Copy the VOICE only, never the product claims in them: "
+            "These are posts the founder wrote. Copy only the RHYTHM (short lines, questions, plain words), "
+            "but rewrite everything as the Roota brand speaking in the third person: no 'I', no 'we're building', "
+            "no personal story. Never copy the product claims in them: "
             "facts come only from the knowledge file (so no 'exact line', no 'gives you the fix', no emojis or dashes). "
             "Vary the openings; don't reuse his lines word for word:\n" + ex + "\n") if ex else ""
 
@@ -354,6 +378,9 @@ def generate_one(fmt_override: str | None = None, topic: str | None = None, kind
             hits = [b for b in BANNED if re.search(b, json.dumps(post), re.I)]
             if hits:
                 raise ValueError(f"used banned phrasing {hits}")
+            who = _personal(post)
+            if who:
+                raise ValueError(who)
             dup = _too_similar(post, history)
             if dup:
                 raise ValueError(dup)

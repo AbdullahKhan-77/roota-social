@@ -1,8 +1,9 @@
 # Your voice
 
-Posts the founder actually wrote. The caption writer copies the rhythm, word choice and how posts open and
-close from these. It does NOT copy product claims from them: facts come only from content/knowledge.md,
-and the caption rules (no emojis, no dashes, no "exact line") still apply.
+Posts the founder wrote, used for RHYTHM only (short lines, questions, plain words). Captions are always rewritten
+as the Roota brand speaking in the third person: no "I", no "we're building", no founder story, no design partners.
+Product claims are never copied from here: facts come only from content/knowledge.md, and the caption rules
+(no emojis, no dashes, no "exact line") still apply.
 
 Add more posts any time, separated by `---`. Lines starting with `#` are ignored.
 

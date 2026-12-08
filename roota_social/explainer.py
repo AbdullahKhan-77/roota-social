@@ -74,7 +74,7 @@ def build_spec(post: dict, brand: dict) -> dict:
     v = {**DEFAULT, **{k: val for k, val in (post.get("visual") or {}).items() if val not in (None, "", [])}}
     v["steps"] = v.get("steps") or PIPELINES.get(v.get("pipeline", "product"), PIPELINES["product"])
     if v.get("pipeline") == "nightguard" and v["pipeline_kicker"] == DEFAULT["pipeline_kicker"]:
-        v["pipeline_kicker"] = "Night Guard · what we're building"   # roadmap, never presented as shipped
+        v["pipeline_kicker"] = "Night Guard · in development"   # roadmap, never presented as shipped
     parts = str(v["root_cause"]).split("`")
     v["root_cause_html"] = "".join(f"<code>{html.escape(p)}</code>" if i % 2 else html.escape(p) for i, p in enumerate(parts))
     for p in v["pillars"]:   # two-line uppercase titles: break after the first word
