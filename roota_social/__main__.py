@@ -1,7 +1,7 @@
 """CLI:  python -m roota_social <command>
 
   generate [--count N] [--format hook|crash_fix|stat|note|carousel|explainer] [--topic "..."]
-  explainer [--pipeline product|nightguard] [--preview]   render a brand explainer video
+  explainer [--style narrated|studio|dark] [--theme light|dark] [--aspect 9:16|16:9] [--preview]   render an explainer
   rerender <queue/folder>        re-draw images (and video) after you edit post.json
   video <folder> [--preview]     render just the video (--preview: 4 stills, fast)
   rescore <folder> [--music F]   swap the soundtrack of an existing video in seconds
@@ -37,7 +37,9 @@ def main() -> None:
     ex.add_argument("--pipeline", choices=["product", "nightguard"], default="product")
     ex.add_argument("--preview", action="store_true")
     ex.add_argument("--no-motion-blur", action="store_true")
-    ex.add_argument("--style", choices=["studio", "dark"], default="studio")
+    ex.add_argument("--style", choices=["narrated", "studio", "dark"], default="narrated")
+    ex.add_argument("--theme", choices=["light", "dark"], default="dark")
+    ex.add_argument("--title", default="", help="narrated: a different title gives a different random scene mix")
     ex.add_argument("--aspect", choices=["9:16", "16:9"], default="9:16")
     sub.add_parser("refresh-instagram-token")
     a = ap.parse_args()
@@ -94,6 +96,17 @@ def main() -> None:
         from .render import ROOT
         post = {"title": f"Roota {a.pipeline} explainer", "format": "explainer",
                 "visual": {"pill": "Night Guard" if a.pipeline == "nightguard" else "How it works", "pipeline": a.pipeline}}
+        if a.style == "narrated":
+            from .narrated import render_narrated, plan
+            post = {"title": a.title or f"Roota explainer {a.theme}", "format": "explainer", "visual": {"theme": a.theme}}
+            folder = ROOT / "examples" / "rendered" / f"narrated-{a.theme}"
+            if a.preview:
+                sp = plan(post, folder)
+                pv = [round(b["s"] + min(b["d"] * .45, 1.8), 2) for b in sp["beats"]]
+                print(render_narrated(post, folder, a.aspect, preview=pv, out_name="preview.mp4"))
+            else:
+                print(render_narrated(post, folder, a.aspect, motion_blur=not a.no_motion_blur))
+            return
         if a.style == "studio":
             out = ROOT / "examples" / "rendered" / "studio-explainer" / f"video_{a.aspect.replace(':', 'x')}.mp4"
             pv = [1.8, 6.0, 12.5, 17.6, 24.5, 28.5, 33.0, 44.0] if a.preview else None

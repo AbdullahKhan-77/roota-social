@@ -38,17 +38,23 @@ SCHEMAS = {
   NEVER invent statistics presented as fact. Prefer non-numeric claims like "$0 extra AI spend".""",
     "note": """visual = {"pill": "...", "kicker": "max 30 chars", "quote": "a first-person founder line, max 140 chars",
   "highlight": "3-7 words copied EXACTLY from quote"}""",
-    "explainer": """visual = {"pill": "2-3 words",
-  "service": "e.g. orders-api", "signal": "e.g. SIGSEGV at 0x60b82188d451", "intro_sub": "max 32 chars",
-  "line1": "calm sentence-case line, max 32 chars, e.g. Every night, something breaks.", "line1_hl": "1 word from line1",
-  "line2": "max 32 chars", "line2_hl": "1 word from line2", "line3": "max 30 chars, typed out, ends with ...",
-  "line4": "max 18 chars answer, e.g. but not why.", "line4_hl": "1 word",
-  "meet_line": "max 40 chars", "case1": "max 42 chars about the WHY", "case1_hl": "1 word",
-  "crashes": [4 rows {"title": "max 40 chars, e.g. Null read in ConnectionPool::acquire()", "sig": "SIGSEGV|SIGABRT|TSan", "svc": "service", "n": "event count"}],
-  "evidence": [3 rows {"k": "Crash type"|"Bad value"|"Set in", "v": "max 30 chars"}], "root_cause": "max 90 chars, `code` in backticks",
-  "diff": [2-3 {"op": "-"|"+", "code": "max 40 chars C++"}],
-  "case2": "max 26 chars", "case2_hl": "1 word", "case2b": "max 26 chars", "case2b_hl": "1 word",
-  "line5a": "max 28 chars", "line5b": "max 28 chars", "line5b_hl": "1 word", "cta_line": "max 18 chars, e.g. Join the waitlist"}""",
+    "explainer": """visual = {
+  "service": "realistic C++ service name, e.g. orders-api", "signal": "e.g. SIGSEGV at 0x60b82188d451", "crash_fn": "e.g. ConnectionPool::acquire()",
+  "hook":     {"say": "spoken opening line, 6-12 words, calm and concrete (a time, a service, a crash)", "hl": "1-2 words copied from say"},
+  "problem":  {"say": "8-16 words: the stack trace tells you where, not why", "hl": "1-3 words copied from say", "pains": [3 short pains, max 24 chars each]},
+  "cost":     {"say": "6-14 words: what that costs the team, no numbers or invented stats", "hl": "1-3 words copied from say"},
+  "reveal":   {"say": "5-10 words introducing Roota, must contain the word Roota", "hl": "Roota"},
+  "how":      {"say": "10-20 words on how Roota works, from the facts only", "steps": [3-4 step labels, max 16 chars each]},
+  "product":  {"say": "10-20 words on what the engineer sees", "question": "what an engineer would type about this crash, max 48 chars",
+               "answer": "one-sentence root cause, max 90 chars, no backticks",
+               "evidence": [3 rows {"k": "Crash type"|"Bad value"|"Set in", "v": "max 30 chars"}],
+               "crashes": [3 rows {"title": "max 40 chars", "sig": "SIGSEGV|SIGABRT|TSan", "svc": "service", "n": "event count"}],
+               "code": [3 short real-looking C++ lines around the crash, max 40 chars each], "fix": [1-2 C++ lines of the fix, max 40 chars]},
+  "features": {"say": "8-16 words: your servers, your AI, proven fixes (pick what fits the pillar)", "items": [3-4 short phrases, max 18 chars]},
+  "vision":   {"say": "6-12 words, the closing thought before the call to action", "hl": "1-2 words copied from say"}}
+  A narrator reads the "say" lines aloud in this order as one story (about 40 seconds in total), and the words appear on screen as she speaks.
+  Write them to be heard: short sentences, plain spoken English, contractions are fine, no symbols, no code, no URLs, no hashtags, no numbers you invented.
+  Do NOT write a call to action: code ends the film with "Join the waitlist at tryroota.dev". Roota is not live yet.""",
     "carousel": """visual = {"pill": "...", "slides": [
   {"type": "cover", "kicker": "...", "headline": "max 55 chars", "highlight": "words copied EXACTLY from headline", "subline": "max 70 chars"},
   {"type": "point", "n": 1, "title": "max 40 chars", "highlight": "", "body": "max 120 chars",
@@ -139,6 +145,45 @@ def _voice_block() -> str:
             "actually wrote:\n" + ex + "\n") if ex else ""
 
 
+def _explainer_example() -> dict:
+    from .narrated import DEFAULT_SCRIPT
+    return DEFAULT_SCRIPT
+
+
+def _next_theme() -> str:
+    """Explainers alternate light / dark."""
+    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"i": 0, "k": 0}
+    e = int(state.get("e", 0))
+    state["e"] = e + 1
+    STATE.write_text(json.dumps(state), encoding="utf-8")
+    return ["light", "dark"][e % 2]
+
+
+def _validate_script(v: dict) -> None:
+    """The narrated explainer script: every beat must be speakable and short."""
+    total = 0
+    for k in ("hook", "problem", "cost", "reveal", "how", "product", "features", "vision"):
+        beat = v.get(k)
+        if not isinstance(beat, dict) or not str(beat.get("say", "")).strip():
+            if k == "cost":
+                continue
+            raise ValueError(f"visual.{k}.say missing")
+        say = re.sub(r"[`#*_]|https?://\S+", "", str(beat["say"])).strip()
+        say = re.sub(r"\s*[—–]\s*", ", ", say)
+        n = len(say.split())
+        if n > 24:
+            raise ValueError(f"visual.{k}.say is {n} words; keep it under 20")
+        beat["say"] = say
+        total += n
+    if "roota" not in v["reveal"]["say"].lower():
+        v["reveal"]["say"] = "Meet Roota. " + v["reveal"]["say"]
+    if total > 150:
+        raise ValueError(f"script is {total} words; keep the whole film under 130 words")
+    p = v.get("product") or {}
+    if isinstance(p.get("answer"), str):
+        p["answer"] = p["answer"].replace("`", "")
+
+
 def _validate(post: dict, fmt: str) -> None:
     for k in ("title", "linkedin_text", "instagram_caption", "visual"):
         if not post.get(k):
@@ -146,7 +191,7 @@ def _validate(post: dict, fmt: str) -> None:
     v = post["visual"]
     required = {"hook": ["headline"], "crash_fix": ["title", "trace_lines", "fix_diff", "file_ref", "root_cause"],
                 "stat": ["number", "label"], "note": ["quote"], "carousel": ["slides"],
-                "explainer": ["line1", "line4"]}[fmt]
+                "explainer": ["hook", "problem", "reveal", "how", "product", "features", "vision"]}[fmt]
     for k in required:
         if not v.get(k):
             raise ValueError(f"visual.{k} missing")
@@ -154,6 +199,8 @@ def _validate(post: dict, fmt: str) -> None:
         v["culprit_index"] = max(0, min(int(v.get("culprit_index", 0)), len(v["trace_lines"]) - 1))
     if fmt == "carousel" and not (3 <= len(v["slides"]) <= 10):
         raise ValueError("carousel needs 3-10 slides")
+    if fmt == "explainer":
+        _validate_script(v)
     from .captions import ai_tells, clean
     for k in ("linkedin_text", "instagram_caption", "x_text"):
         if post.get(k):
@@ -218,7 +265,7 @@ def generate_one(fmt_override: str | None = None, topic: str | None = None, kind
     prompt = PROMPT.format(
         pillar_name=pillar["name"], brief=pillar["brief"].strip(), fmt=fmt, schema=SCHEMAS[fmt],
         idea=f"Specific topic to write about: {idea}" if idea else "",
-        example=json.dumps(examples.get(fmt, {}), indent=1),
+        example=json.dumps(_explainer_example() if fmt == "explainer" else examples.get(fmt, {}), indent=1),
         recent="\n".join(f"- {t}" for t in _recent_titles()) or "(none yet)",
         voice=_voice_block(),
     )
@@ -256,6 +303,7 @@ def generate_one(fmt_override: str | None = None, topic: str | None = None, kind
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "post.json").write_text(json.dumps(post, indent=2, ensure_ascii=False), encoding="utf-8")
     if fmt == "explainer":
+        post["visual"]["theme"] = _next_theme()
         post["visual"].setdefault("pipeline", "nightguard" if pillar["id"] == "proven-fixes" else "product")
         (folder / "post.json").write_text(json.dumps(post, indent=2, ensure_ascii=False), encoding="utf-8")
         from .explainer import render_any_explainer

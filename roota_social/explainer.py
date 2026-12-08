@@ -120,18 +120,18 @@ STUDIO_DEFAULT = {
 
 
 def _record(template: str, ctx: dict, Wd: int, Hd: int, out_path: Path, preview, motion_blur: bool,
-            seed: str, fmt: str = "explainer") -> Path:
+            seed: str, fmt: str = "explainer", voice: Path | None = None) -> Path:
     brand = load_brand()
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape(["j2", "html"]))
     page_html = env.get_template(template).render(
         brand=brand, c=brand["colors"], f=brand["fonts"], fonts="/assets/fonts", logo=None, W=Wd, H=Hd,
-        landscape=Wd > Hd, brand_json=json.dumps({k: brand[k] for k in ("name", "colors", "tagline", "tagline_highlight", "website")}).replace("</", "<\\/"),
+        landscape=Wd > Hd, brand_json=json.dumps({k: brand.get(k) for k in ("name", "colors", "tagline", "tagline_highlight", "website", "cta", "handles")}).replace("</", "<\\/"),
         **ctx)
     cache = ROOT / ".cache"
     cache.mkdir(exist_ok=True)
     name = f"page_{abs(hash((template, Wd, Hd, seed))) % 10**8}.html"
     (cache / name).write_text(page_html, encoding="utf-8")
-    return _capture(name, Wd, Hd, Path(out_path), preview, motion_blur, seed, fmt)
+    return _capture(name, Wd, Hd, Path(out_path), preview, motion_blur, seed, fmt, voice)
 
 
 def render_studio(post: dict, out_path: Path, aspect: str = "9:16", preview=None, motion_blur: bool = True) -> Path:
@@ -157,7 +157,8 @@ def render_explainer(post: dict, out_path: Path, preview: list[float] | None = N
                    W, H, out_path, preview, motion_blur, post.get("title") or "roota-explainer")
 
 
-def _capture(name: str, Wd: int, Hd: int, out_path: Path, preview, motion_blur: bool, seed: str, fmt: str) -> Path:
+def _capture(name: str, Wd: int, Hd: int, out_path: Path, preview, motion_blur: bool, seed: str, fmt: str,
+             voice: Path | None = None) -> Path:
     brand = load_brand()
     out_path = Path(out_path).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -203,7 +204,7 @@ def _capture(name: str, Wd: int, Hd: int, out_path: Path, preview, motion_blur: 
         tmp = out_path.with_name(out_path.stem + ".part.mp4")
         vcfg = brand.get("video") or {}
         mix_audio(silent, cues, round(total, 2), tmp, seed=seed,
-                  music=vcfg.get("music") or None, ui=vcfg.get("ui_sounds", True), work=work, fmt=fmt)
+                  music=vcfg.get("music") or None, ui=vcfg.get("ui_sounds", True), work=work, fmt=fmt, voice=voice)
         tmp.rename(out_path)
         return out_path
     finally:
@@ -222,10 +223,17 @@ def render_cover(post: dict, out: Path, at: float = 13.0) -> Path:
 
 def render_any_explainer(post: dict, folder: Path) -> list[Path]:
     """Render the explainer in the style set in brand.yaml (video.explainer_style).
-    studio (default): video.mp4 (9:16, Instagram) + video_16x9.mp4 (LinkedIn, X) + image.jpg cover.
+    narrated (default): voiceover film, random scenes, light/dark alternating -> video.mp4 + video_16x9.mp4 + image.jpg.
+    studio: video.mp4 (9:16, Instagram) + video_16x9.mp4 (LinkedIn, X) + image.jpg cover.
     dark: video.mp4 (9:16) + image.jpg cover."""
     folder = Path(folder).resolve()
-    style = (load_brand().get("video") or {}).get("explainer_style", "studio")
+    style = (load_brand().get("video") or {}).get("explainer_style", "narrated")
+    if style == "narrated":
+        from .narrated import render_all
+        out = render_all(post, folder)
+        for tmp in ("voice.wav", "plan.json"):          # keep the repo small; both are rebuilt if needed
+            (folder / tmp).unlink(missing_ok=True)
+        return out
     if style == "dark":
         render_explainer(post, folder / "video.mp4")
         return [render_cover(post, folder / "image.jpg")]
