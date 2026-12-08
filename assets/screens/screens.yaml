@@ -1,11 +1,91 @@
-# Real Roota product screens (1920x1080 HTML exported from the Figma file "Roota: product screens").
+# Real Roota product screens (1920x1080) from the Figma file "Roota: product screens".
 # The explainer films show them in a tilted 3D card: the camera pushes in on `focus`, the cursor clicks `click`.
 #   topics:  which story beats a screen can illustrate (product = what the engineer sees, servers, ai, cost,
 #            privacy, nightguard)
 #   focus:   CSS selectors, or [x, y, w, h] boxes in screen pixels
 #   roadmap: true = the feature isn't shipped yet, so the film labels it "in development" (founder guide rule)
-# To add screens 01-18: drop the .html files in this folder and add an entry here. Selectors are CSS.
+# Screens 19-23 are HTML (rendered here). Screens 01-18 are PNG exports from Figma: put them in
+# assets/screens/images/ named so they START with the screen number (Figma's default "01 · Landing hero.png" works).
+# A screen whose file isn't there yet is simply skipped. Boxes come from the Figma frame layout (1920x1080).
 screens:
+  - image: "01"            # Landing hero
+    topics: [product]
+    roadmap: false
+    focus: [[1160, 304, 640, 402], [120, 869, 1680, 155]]
+    click: [272, 752]
+  - image: "02"            # Pricing (lists Night Guard rows, so it's labelled in development)
+    topics: [cost]
+    roadmap: true
+    focus: [[120, 380, 1680, 116], [120, 658, 1680, 54]]
+    click: null
+  - image: "04"            # Onboarding: connect your crashes
+    topics: [product, servers]
+    roadmap: false
+    focus: [[72, 392, 760, 411], [904, 140, 944, 428]]
+    click: null
+  - image: "05"            # Onboarding: bring your own AI
+    topics: [ai]
+    roadmap: false
+    focus: [[72, 409, 760, 391], [904, 136, 944, 273]]
+    click: null
+  - image: "06"            # Self-hosted install (Business)
+    topics: [servers, privacy]
+    roadmap: false
+    focus: [[864, 136, 984, 466], [72, 409, 720, 313]]
+    click: null
+  - image: "07"            # Crash inbox
+    topics: [product]
+    roadmap: false
+    focus: [[304, 373, 1576, 220], [304, 112, 1576, 178]]
+    click: [760, 440]
+  - image: "08"            # Why it crashed (forensics)
+    topics: [product]
+    roadmap: false
+    focus: [[304, 112, 1024, 430], [1360, 112, 520, 560]]
+    click: null
+  - image: "09"            # Evidence packet and AI fix
+    topics: [product, ai]
+    roadmap: false
+    focus: [[304, 112, 560, 500], [896, 112, 984, 520]]
+    click: null
+  - image: "10"            # Plain-language report
+    topics: [product]
+    roadmap: false
+    focus: [[384, 128, 1040, 549], [1472, 128, 408, 455]]
+    click: null
+  - image: "11"            # AI cost dashboard
+    topics: [ai, cost]
+    roadmap: false
+    focus: [[304, 112, 1576, 385], [304, 521, 1576, 174]]
+    click: null
+  - image: "14"            # Crash memory
+    topics: [product]
+    roadmap: false
+    focus: [[305, 112, 1577, 173], [304, 309, 1576, 240]]
+    click: null
+  - image: "15"            # Roota in VS Code
+    topics: [product]
+    roadmap: false
+    focus: [[1520, 99, 400, 300], [1016, 880, 460, 111]]
+    click: [1700, 140]
+  - image: "16"            # Night Guard: live loop
+    topics: [nightguard]
+    roadmap: true
+    focus: [[304, 237, 1576, 138], [304, 399, 1576, 420]]
+    click: null
+  - image: "17"            # Verified fix PR
+    topics: [nightguard]
+    roadmap: true
+    focus: [[304, 112, 1016, 500], [1360, 112, 520, 600]]
+    click: null
+  - image: "18"            # Morning brief
+    topics: [nightguard]
+    roadmap: true
+    focus: [[120, 563, 780, 332], [1440, 316, 360, 449]]
+    click: null
+  # 03 Sign up, 12 Import and 13 Integrations are left out on purpose: sign-up isn't open yet (waitlist only),
+  # and the other two don't fit a story beat well.
+
   - file: 19-protection-rules.html
     topics: [nightguard]
     roadmap: true

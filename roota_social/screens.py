@@ -24,7 +24,15 @@ def catalogue() -> list[dict]:
     if not p.exists():
         return []
     items = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("screens") or []
-    return [s for s in items if (DIR / s["file"]).exists()]
+    out = []
+    for s in items:
+        if s.get("image"):                                # PNG/JPG export, found by its number prefix
+            hits = sorted(f for f in (DIR / "images").glob(f"{s['image']}*") if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"))
+            if hits:
+                out.append({**s, "file": "images/" + hits[0].name})
+        elif s.get("file") and (DIR / s["file"]).exists():
+            out.append(s)
+    return out
 
 
 def _key(s: dict) -> str:
@@ -43,6 +51,24 @@ def shots() -> list[dict]:
         return []
     CACHE.mkdir(parents=True, exist_ok=True)
     out, todo = [], []
+    for s in [i for i in items if i.get("image")]:       # exported images: just scale to 2880x1620
+        stem = f"img-{s['image']}"
+        meta = CACHE / f"{stem}.json"
+        if meta.exists() and json.loads(meta.read_text(encoding="utf-8")).get("key") == _key(s):
+            out.append(json.loads(meta.read_text(encoding="utf-8")))
+            continue
+        from PIL import Image
+        im = Image.open(DIR / s["file"]).convert("RGB")
+        im = im.resize((int(1920 * SCALE), int(1080 * SCALE)), Image.LANCZOS)
+        img = CACHE / f"{stem}.jpg"
+        im.save(img, quality=90)
+        entry = {"key": _key(s), "file": s["file"], "img": "/" + img.relative_to(ROOT).as_posix(), "w": 1920, "h": 1080,
+                 "topics": s.get("topics") or [], "roadmap": bool(s.get("roadmap")),
+                 "focus": [f for f in (s.get("focus") or []) if isinstance(f, list)] or [[264, 84, 1656, 996]],
+                 "click": s.get("click") if isinstance(s.get("click"), list) else None}
+        meta.write_text(json.dumps(entry), encoding="utf-8")
+        out.append(entry)
+    items = [i for i in items if not i.get("image")]
     for s in items:
         stem = Path(s["file"]).stem
         meta = CACHE / f"{stem}.json"
