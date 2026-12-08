@@ -62,7 +62,7 @@ def pick_music(seed: str, fmt: str | None = None) -> Path | None:
     return tracks[int(hashlib.md5(seed.encode()).hexdigest(), 16) % len(tracks)]
 
 
-def render_ui_track(cues: list[tuple[float, str]], total: float, out: Path) -> Path:
+def render_ui_track(cues: list[tuple[float, str]], total: float, out: Path, gain: float = 1.0) -> Path:
     mix = np.zeros(int(SR * (total + 0.2)))
     cache: dict[str, np.ndarray] = {}
     last_type = -1.0
@@ -74,8 +74,8 @@ def render_ui_track(cues: list[tuple[float, str]], total: float, out: Path) -> P
             if t - last_type < 0.12:
                 continue
             last_type = t
-        f, gain = spec
-        s = cache.setdefault(f, _load(UI / f)) * gain
+        f, g = spec
+        s = cache.setdefault(f, _load(UI / f)) * g * gain
         o = int(SR * t)
         end = min(len(mix), o + len(s))
         mix[o:end] += s[: end - o]
@@ -90,14 +90,28 @@ def render_ui_track(cues: list[tuple[float, str]], total: float, out: Path) -> P
 
 
 def mix_audio(video: Path, cues: list[tuple[float, str]], total: float, out: Path, seed: str,
-              music: str | None = None, ui: bool = True, work: Path | None = None, fmt: str | None = None) -> Path:
-    """Mux the silent video with music (looped/trimmed, faded) + UI sounds, loudness-normalised for social."""
+              music: str | None = None, ui: bool = True, work: Path | None = None, fmt: str | None = None,
+              voice: Path | None = None) -> Path:
+    """Mux the silent video with music (looped/trimmed, faded) + UI sounds, loudness-normalised for social.
+    With a voice track, the music sits low and dips further while she speaks (sidechain ducking)."""
     work = work or out.parent
     ui_wav = work / "ui.wav"
-    render_ui_track(cues if ui else [], total, ui_wav)
+    render_ui_track(cues if ui else [], total, ui_wav, gain=0.6 if voice else 1.0)
     track = (ROOT / music) if music else pick_music(seed, fmt)
     base = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(video), "-i", str(ui_wav)]
-    if track and track.exists():
+    if voice and Path(voice).exists():
+        fade = max(0.0, total - 2.2)
+        if track and track.exists():
+            graph = (f"[3:a]aresample=48000,volume=1.0,asplit=2[vo][sc];"
+                     f"[2:a]aresample=48000,volume=0.42,afade=t=in:d=0.6,afade=t=out:st={fade:.2f}:d=2.2[m];"
+                     f"[m][sc]sidechaincompress=threshold=0.015:ratio=6:attack=25:release=450:makeup=1[md];"
+                     f"[md][u][vo]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-15:TP=-1.5:LRA=9[a]")
+            graph = graph.replace("[md][u][vo]", "[md][1:a][vo]")
+            cmd = base + ["-stream_loop", "-1", "-i", str(track), "-i", str(voice), "-filter_complex", graph]
+        else:
+            graph = "[2:a]aresample=48000[vo];[1:a][vo]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-15:TP=-1.5[a]"
+            cmd = base + ["-i", str(voice), "-filter_complex", graph]
+    elif track and track.exists():
         fade = max(0.0, total - 1.8)
         graph = (f"[2:a]aresample=48000,volume=0.9,afade=t=in:d=0.4,afade=t=out:st={fade:.2f}:d=1.8[m];"
                  f"[1:a]volume=1.0[u];[m][u]amix=inputs=2:normalize=0:duration=first,"
