@@ -95,7 +95,7 @@ Visual format: {fmt}
 
 Return JSON with exactly these keys:
 {{
- "title": "internal short title (for the queue)",
+ "title": "short human-readable title, e.g. Use-after-free in Session::close() (not a slug)",
  "linkedin_text": "SHORT LinkedIn post: 3-6 short lines, 250-600 characters total. First line is the hook. One concrete detail (a real-looking crash, a value, a file). Do NOT write a call to action or the website: code adds 'Join the waitlist: tryroota.dev'. Roota is not live yet, never imply people can use it today. No hashtags.",
  "instagram_caption": "SHORT Instagram caption: 1-3 lines, 60-200 characters. Says what the image/video shows. No call to action (code adds the waitlist line). No hashtags.",
  "x_text": "X post: one or two sentences, max 200 characters, no links, no call to action, no hashtags.",
@@ -107,10 +107,12 @@ Return JSON with exactly these keys:
 Schema for visual:
 {schema}
 
-Example of a good visual for this format (do NOT copy its topic):
+Example of a good visual for this format. It shows the FORMAT only: do NOT reuse its text, code,
+function names, values or crash story:
 {example}
 
-Avoid repeating these recent posts:
+{story}
+ALREADY POSTED (never repeat these headlines, opening lines, angles or crash stories; find a fresh one):
 {recent}
 
 HOW THE CAPTIONS MUST SOUND (they must not read as AI-written):
@@ -126,6 +128,63 @@ HOW THE CAPTIONS MUST SOUND (they must not read as AI-written):
 
 def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48] or "post"
+
+
+def _history(n: int = 40) -> list[dict]:
+    """What was already made (newest first): title, headline, first caption line, crash function."""
+    out = []
+    for d in sorted([*QUEUE.glob("*/post.json"), *PUBLISHED.glob("*/post.json")], key=lambda p: p.parent.name, reverse=True)[:n]:
+        try:
+            p = json.loads(d.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        v = p.get("visual") or {}
+        slides = v.get("slides") or [{}]
+        head = (v.get("headline") or v.get("title") or v.get("quote") or v.get("label") or slides[0].get("headline")
+                or (v.get("hook") or {}).get("say") or "")
+        fn = v.get("crash_fn") or (v.get("trace_lines") or [""])[0] or p.get("scenario", "")
+        out.append({"title": p.get("title", ""), "headline": head, "first": (p.get("linkedin_text") or "").split("\n")[0],
+                    "fn": fn, "scenario": p.get("scenario", ""), "angle": p.get("angle", "")})
+    return out
+
+
+def _rotate(key: str, items: list, state: dict) -> tuple[int, object]:
+    """Least-recently-used pick: remembers the last uses in state[key]."""
+    used = state.setdefault(key, [])
+    order = [i for i in range(len(items)) if i not in used] or [used[0]]
+    i = random.choice(order[: max(1, len(order) // 2 + 1)]) if len(order) > 1 else order[0]
+    used.append(i)
+    state[key] = used[-max(1, len(items) - 1):]
+    return i, items[i]
+
+
+def _next_story(pillar: dict) -> tuple[dict | None, str | None]:
+    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"i": 0, "k": 0}
+    scen = (yaml.safe_load((ROOT / "content" / "scenarios.yaml").read_text(encoding="utf-8")) or {}).get("scenarios") \
+        if (ROOT / "content" / "scenarios.yaml").exists() else []
+    story = _rotate("scn", scen, state)[1] if scen else None
+    angles = pillar.get("angles") or []
+    angle = _rotate("ang_" + pillar["id"], angles, state)[1] if angles else None
+    STATE.write_text(json.dumps(state), encoding="utf-8")
+    return story, angle
+
+
+def _norm(t: str) -> str:
+    return re.sub(r"[^a-z0-9 ]+", " ", (t or "").lower()).strip()
+
+
+def _too_similar(post: dict, history: list[dict]) -> str | None:
+    """Reject drafts that repeat an earlier headline, opening line or crash function."""
+    import difflib
+    v = post.get("visual") or {}
+    slides = v.get("slides") or [{}]
+    head = v.get("headline") or v.get("title") or v.get("quote") or v.get("label") or slides[0].get("headline") or ""
+    first = (post.get("linkedin_text") or "").split("\n")[0]
+    for h in history[:30]:
+        for a, b, what in ((head, h["headline"], "headline"), (first, h["first"], "opening line")):
+            if a and b and difflib.SequenceMatcher(None, _norm(a), _norm(b)).ratio() > 0.62:
+                return f'the {what} "{a[:60]}" is too close to an earlier post ("{b[:60]}"). Write a different one.'
+    return None
 
 
 def _recent_titles(n: int = 25) -> list[str]:
@@ -261,6 +320,15 @@ def generate_one(fmt_override: str | None = None, topic: str | None = None, kind
     brand = load_brand()
     pillar, fmt, idea, kind = _next_pillar(fmt_override, kind)
     idea = topic or idea
+    story, angle = _next_story(pillar)
+    history = _history()
+    story_txt = ""
+    if angle:
+        story_txt += f"ANGLE for this post: {angle}.\n"
+    if story and pillar["id"] in ("why-not-where", "cpp-crash-education", "proven-fixes"):
+        story_txt += ("CRASH STORY to use (realistic example, show it as an example): "
+                      + "; ".join(f"{k}: {story[k]}" for k in ("crash", "service", "signal", "crash_fn", "bad_value", "set_in", "root_cause"))
+                      + ". Write your own trace lines and fix code that fit this story.\n")
     examples = {p["format"]: p["visual"] for p in json.loads((ROOT / "examples" / "samples.json").read_text(encoding="utf-8"))}
     system = SYSTEM.format(name=brand["name"], voice=brand["voice"],
                            knowledge=(ROOT / "content" / "knowledge.md").read_text(encoding="utf-8"))
@@ -268,7 +336,8 @@ def generate_one(fmt_override: str | None = None, topic: str | None = None, kind
         pillar_name=pillar["name"], brief=pillar["brief"].strip(), fmt=fmt, schema=SCHEMAS[fmt],
         idea=f"Specific topic to write about: {idea}" if idea else "",
         example=json.dumps(_explainer_example() if fmt == "explainer" else examples.get(fmt, {}), indent=1),
-        recent="\n".join(f"- {t}" for t in _recent_titles()) or "(none yet)",
+        story=story_txt,
+        recent="\n".join(f'- {h["title"]} | headline: {h["headline"][:70]} | opens: {h["first"][:70]}' for h in history[:25]) or "(none yet)",
         voice=_voice_block(),
     )
     last_err = None
@@ -285,15 +354,22 @@ def generate_one(fmt_override: str | None = None, topic: str | None = None, kind
             hits = [b for b in BANNED if re.search(b, json.dumps(post), re.I)]
             if hits:
                 raise ValueError(f"used banned phrasing {hits}")
+            dup = _too_similar(post, history)
+            if dup:
+                raise ValueError(dup)
             break
         except ValueError as e:
             last_err = e
-            prompt += f"\n\nYour previous answer was invalid ({e}). Follow the schema exactly."
+            prompt += f"\n\nYour previous answer was rejected: {e}. Follow the schema exactly."
     else:
         raise RuntimeError(f"LLM kept returning invalid posts: {last_err}")
 
     post["pillar"] = pillar["id"]
     post["kind"] = kind
+    post["angle"] = angle or ""
+    post["scenario"] = (story or {}).get("id", "")
+    from .looks import pick_look
+    post["look"] = pick_look(post)
     from .captions import pick_hashtags
     post["tags"] = pick_hashtags(post, pillar["id"])
     post["hashtags"] = post["tags"]["instagram"]

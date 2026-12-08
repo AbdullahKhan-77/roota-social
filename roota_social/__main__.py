@@ -46,8 +46,18 @@ def main() -> None:
 
     if a.cmd == "generate":
         from .generate import generate_one
-        for _ in range(a.count):
-            print("Created", generate_one(a.format, a.topic, a.kind))
+        made, failed = 0, 0
+        for _ in range(a.count + 3):                     # a few spare tries if a post gets rejected
+            if made >= a.count:
+                break
+            try:
+                print("Created", generate_one(a.format, a.topic, a.kind))
+                made += 1
+            except Exception as e:                       # one bad draft must not stop the whole week
+                failed += 1
+                print("Skipped one post:", e)
+        if made == 0:
+            raise SystemExit(f"No posts created ({failed} failed)")
     elif a.cmd == "rerender":
         from .generate import write_preview
         from .render import render_post

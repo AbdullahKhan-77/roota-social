@@ -107,26 +107,28 @@ def _base_ctx(brand: dict, v: dict, scale: float) -> dict:
 def _pages(post: dict, brand: dict, scale: float) -> list[tuple[str, dict]]:
     """Return [(template_name, context), ...] - one entry per image."""
     fmt, v = post["format"], post["visual"]
-    ctx = _base_ctx(brand, v, scale)
-    s = lambda x: int(x * scale)
+    look = post.get("look") or {}
+    ctx = {**_base_ctx(brand, v, scale), "look": look}
+    k = 0.8 if look.get("type") == "editorial" else 1.0       # sentence-case sans runs much wider than condensed caps
+    s = lambda x, kk=1.0: int(x * scale * kk)
     if fmt == "hook":
-        return [("hook.html.j2", {**ctx, "pill": v.get("pill"), "headline_size": s(_headline_size(v["headline"]))})]
+        return [("hook.html.j2", {**ctx, "pill": v.get("pill"), "headline_size": s(_headline_size(v["headline"]), k)})]
     if fmt == "crash_fix":
-        return [("crash_fix.html.j2", {**ctx, "pill": v.get("pill"), "title_size": s(min(112, _headline_size(v["title"])))})]
+        return [("crash_fix.html.j2", {**ctx, "pill": v.get("pill"), "title_size": s(min(112, _headline_size(v["title"])), k)})]
     if fmt == "stat":
         n = len(str(v["number"]))
         return [("stat.html.j2", {**ctx, "pill": v.get("pill"), "number_size": s(400 if n <= 4 else 300 if n <= 6 else 220)})]
     if fmt == "note":
         q = len(v["quote"])
-        return [("note.html.j2", {**ctx, "pill": v.get("pill"), "quote_size": s(104 if q < 90 else 86 if q < 150 else 70)})]
+        return [("note.html.j2", {**ctx, "pill": v.get("pill"), "quote_size": s(104 if q < 90 else 86 if q < 150 else 70, k * 1.15 if k < 1 else 1)})]
     if fmt == "carousel":
         slides = v["slides"]
         out = []
         for i, sl in enumerate(slides, 1):
             out.append(("slide.html.j2", {
                 **ctx, "s": sl, "page": f"{i:02d} / {len(slides):02d}", "pill": v.get("pill"),
-                "headline_size": s(_headline_size(sl.get("headline", ""))),
-                "title_size": s(118 if len(sl.get("title", "")) < 30 else 96),
+                "headline_size": s(_headline_size(sl.get("headline", "")), k),
+                "title_size": s(118 if len(sl.get("title", "")) < 30 else 96, k),
             }))
         return out
     raise ValueError(f"Unknown format: {fmt}")

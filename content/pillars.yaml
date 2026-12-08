@@ -1,59 +1,90 @@
 pillars:
 - id: why-not-where
   name: Why, not where (forensics)
-  brief: 'Show a realistic C++ crash where the crashing line is NOT where the bug
-    is, and how Roota''s forensics name the crash type, the bad value (e.g. config->db
-    == nullptr) and where it was set. Use the evidence-packet idea. The point is the
-    WHY, never "we find the line".
+  brief: 'Show a realistic C++ crash where the crashing line is NOT where the bug is, and how Roota''s forensics
+    name the crash type, the bad value (e.g. config->db == nullptr) and where it was set. Use the evidence-packet
+    idea. The point is the WHY, never "we find the line".
 
     '
   formats:
   - crash_fix
   - carousel
+  angles:
+  - the crash line vs the real bug, side by side
+  - 'a mini postmortem: what happened, in order'
+  - three clues the stack trace hides
+  - myth vs reality about crash lines
+  - what the evidence packet shows for this crash
+  - a question to C++ engineers about their worst crash
+  - before Roota / after Roota for the same crash
 - id: proven-fixes
   name: Proven fixes / Night Guard
-  brief: 'What Roota is building: when production crashes at 2-3 AM, Roota reproduces
-    it in a sandbox, tests a fix (replay, test suite, ASan/UBSan/TSan) and a PR with
-    evidence is waiting in the morning. A human always merges. Be clear this is what
-    we''re building. Mention the safety rules when relevant.
+  brief: 'What Roota is building: when production crashes at 2-3 AM, Roota reproduces it in a sandbox, tests a fix
+    (replay, test suite, ASan/UBSan/TSan) and a PR with evidence is waiting in the morning. A human always merges.
+    Be clear this is what we''re building. Mention the safety rules when relevant.
 
     '
   formats:
   - crash_fix
   - carousel
   - hook
+  angles:
+  - what Night Guard is being built to do overnight, step by step
+  - why a human always merges the fix
+  - 'the safety rules: what it may and may not do'
+  - why a fix needs a replay and sanitizers before a PR
+  - what you'd find in the morning brief
+  - the difference between a suggested fix and a verified one
 - id: your-servers-your-ai
   name: Your servers, your AI
-  brief: 'For teams whose code cannot leave the building (fintech, trading, defense,
-    game studios with proprietary engines): self-hosted or air-gapped, bring your
-    own model, only a small evidence packet is sent, no AI markup, token cost visible
-    per crash. No competitor comparisons.
+  brief: 'For teams whose code cannot leave the building (fintech, trading, defense, game studios with proprietary
+    engines): self-hosted or air-gapped, bring your own model, only a small evidence packet is sent, no AI markup,
+    token cost visible per crash. No competitor comparisons.
 
     '
   formats:
   - stat
   - hook
   - note
+  angles:
+  - for teams whose code can't leave the building
+  - 'bring your own model: why it matters'
+  - what actually gets sent to the model (a small evidence packet)
+  - AI cost you can see per crash, no markup
+  - 'air-gapped teams: defense, trading, game engines'
+  - who this is for and who it isn't for
 - id: cpp-crash-education
   name: Why C++ production crashes are hard
-  brief: 'Useful, saveable knowledge for C++ engineers from knowledge.md: the crashing
-    line isn''t the buggy line, stripped release builds, crashes you can''t reproduce
-    locally, reading minidumps, crash classes (use-after-free, iterator invalidation,
-    null deref, data races, double free). 80% teaching, 20% Roota.
+  brief: 'Useful, saveable knowledge for C++ engineers from knowledge.md: the crashing line isn''t the buggy line,
+    stripped release builds, crashes you can''t reproduce locally, reading minidumps, crash classes (use-after-free,
+    iterator invalidation, null deref, data races, double free). 80% teaching, 20% Roota.
 
     '
   formats:
   - carousel
   - hook
+  angles:
+  - explain this crash class in plain words
+  - how to spot it in a minidump
+  - why it only happens in release builds
+  - a checklist engineers can save
+  - the one-line fix and why it works
+  - common wrong guesses for this crash
 - id: build-in-public
   name: Building Roota in public
-  brief: 'Founder-voice notes from Abdullah: talking to C++ teams about their last
-    production crash, what he is learning, looking for design partners (free for 3
-    months for real crashes and feedback). Honest, humble, specific. Never invent
-    call results, customers or numbers.
+  brief: 'Founder-voice notes from Abdullah: talking to C++ teams about their last production crash, what he is
+    learning, looking for design partners (free for 3 months for real crashes and feedback). Honest, humble, specific.
+    Never invent call results, customers or numbers.
 
     '
   formats:
   - note
   - hook
+  angles:
+  - what I learned talking to C++ teams this week
+  - why I'm building Roota at all
+  - 'looking for design partners: what that means'
+  - a mistake I made while building
+  - what the product looks like right now (the screens)
+  - asking engineers for their last 3 AM crash story
 ideas: []

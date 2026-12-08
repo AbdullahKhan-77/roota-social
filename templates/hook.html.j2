@@ -3,17 +3,39 @@
 .wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px}
 .wrap h1{font-size:{{ headline_size }}px}
 .notif{font-size:30px;max-width:720px;margin-top:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.obj{background:var(--surface2);color:var(--text);border-radius:22px;padding:24px 28px;max-width:780px;margin-top:10px;font-size:24px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);border:1px solid var(--border)}
+.obj .tl{font-family:var(--mono);line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obj .sig{color:var(--bad)} .obj .mut{color:var(--muted)} .obj .pr{color:var(--accent-soft)}
+.term .bar3{display:flex;align-items:center;gap:10px;margin:-6px 0 14px;font-family:var(--mono);font-size:18px;color:var(--muted)}
+.term .bar3 i{width:13px;height:13px;border-radius:50%;background:#3A3F3E} .term .bar3 i:first-child{background:var(--bad)} .term .bar3 span{margin-left:12px}
+.commit .ch2{display:flex;justify-content:space-between;font-family:var(--mono);font-size:20px} .commit .hash{color:#E9D58A}
+.commit .msg,.chat .msg{font-weight:600;font-size:28px;margin:12px 0 10px;line-height:1.35}
+.chat .who2{display:flex;align-items:center;gap:14px;font-size:22px} .chat .who2 .mut{margin-left:auto;font-family:var(--mono);font-size:19px}
+.chat .av2{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#2A3A33;color:#7DEFB6;font-family:var(--mono);font-size:17px}
 {% endblock %}
 {% block body %}
 <div class="wrap">
   <div class="eyebrow kick">{{ v.kicker }}</div>
   <h1 class="disp">{{ v.headline|hl(v.highlight) }}</h1>
   {% if v.subline %}<p class="sub">{{ v.subline }}</p>{% endif %}
-  {% if v.terminal_line %}
+  {% if v.terminal_line %}{% set ob = (look or {}).object|default('alert') %}
+  {% if ob == 'terminal' %}
+  <div class="obj term"><div class="bar3"><i></i><i></i><i></i><span>{{ v.alert_title|default('prod') }}</span></div>
+    <div class="tl"><span class="pr">$</span> journalctl -u {{ (v.alert_title|default('service')).split(' ')[0] }} --since "{{ v.alert_time|default('3:07 AM') }}"</div>
+    <div class="tl sig">{{ v.terminal_line }}</div><div class="tl mut">core dumped · exit 139</div></div>
+  {% elif ob == 'commit' %}
+  <div class="obj commit"><div class="ch2"><span class="hash">a41f9c2</span><span class="mut">reverted · {{ v.alert_time|default('3:07 AM') }}</span></div>
+    <div class="msg">hotfix: retry on crash in {{ (v.alert_title|default('service')).split(' ')[0] }}</div>
+    <div class="tl sig">{{ v.terminal_line }}</div><div class="tl mut">root cause: unknown</div></div>
+  {% elif ob == 'chat' %}
+  <div class="obj chat"><div class="who2"><span class="av2">DO</span><b>Dan · on-call</b><span class="mut">{{ v.alert_time|default('3:07 AM') }}</span></div>
+    <div class="msg">{{ (v.alert_title|default('prod crashed'))|capitalize }} again. Trace points at the same line as last week.</div>
+    <div class="tl sig">{{ v.terminal_line }}</div></div>
+  {% else %}
   <div class="notif">
     <div class="nh"><span class="rdot"></span>On-call alert<span class="time">{{ v.alert_time|default('3:07 AM') }}</span></div>
     <div class="nt">{{ v.alert_title|default('prod service crashed') }}</div>
     <div class="nb"><span class="sig mono">{{ v.terminal_line }}</span></div>
-  </div>{% endif %}
+  </div>{% endif %}{% endif %}
 </div>
 {% endblock %}
