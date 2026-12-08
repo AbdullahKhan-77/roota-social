@@ -1,0 +1,98 @@
+{
+  "title": "Static initialization crash in payments service",
+  "linkedin_text": "The crash log points to Registry::add. The real bug is in plugins.cpp. A global variable is trying to register before the object exists. You get a SIGSEGV because the pointer is null during startup. We are building Roota to trace the data flow back to the real point of failure. I am looking for design partners to test this.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Debugging a crash before main starts. The stack trace is a symptom, not the cause.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Production crash in Registry::add, but the bug is a hidden static initialization order issue. We are building Roota to trace the bad pointer back to the source. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical carousel showing how a SIGSEGV before main() occurs due to incorrect static initialization order in C++.",
+  "format": "carousel",
+  "visual": {
+    "pill": "Why, not where",
+    "slides": [
+      {
+        "type": "cover",
+        "kicker": "Debugging case study",
+        "headline": "The crash is not the bug",
+        "highlight": "not the bug",
+        "subline": "When your stack trace points to the wrong file."
+      },
+      {
+        "type": "point",
+        "n": 1,
+        "title": "The symptom",
+        "highlight": "",
+        "body": "The service dies with a SIGSEGV in Registry::add. It looks like the registry is corrupt.",
+        "code": [
+          "void Registry::add(Item* i) {",
+          "  g_registry->push(i);",
+          "}"
+        ],
+        "language": "cpp"
+      },
+      {
+        "type": "point",
+        "n": 2,
+        "title": "The reality",
+        "highlight": "",
+        "body": "g_registry is null. The crash happened before main() because of static initialization order.",
+        "code": [
+          "// plugins.cpp",
+          "static bool reg = Registry::add(p);",
+          "// g_registry is not ready yet"
+        ],
+        "language": "cpp"
+      },
+      {
+        "type": "point",
+        "n": 3,
+        "title": "Forensics matter",
+        "highlight": "",
+        "body": "Roota traces the bad value back to the global initializer in plugins.cpp, not the crash site."
+      },
+      {
+        "type": "cta",
+        "kicker": "Join the design partners",
+        "headline": "Your code crashed. Here's the fix.",
+        "highlight": "Here's the fix.",
+        "body": "We find the bad variable and the origin. On your own servers.",
+        "cta": "Join the waitlist at tryroota.dev"
+      }
+    ]
+  },
+  "pillar": "why-not-where",
+  "kind": "post",
+  "angle": "three clues the stack trace hides",
+  "scenario": "static-init-order",
+  "look": {
+    "theme": "light",
+    "type": "editorial",
+    "layout": "top",
+    "deco": "none",
+    "header": "chip",
+    "object": "terminal"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "CrashAnalysis",
+      "SoftwareEngineering"
+    ],
+    "linkedin": [
+      "Debugging",
+      "CrashAnalysis",
+      "SoftwareEngineering"
+    ],
+    "x": [
+      "Debugging"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "CrashAnalysis",
+    "SoftwareEngineering"
+  ],
+  "created": "2026-12-08T21:41:03+00:00"
+}

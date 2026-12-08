@@ -1,0 +1,142 @@
+{
+  "title": "SIGABRT in worker thread",
+  "linkedin_text": "Most teams spend hours manually tracing minidumps to find the source of a bad pointer. I am building Roota to automate this forensic trace from the crash back to the origin. I am looking for C++ design partners to share real crash samples. In exchange you get three months of access.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "I am looking for design partners for Roota. If you debug C++ crashes daily, I want your feedback.\n\nJoin the waitlist, link in bio.",
+  "x_text": "I am building Roota to automate the forensic trace of C++ memory corruption. Looking for design partners to help shape this. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing a crash dump analysis flow from a SIGABRT signal back to the originating memory allocation.",
+  "format": "explainer",
+  "visual": {
+    "service": "worker-pool",
+    "signal": "SIGABRT at 0x7fff1234",
+    "crash_fn": "Buffer::write()",
+    "hook": {
+      "say": "Talked to a team today about their latest production crash.",
+      "hl": "production crash."
+    },
+    "problem": {
+      "say": "They see the stack trace, but not why it failed.",
+      "hl": "not why.",
+      "pains": [
+        "No symbols",
+        "Missing context",
+        "Manual trace"
+      ]
+    },
+    "cost": {
+      "say": "Engineers lose hours on forensic detective work every week.",
+      "hl": "forensic detective"
+    },
+    "reveal": {
+      "say": "I am building Roota to automate this.",
+      "hl": "Roota"
+    },
+    "how": {
+      "say": "Roota traces back from the crash to find the bad variable.",
+      "steps": [
+        "Minidump",
+        "Symbolicate",
+        "Trace back",
+        "Evidence"
+      ]
+    },
+    "product": {
+      "say": "It shows you the crash type and the bad variable.",
+      "question": "Why did worker-pool abort at 4 AM?",
+      "answer": "Buffer overflow in local queue pointer.",
+      "evidence": [
+        {
+          "k": "Crash type",
+          "v": "buffer overflow"
+        },
+        {
+          "k": "Bad value",
+          "v": "queue_size = 1025"
+        },
+        {
+          "k": "Set in",
+          "v": "Queue::push() queue.cpp:42"
+        }
+      ],
+      "crashes": [
+        {
+          "title": "Buffer overflow in write",
+          "sig": "SIGABRT",
+          "svc": "worker-pool",
+          "n": "12"
+        },
+        {
+          "title": "Uninitialized memory",
+          "sig": "SIGSEGV",
+          "svc": "data-ingest",
+          "n": "8"
+        },
+        {
+          "title": "Data race on state",
+          "sig": "TSan",
+          "svc": "sync-engine",
+          "n": "3"
+        }
+      ],
+      "code": [
+        "buf[idx] = val;",
+        "idx++;",
+        "if (idx > size) abort();"
+      ],
+      "fix": [
+        "if (idx >= size) return;",
+        "buf[idx++] = val;"
+      ]
+    },
+    "features": {
+      "say": "Roota runs on your servers using your own AI models.",
+      "items": [
+        "Self-hosted",
+        "Your own AI",
+        "Evidence packet"
+      ]
+    },
+    "vision": {
+      "say": "Join as a design partner and help build this.",
+      "hl": "design partner"
+    },
+    "theme": "dark",
+    "pipeline": "product"
+  },
+  "pillar": "build-in-public",
+  "kind": "explainer",
+  "angle": "why I'm building Roota at all",
+  "scenario": "stack-overflow-recursion",
+  "look": {
+    "theme": "green",
+    "type": "display",
+    "layout": "top",
+    "deco": "glow",
+    "header": "chip",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "BuildInPublic",
+      "Startup"
+    ],
+    "linkedin": [
+      "Cpp",
+      "BuildInPublic",
+      "Startup"
+    ],
+    "x": [
+      "BuildInPublic"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "BuildInPublic",
+    "Startup"
+  ],
+  "created": "2026-12-08T21:23:49+00:00"
+}

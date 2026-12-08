@@ -1,0 +1,65 @@
+{
+  "title": "Self-hosted forensics for sensitive environments",
+  "linkedin_text": "Your code cannot leave your network. I hear this from fintech and defense teams daily. Roota runs on your servers using Docker or Kubernetes. You provide your own AI key. We transmit a compact evidence packet, not your repo. You control your data entirely. We are building this for you.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota runs on your servers, air-gapped if needed. No repo data leaves your infrastructure.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota keeps your code on your own servers. We send a small evidence packet to your model, keeping your repo private. Join the waitlist: tryroota.dev",
+  "alt_text": "A graphic showing that the code repo stays inside the company firewall while only an evidence packet is sent to the LLM.",
+  "format": "stat",
+  "visual": {
+    "pill": "Data Privacy",
+    "kicker": "Air-gapped ready",
+    "number": "0%",
+    "label": "Percentage of your repo sent to our servers.",
+    "context": "Roota runs on your own infrastructure and only transmits a compact evidence packet to your model.",
+    "bars": [
+      {
+        "label": "Your repo size",
+        "value": "100%",
+        "pct": 100
+      },
+      {
+        "label": "Sent to model",
+        "value": "<1%",
+        "pct": 5,
+        "highlight": true
+      }
+    ]
+  },
+  "pillar": "your-servers-your-ai",
+  "kind": "reel",
+  "angle": "for teams whose code can't leave the building",
+  "scenario": "dangling-string-view",
+  "look": {
+    "theme": "light",
+    "type": "display",
+    "layout": "center",
+    "deco": "rings",
+    "header": "chip",
+    "object": "terminal"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "SelfHosted",
+      "DevSecOps"
+    ],
+    "linkedin": [
+      "Cpp",
+      "SelfHosted",
+      "DevSecOps"
+    ],
+    "x": [
+      "SelfHosted"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "SelfHosted",
+    "DevSecOps"
+  ],
+  "created": "2026-12-08T21:43:27+00:00"
+}
