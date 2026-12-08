@@ -96,19 +96,41 @@ Rendering takes about 1–2 minutes per video on GitHub Actions. Preview stills:
 
 ## SaaS explainer videos
 
-Every 5th day in the default cycle is a **~45 s SaaS explainer**. Two styles (`brand.yaml → video.explainer_style`):
+Every 5th day in the default cycle is a **~45 s SaaS explainer**. Three styles (`brand.yaml → video.explainer_style`):
 
-**`studio` (default):** the light, airy launch-film style of modern SaaS explainers, in Roota colours.
-Rendered **16:9 for LinkedIn and X** and **9:16 for Instagram**:
-1. A phone at 3:07 AM gets the on-call alert while clay-style 3D objects float around it, and "Roota" resolves.
-2. Calm sentence-case lines drift in with motion blur (*Every night, something breaks.*), then a typewriter line.
-3. A 3D ring of crash artefacts (traces, registers, alerts, minidumps) orbits *but not why.*
-4. A glossy 3D Roota mark on the light canvas.
-5. **Monitor mockup** with the Roota dashboard (concept UI, EXAMPLE tag). The cursor clicks a crash, the camera pushes
-   in, the evidence appears, and "Ask your AI" writes the fix with its token cost.
-6. **Phone mockup**: the cursor picks a local model, the screen shows "self-hosted" and "code leaves your servers: never",
-   then the Night Guard morning brief arrives (labelled in development).
-7. A scattered closing line, a typewriter *Join the waitlist|*, then the button and the URL.
+**`narrated` (default):** made in the style of the motion-designer reference films. A **female voiceover** reads the
+script and **every word appears on screen as she says it**, with the accent words in green italic serif.
+Rendered **16:9 for LinkedIn and X** and **9:16 for Instagram**, with the music dipping under the voice.
+
+- **A different film every time.** The AI writes a 9-beat script (hook, problem, cost, reveal, how it works, product,
+  features, closing line). For each beat the code draws a scene from a library, and also picks the text animation,
+  decoration, transition, icons and glow positions at random. So two explainers almost never share the same mix:
+  - **Words:** kinetic type synced to the voice (blur-in, spring or mask-rise), glitch/RGB-split type (dark only).
+  - **Problems and features:** red ✗ problem pills; a moving chip wall with highlighted chips; 3D "sticker" type on Roota
+    green; floating glossy icon badges.
+  - **Diagrams:** a hub with lines, a mind-map tree the camera travels through, an orbit with a radar sweep, filling
+    progress bars, a crash chart that keeps climbing, and lines converging into the logo.
+  - **Product moments** (all tagged EXAMPLE): a 3D-tilted crash dashboard where the cursor clicks a crash and the
+    evidence panel slides in; an "Ask Roota" prompt box that types and answers; a tilted phone; a code editor with the
+    crashing line and the fix.
+  - **Reveal and ending:** sunburst / horizon / spheres / toggle; the CTA types **tryroota.dev** into a URL bar and
+    clicks **Join the waitlist**.
+- **Light and dark alternate** between explainers, and 1–2 scenes in each film flip to the other theme for contrast,
+  like the reference films.
+- **The voice** is Kokoro-82M (Apache-2.0, voice `af_heart`), a free open-source model that runs on GitHub's CPU.
+  There's no account and no cost. "Roota" is forced to a clear "ROO-tuh". Change it with the repo variables
+  `ROOTA_VOICE` (e.g. `af_bella`) and `ROOTA_VOICE_SPEED` (e.g. `1.05`).
+- Rendering takes about 18 minutes per explainer on GitHub Actions (voice, 9:16 and 16:9 at 60 fps blended to 30
+  for motion blur).
+
+**Real product screens.** The HTML screens exported from the Figma file live in `assets/screens/`, and
+`screens.yaml` says what each one is about and where to zoom and click. When a beat matches a screen (servers,
+privacy, AI cost, or Night Guard for the proven-fixes pillar), the film shows it about 70% of the time in a tilted
+3D card. The camera pushes in on the important part, a green ring highlights it and the cursor clicks. Every screen
+carries an EXAMPLE tag; Night Guard screens (and billing, whose upgrade card lists Night Guard) also say IN DEVELOPMENT.
+To add screens 01–18, drop their `.html` files in `assets/screens/` and add an entry to `screens.yaml`.
+
+**`studio`:** the earlier light, silent film (phone at 3:07 AM, clay objects, monitor and phone mockups).
 
 **`dark`:** the earlier dark 3D film (fly-through, isometric pipeline, bloom), 9:16.
 
@@ -122,7 +144,9 @@ easing, staggered type). The page is recorded frame by frame at 60 fps and blend
 That takes about 12 minutes per explainer on GitHub Actions, at no cost.
 
 ```bash
-python -m roota_social explainer --style studio --aspect 16:9   # or 9:16; --preview for quick stills
+python -m roota_social explainer --theme dark --aspect 9:16      # narrated film; --preview for quick stills
+python -m roota_social explainer --theme light --title "any text"  # a different title gives a different scene mix
+python -m roota_social explainer --style studio --aspect 16:9
 python -m roota_social explainer --style dark --pipeline nightguard
 python -m roota_social generate --format explainer --topic "..."   # AI-written explainer for a specific topic
 ```

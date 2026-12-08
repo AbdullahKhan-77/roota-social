@@ -58,10 +58,11 @@ schedule:
   random_delay_minutes: 90   # each day's post goes out at a slightly different time
 
 # Motion videos (1080x1920, 30 fps).
-# explainer_style: studio = light, reference-style film (16:9 + 9:16); dark = 3D dark film (9:16)
+# explainer_style: narrated = voiceover film, new random scene mix every time, light/dark alternating (16:9 + 9:16)
+#                  studio = light silent film (16:9 + 9:16); dark = 3D dark film (9:16)
 video:
   enabled: true
-  explainer_style: studio
+  explainer_style: narrated
   ui_sounds: true      # quiet real UI clicks (Kenney, CC0) on on-screen events
   # Background music: drop royalty-free tracks into assets/audio/music/ (each video rotates through them),
   # or set one fixed file here, e.g. music: "assets/audio/music/focus.mp3"

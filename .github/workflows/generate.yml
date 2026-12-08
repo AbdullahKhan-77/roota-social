@@ -19,11 +19,14 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120   # a week's batch includes ~1-2 explainers (~12 min each)
+    timeout-minutes: 150   # a week's batch includes ~1-2 explainers (~18 min each: voice + 9:16 + 16:9)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
+      - name: Cache the voice model (Kokoro, ~120 MB, downloaded once)
+        uses: actions/cache@v4
+        with: { path: .cache/tts, key: kokoro-v1.0-int8 }
       - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium && (which ffmpeg || sudo apt-get install -y ffmpeg)
       - name: Generate posts
         env:
