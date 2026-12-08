@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>21 · Air-gapped deployment (Enterprise) · Roota</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="screens.css">
+<script>if(location.hash==='#animate')document.documentElement.classList.add('animate')</script>
+</head>
+<body>
+<div class="screen">
+  <aside class="sidebar">
+    <div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke-width="2.4" fill="#0b0c0c" stroke="#34e28a"/><circle cx="10" cy="16" r="2.8" fill="#eceeed"/><path d="M14.5 11.5L21 16l-6.5 4.5" stroke="#34e28a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>ROOTA</b></div>
+    <div class="ws"><b>Northline Defense</b><span>Enterprise</span></div>
+    <div class="grp">Monitor</div><div class="nav">Crashes</div><div class="nav">Night Guard</div><div class="nav">Fix PRs</div><div class="nav">Crash memory</div>
+    <div class="grp">Insight</div><div class="nav">Reports</div><div class="nav">AI cost</div><div class="nav">Audit log</div>
+    <div class="grp">Setup</div><div class="nav">Integrations</div><div class="nav">AI models</div><div class="nav on">Deployment</div><div class="nav">Settings</div>
+    <div class="grow"></div>
+    <div class="user"><div class="avatar">JW</div><div><b>Jonas Weber</b><span>Platform lead</span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="crumb">Setup / Deployment</div><div class="title">Air-gapped · no internet</div></div>
+      <div class="actions"><span class="status">licence valid · checked offline</span></div>
+    </header>
+    <section class="content">
+      <div class="row">
+        <div class="device fill" data-a style="--d:0"><i></i><i></i><i></i><i></i>
+          <div class="plate"><span>Network egress · last 30 days</span><span>firewall</span></div>
+          <div class="scr" style="padding:26px 28px">
+            <div class="readouts">
+              <div class="readout"><b class="acc">0 B</b><span>sent outside the network</span></div>
+              <div class="readout"><b class="acc">0</b><span>external hosts contacted</span></div>
+              <div class="readout"><b>18,402</b><span>crashes analysed locally</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="device" data-a style="--d:1;width:640px"><i></i><i></i><i></i><i></i>
+          <div class="plate"><span>Local model · vLLM</span><span>gpu-node-02</span></div>
+          <div class="scr"><div class="code"><span class="acc">model    qwen2.5-coder-32b-instruct</span>
+served   http://10.4.0.12:8000/v1
+tested   Roota prompt suite · 41 / 44 pass
+speed    2,100 tokens/s · 2× A100
+<span class="acc">status   healthy</span></div></div>
+        </div>
+      </div>
+      <div class="row" style="gap:48px">
+        <div class="col fill" data-a style="--d:2">
+          <div class="k">Supported local models · tested by Roota</div>
+          <div class="ledger">
+            <div><span>qwen2.5-coder-32b-instruct</span><span class="status">recommended</span></div>
+            <div><span>llama-3.3-70b-instruct</span><span class="status">supported</span></div>
+            <div><span>deepseek-coder-v2-lite</span><span class="status warn">root cause only</span></div>
+            <div><span>Models under 7B parameters</span><span class="status mut">not supported</span></div>
+          </div>
+        </div>
+        <div class="col fill" data-a style="--d:3">
+          <div class="k">Updates and licence</div>
+          <div class="ledger">
+            <div><span>Install method</span><span class="v">signed offline bundle</span></div>
+            <div><span>Current version</span><span class="v">4.1.3</span></div>
+            <div><span>Latest bundle</span><span class="v">roota-4.2.0.tar · signature verified</span></div>
+            <div><span>Licence</span><span class="v">Enterprise · renews 30 Jun 2027</span></div>
+            <div><span>Helm release</span><span class="v">roota · namespace crash-tools</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tape tilt" data-a style="--d:4;width:760px;margin-top:auto"><div class="th"><span>What air-gapped means here</span><span>Enterprise</span></div><p>Crashes, symbols, source and the AI model all run inside your network. Nothing calls home: the licence and updates work from signed files you copy in.</p></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

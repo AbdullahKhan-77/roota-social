@@ -1,0 +1,143 @@
+/* Roota explainer screens (19–23), matching the Figma file "Roota: product screens".
+   Each page is a fixed 1920x1080 frame. Static by default (best for html.to.design);
+   open with #animate in the URL for a recordable entrance animation. */
+:root{
+  --bg:#0b0c0c; --raised:#121414; --panel:#171a19; --panel-2:#1d2120; --screen:#070808;
+  --line:#222624; --line-2:#2e3331;
+  --text:#eceeed; --text-2:#b3b8b5; --muted:#8a908c;
+  --accent:#34e28a; --accent-soft:#7defb6; --accent-deep:#0f3a26;
+  --fault:#ff6459; --fault-deep:#3a1513; --warn:#f2b45c; --warn-deep:#3a2a12;
+  --paper:#ecebe6; --ink:#141614;
+  --f-disp:"Big Shoulders Display", Impact, sans-serif;
+  --f-body:"Familjen Grotesk", "Segoe UI", sans-serif;
+  --f-mono:"DM Mono", ui-monospace, Consolas, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000}
+body{font-family:var(--f-body);color:var(--text);-webkit-font-smoothing:antialiased}
+.screen{width:1920px;height:1080px;display:flex;background:var(--bg);overflow:hidden;margin:0 auto;position:relative}
+
+/* ---- sidebar (same as the App/Sidebar component) ---- */
+.sidebar{width:264px;flex:none;background:var(--raised);border-right:1px solid var(--line);padding:28px 16px 24px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.brand svg{width:30px;height:30px}
+.brand b{font-family:var(--f-disp);font-weight:800;font-size:26px;letter-spacing:.02em}
+.ws{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px}
+.ws b{font-weight:600;font-size:15px}
+.ws span{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-soft)}
+.grp{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:18px 8px 6px}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;font-weight:500;font-size:15px;color:var(--text-2)}
+.nav::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line-2);flex:none}
+.nav.on{background:var(--panel-2);color:var(--text)}
+.nav.on::before{background:var(--accent)}
+.sidebar .grow{flex:1}
+.user{display:flex;align-items:center;gap:12px;padding:14px 8px 0}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-deep);color:var(--accent-soft);font-family:var(--f-mono);font-weight:500;font-size:13px;display:grid;place-items:center}
+.user b{display:block;font-weight:600;font-size:14px}
+.user span{font-size:13px;color:var(--muted)}
+
+/* ---- main column ---- */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:84px;flex:none;padding:0 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.crumb{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.title{font-weight:600;font-size:24px;margin-top:4px}
+.actions{display:flex;align-items:center;gap:14px}
+.content{flex:1;padding:28px 40px;display:flex;flex-direction:column;gap:24px;min-height:0}
+.row{display:flex;gap:24px}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.fill{flex:1}
+
+/* ---- type helpers ---- */
+.k{font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono)}
+.disp{font-family:var(--f-disp);font-weight:800;text-transform:uppercase;line-height:.9}
+.black{font-family:var(--f-disp);font-weight:900;text-transform:uppercase;line-height:.9}
+.t2{color:var(--text-2)} .mut{color:var(--muted)} .acc{color:var(--accent)} .accs{color:var(--accent-soft)} .warn{color:var(--warn)} .fault{color:var(--fault)}
+
+/* ---- status: dot + mono caps (no pill badges) ---- */
+.status{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.status.warn{color:var(--warn)} .status.fault{color:var(--fault)} .status.mut{color:var(--muted)}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;white-space:nowrap}
+.btn.pri{background:var(--text);color:var(--bg)}
+.btn.sec{border:1.5px solid var(--line-2);color:var(--text)}
+
+/* ---- paper tape: Roota's printed verdict ---- */
+.tape{background:var(--paper);color:var(--ink);border-radius:4px;padding:22px 26px 24px;display:grid;gap:12px}
+.tape .th{display:flex;justify-content:space-between;font-family:var(--f-mono);font-weight:500;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.tape .th span:first-child{opacity:.65}
+.tape p{font-size:17px;line-height:1.45}
+.tilt{transform:rotate(-.7deg)} .tilt2{transform:rotate(-1.1deg)}
+
+/* ---- instrument device with four screws ---- */
+.device{background:var(--panel-2);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}
+.device .plate{display:flex;justify-content:space-between;padding:0 8px;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.device i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--line-2)}
+.device i:nth-of-type(1){left:8px;top:8px} .device i:nth-of-type(2){right:8px;top:8px}
+.device i:nth-of-type(3){left:8px;bottom:8px} .device i:nth-of-type(4){right:8px;bottom:8px}
+.device .scr{background:var(--screen);border-radius:10px;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+.readouts{display:flex;gap:56px;align-items:flex-end}
+.readout b{display:block;font-family:var(--f-mono);font-weight:500;font-size:56px;line-height:1}
+.readout span{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.code{font-family:var(--f-mono);font-size:15px;line-height:1.5;color:var(--text-2);white-space:pre}
+
+/* ---- ruled ledger ---- */
+.ledger{border-top:1px solid var(--line-2)}
+.ledger>div{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:13px 0;border-bottom:1px solid var(--line)}
+.ledger>div>span:first-child{font-size:17px;color:var(--text-2)}
+.ledger>div>span.v{font-family:var(--f-mono);font-size:15px}
+
+/* ---- table ---- */
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--f-mono);font-weight:400;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 16px 10px 0;border-bottom:1px solid var(--line)}
+td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--text-2);vertical-align:middle}
+td.m{font-family:var(--f-mono);color:var(--muted)}
+td a{color:var(--text);font-family:var(--f-mono);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+/* ---- toggle ---- */
+.toggle{width:44px;height:24px;border-radius:999px;background:var(--line-2);padding:3px;display:flex;flex:none}
+.toggle::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--text-2)}
+.toggle.on{background:var(--accent);justify-content:flex-end}
+.toggle.on::after{background:var(--bg)}
+
+/* ---- tabs ---- */
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line)}
+.tabs span{padding-bottom:12px;font-weight:500;font-size:16px;color:var(--muted)}
+.tabs span.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+
+/* ---- meter ---- */
+.meter{display:grid;gap:8px}
+.meter .mh{display:flex;justify-content:space-between;font-size:17px;color:var(--text-2)}
+.meter .mh span:last-child{font-family:var(--f-mono);font-size:15px;color:var(--text)}
+.meter .tr{height:8px;border-radius:3px;background:var(--line)}
+.meter .tr b{display:block;height:100%;border-radius:3px;background:var(--accent);width:var(--v)}
+.meter.warn .tr b{background:var(--warn)}
+
+/* ---- root-line ladder ---- */
+.ladder{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:22px 1fr;column-gap:20px}
+.rail{display:flex;flex-direction:column;align-items:center}
+.node{width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);background:var(--accent-deep);flex:none}
+.node.now{background:var(--accent)} .node.next{border-color:var(--line-2);background:var(--bg)}
+.stem{width:2px;flex:1;min-height:70px;background:var(--accent)} .stem.next{background:var(--line-2)}
+.step .sx{padding-bottom:26px;display:grid;gap:6px}
+.step h3{font-family:var(--f-disp);font-weight:800;font-size:34px;text-transform:uppercase;line-height:1;color:var(--text-2)}
+.step.now h3{color:var(--text)}
+.step p{font-size:16px;color:var(--text-2)}
+
+/* ---- rule card ---- */
+.rule{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:20px}
+.rule .rt{flex:1;display:grid;gap:6px}
+.rule b{font-weight:600;font-size:18px}
+.rule code{font-family:var(--f-mono);font-size:15px;color:var(--accent-soft)}
+.rule.off b{color:var(--text-2)} .rule.off code{color:var(--muted)}
+
+/* ---- entrance animation, only with #animate (for recording) ---- */
+.animate [data-a]{opacity:0;transform:translateY(16px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--d,0) * 120ms + 200ms)}
+.animate .meter .tr b{width:0;animation:grow 1.4s cubic-bezier(.3,.7,.2,1) forwards;animation-delay:900ms}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes grow{to{width:var(--v)}}
+@media (prefers-reduced-motion:reduce){.animate [data-a]{animation:none;opacity:1;transform:none}.animate .meter .tr b{animation:none;width:var(--v)}}

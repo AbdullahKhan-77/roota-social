@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>23 · Billing and usage · Roota</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="screens.css">
+<script>if(location.hash==='#animate')document.documentElement.classList.add('animate')</script>
+</head>
+<body>
+<div class="screen">
+  <aside class="sidebar">
+    <div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke-width="2.4" fill="#0b0c0c" stroke="#34e28a"/><circle cx="10" cy="16" r="2.8" fill="#eceeed"/><path d="M14.5 11.5L21 16l-6.5 4.5" stroke="#34e28a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>ROOTA</b></div>
+    <div class="ws"><b>Kestrel Games</b><span>Team plan</span></div>
+    <div class="grp">Monitor</div><div class="nav">Crashes</div><div class="nav">Night Guard</div><div class="nav">Fix PRs</div><div class="nav">Crash memory</div>
+    <div class="grp">Insight</div><div class="nav">Reports</div><div class="nav">AI cost</div><div class="nav">Audit log</div>
+    <div class="grp">Setup</div><div class="nav">Integrations</div><div class="nav">AI models</div><div class="nav">Deployment</div><div class="nav on">Settings</div>
+    <div class="grow"></div>
+    <div class="user"><div class="avatar">SM</div><div><b>Sara Malik</b><span>Engine lead</span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="crumb">Setup / Settings / Billing</div><div class="title">Plan and usage</div></div>
+      <div class="actions"><span class="btn sec">Download invoices</span></div>
+    </header>
+    <section class="content" style="flex-direction:row;gap:64px">
+      <div class="col fill" style="gap:26px">
+        <div data-a style="--d:0">
+          <div class="k">Current plan</div>
+          <div class="black" style="font-size:72px;margin-top:8px">Team · $99 / month</div>
+          <div class="mono mut" style="font-size:14px;margin-top:10px">billed yearly · renews 12 Sep 2027 · 10 users · 3 projects</div>
+        </div>
+        <div class="k" data-a style="--d:1;margin-top:6px">This month</div>
+        <div class="meter" data-a style="--d:2"><div class="mh"><span>Crashes</span><span>31,240 / 50,000</span></div><div class="tr"><b style="--v:62%"></b></div></div>
+        <div class="meter" data-a style="--d:3"><div class="mh"><span>Users</span><span>7 / 10</span></div><div class="tr"><b style="--v:70%"></b></div></div>
+        <div class="meter warn" data-a style="--d:4"><div class="mh"><span>Projects</span><span class="warn">3 / 3 · at limit</span></div><div class="tr"><b style="--v:100%"></b></div></div>
+        <div class="meter" data-a style="--d:5"><div class="mh"><span>AI analyses</span><span>212 · unlimited with your own model</span></div><div class="tr"><b style="--v:100%;opacity:.35"></b></div></div>
+        <div data-a style="--d:6;display:flex;justify-content:space-between;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:6px">
+          <span class="t2" style="font-size:16px">AI tokens are billed by your provider, at cost. Roota adds nothing on top.</span>
+          <span class="mono acc" style="font-size:15px">$18.40 at Azure this month</span>
+        </div>
+        <div class="ledger" data-a style="--d:7">
+          <div><span>Payment method</span><span class="v">Visa ending 4242</span></div>
+          <div><span>Next invoice</span><span class="v">12 Sep 2027 · $1,188</span></div>
+        </div>
+      </div>
+      <div class="col" style="width:540px;gap:22px">
+        <div class="tape tilt2" data-a style="--d:3;padding:30px 32px 32px"><div class="th"><span>Upgrade · Business</span><span>$499 / mo</span></div>
+          <div class="black" style="font-size:52px;line-height:.95">Wake up to a verified fix.</div>
+          <p>— Night Guard: reproduce, verify, open the PR</p>
+          <p>— Automatic bisect and rollback rules</p>
+          <p>— Unlimited projects · 250,000 crashes</p>
+          <p>— Self-hosted Docker, SSO, audit log</p>
+        </div>
+        <div data-a style="--d:4"><span class="btn pri">Talk to us about Business</span></div>
+        <p class="mut" data-a style="--d:5;font-size:15px">Design partners: free for 3 months, then 50% off the first year.</p>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

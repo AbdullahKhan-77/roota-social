@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>20 · Audit log · Roota</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="screens.css">
+<script>if(location.hash==='#animate')document.documentElement.classList.add('animate')</script>
+</head>
+<body>
+<div class="screen">
+  <aside class="sidebar">
+    <div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke-width="2.4" fill="#0b0c0c" stroke="#34e28a"/><circle cx="10" cy="16" r="2.8" fill="#eceeed"/><path d="M14.5 11.5L21 16l-6.5 4.5" stroke="#34e28a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>ROOTA</b></div>
+    <div class="ws"><b>Kestrel Games</b><span>Business plan</span></div>
+    <div class="grp">Monitor</div><div class="nav">Crashes</div><div class="nav">Night Guard</div><div class="nav">Fix PRs</div><div class="nav">Crash memory</div>
+    <div class="grp">Insight</div><div class="nav">Reports</div><div class="nav">AI cost</div><div class="nav on">Audit log</div>
+    <div class="grp">Setup</div><div class="nav">Integrations</div><div class="nav">AI models</div><div class="nav">Deployment</div><div class="nav">Settings</div>
+    <div class="grow"></div>
+    <div class="user"><div class="avatar">SM</div><div><b>Sara Malik</b><span>Engine lead</span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="crumb">Insight / Audit log</div><div class="title">Every automatic action, and who allowed it</div></div>
+      <div class="actions"><span class="status mut">kept 365 days</span><span class="btn sec">Export CSV</span></div>
+    </header>
+    <section class="content">
+      <div class="tabs" data-a style="--d:0"><span class="on">All actions</span><span>Rollbacks</span><span>PRs opened</span><span>Pages</span><span>Settings changes</span></div>
+      <table>
+        <thead><tr><th style="width:150px">Time</th><th style="width:370px">Action</th><th style="width:420px">Why</th><th style="width:220px">Allowed by</th><th style="width:220px">Result</th><th></th></tr></thead>
+        <tbody>
+          <tr data-a style="--d:1"><td class="m">07 Dec 02:14</td><td>Rolled back match-server 4.8.1 → 4.8.0</td><td>Rule: crash rate above 2% for 5 min</td><td>Sara Malik · rule</td><td><span class="status">service recovered</span></td><td><a>Undo</a></td></tr>
+          <tr data-a style="--d:2"><td class="m">07 Dec 02:23</td><td>Opened PR #482 (verified)</td><td>214/214 tests, ASan and UBSan clean</td><td>Automation level 2</td><td><span class="status warn">awaiting review</span></td><td><a>Close PR</a></td></tr>
+          <tr data-a style="--d:3"><td class="m">07 Dec 02:23</td><td>Rejected candidate patch B</td><td>2 tests failed</td><td>Verification</td><td><span class="status mut">no PR opened</span></td><td></td></tr>
+          <tr data-a style="--d:4"><td class="m">07 Dec 09:00</td><td>Posted morning brief</td><td>Daily schedule, weekdays 09:00</td><td>Slack integration</td><td><span class="status">delivered</span></td><td></td></tr>
+          <tr data-a style="--d:5"><td class="m">05 Dec 18:40</td><td>Turned off flag lazy_config</td><td>Crash group passed 500 events in an hour</td><td>Sara Malik · rule</td><td><span class="status">service recovered</span></td><td><a>Undo</a></td></tr>
+          <tr data-a style="--d:6"><td class="m">05 Dec 18:41</td><td>Paged Dan Ortiz</td><td>Rollback not possible on a hotfix branch</td><td>Automation level 4</td><td><span class="status">acknowledged in 4 min</span></td><td></td></tr>
+          <tr data-a style="--d:7"><td class="m">02 Dec 11:12</td><td>Changed automation level 2 → 3</td><td>Protect rules approved</td><td>Sara Malik</td><td><span class="status mut">settings change</span></td><td><a>Revert</a></td></tr>
+          <tr data-a style="--d:8"><td class="m">28 Nov 16:05</td><td>Connected Azure OpenAI deployment</td><td>Model setup</td><td>Sara Malik</td><td><span class="status">test passed</span></td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="row" style="align-items:flex-start;margin-top:auto">
+        <div class="tape tilt" data-a style="--d:9;width:620px"><div class="th"><span>Why this page exists</span></div><p>A bot that touches production must be answerable. Every action here says which rule fired, who approved that rule, and how to undo it.</p></div>
+        <div class="fill"></div>
+        <div class="ledger" data-a style="--d:9;width:520px">
+          <div><span>Automatic actions this week</span><span class="v">6 of 21 allowed</span></div>
+          <div><span>Actions undone</span><span class="v">0</span></div>
+          <div><span>People paged at night</span><span class="v">1</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

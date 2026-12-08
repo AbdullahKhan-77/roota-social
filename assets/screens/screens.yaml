@@ -1,0 +1,33 @@
+# Real Roota product screens (1920x1080 HTML exported from the Figma file "Roota: product screens").
+# The explainer films show them in a tilted 3D card: the camera pushes in on `focus`, the cursor clicks `click`.
+#   topics:  which story beats a screen can illustrate (product = what the engineer sees, servers, ai, cost,
+#            privacy, nightguard)
+#   focus:   CSS selectors, or [x, y, w, h] boxes in screen pixels
+#   roadmap: true = the feature isn't shipped yet, so the film labels it "in development" (founder guide rule)
+# To add screens 01-18: drop the .html files in this folder and add an entry here. Selectors are CSS.
+screens:
+  - file: 19-protection-rules.html
+    topics: [nightguard]
+    roadmap: true
+    focus: [".ladder", ".col.fill .rule"]
+    click: ".col.fill .rule .toggle"
+  - file: 20-audit-log.html
+    topics: [nightguard]
+    roadmap: true
+    focus: [[304, 150, 980, 150], [1090, 150, 790, 150]]   # [x, y, w, h] also works: first rows, then result + undo
+    click: "tbody tr:nth-child(1) td a"
+  - file: 21-air-gapped-deployment.html
+    topics: [servers, privacy]
+    roadmap: false
+    focus: [".readouts", ".device:not(.fill) .scr"]
+    click: null
+  - file: 22-team-sso-privacy.html
+    topics: [privacy, servers]
+    roadmap: false
+    focus: [".col.fill .ledger:last-of-type", ".col.fill .ledger:first-of-type"]
+    click: ".col.fill .ledger:last-of-type .toggle"
+  - file: 23-billing-usage.html
+    topics: [ai, cost]
+    roadmap: true            # its upgrade card lists Night Guard features, which are still in development
+    focus: ["div:has(> .t2)", ".meter:nth-of-type(4)"]
+    click: ".actions .btn"

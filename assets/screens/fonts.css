@@ -1,0 +1,8 @@
+/* Local copies of the screen fonts (OFL), so screens render the same offline and on GitHub Actions. */
+@font-face{font-family:"Big Shoulders Display";src:url(../fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:"Big Shoulders Display";src:url(../fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2");font-weight:900}
+@font-face{font-family:"Familjen Grotesk";src:url(../fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Familjen Grotesk";src:url(../fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"Familjen Grotesk";src:url(../fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"DM Mono";src:url(../fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"DM Mono";src:url(../fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}

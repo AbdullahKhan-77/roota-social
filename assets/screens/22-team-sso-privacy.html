@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>22 · Team, SSO and privacy · Roota</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="screens.css">
+<script>if(location.hash==='#animate')document.documentElement.classList.add('animate')</script>
+</head>
+<body>
+<div class="screen">
+  <aside class="sidebar">
+    <div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke-width="2.4" fill="#0b0c0c" stroke="#34e28a"/><circle cx="10" cy="16" r="2.8" fill="#eceeed"/><path d="M14.5 11.5L21 16l-6.5 4.5" stroke="#34e28a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>ROOTA</b></div>
+    <div class="ws"><b>Kestrel Games</b><span>Business plan</span></div>
+    <div class="grp">Monitor</div><div class="nav">Crashes</div><div class="nav">Night Guard</div><div class="nav">Fix PRs</div><div class="nav">Crash memory</div>
+    <div class="grp">Insight</div><div class="nav">Reports</div><div class="nav">AI cost</div><div class="nav">Audit log</div>
+    <div class="grp">Setup</div><div class="nav">Integrations</div><div class="nav">AI models</div><div class="nav">Deployment</div><div class="nav on">Settings</div>
+    <div class="grow"></div>
+    <div class="user"><div class="avatar">SM</div><div><b>Sara Malik</b><span>Engine lead</span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="crumb">Setup / Settings / Team</div><div class="title">Team and sign-in</div></div>
+      <div class="actions"><span class="btn pri">Invite people</span></div>
+    </header>
+    <section class="content" style="flex-direction:row;gap:56px">
+      <div class="col" style="width:820px" data-a>
+        <div class="k">People · 7 of 25 seats</div>
+        <table>
+          <thead><tr><th style="width:260px">Name</th><th style="width:170px">Role</th><th style="width:200px">Owns</th><th>Last active</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--text)">Sara Malik</td><td>Owner</td><td class="m">db/, config/</td><td><span class="status">now</span></td></tr>
+            <tr><td style="color:var(--text)">Dan Ortiz</td><td>Engineer</td><td class="m">db/</td><td class="m">12 min ago</td></tr>
+            <tr><td style="color:var(--text)">Mei Chen</td><td>Engineer</td><td class="m">net/, match/</td><td class="m">1 h ago</td></tr>
+            <tr><td style="color:var(--text)">Ravi Iyer</td><td>Engineer</td><td class="m">ai/</td><td class="m">yesterday</td></tr>
+            <tr><td style="color:var(--text)">Omar Haddad</td><td>Engineer</td><td class="m">assets/</td><td class="m">3 days ago</td></tr>
+            <tr><td style="color:var(--text)">Lena Park</td><td>Viewer</td><td class="m">support</td><td class="m">2 days ago</td></tr>
+            <tr><td style="color:var(--text)">Ana Costa</td><td>Viewer</td><td class="m">product</td><td class="m">last week</td></tr>
+          </tbody>
+        </table>
+        <div class="tape tilt" style="margin-top:10px"><div class="th"><span>Code owners</span></div><p>Night Guard sends each fix to the person who owns that code, from CODEOWNERS and git blame. "Owns" shows who gets what.</p></div>
+      </div>
+      <div class="col fill" data-a style="gap:16px;--d:2">
+        <div class="k">Single sign-on · SAML</div>
+        <div class="ledger">
+          <div><span>Identity provider</span><span class="v">Okta</span></div>
+          <div><span>Enforce SSO for everyone</span><span class="toggle on"></span></div>
+          <div><span>Default role for new people</span><span class="v">Engineer</span></div>
+          <div><span>SCIM provisioning</span><span class="status">syncing</span></div>
+        </div>
+        <div class="k" style="margin-top:16px">Privacy · scrub before anything is stored or sent</div>
+        <div class="ledger">
+          <div><span>Email addresses in logs</span><span class="toggle on"></span></div>
+          <div><span>IP addresses</span><span class="toggle on"></span></div>
+          <div><span>Tokens and API keys</span><span class="toggle on"></span></div>
+          <div><span>Player IDs</span><span class="v">hash, keep linkable</span></div>
+          <div><span>Source code sent to the model</span><span class="v">3 functions max</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
