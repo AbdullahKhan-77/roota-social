@@ -141,8 +141,10 @@ def _recent_titles(n: int = 25) -> list[str]:
 def _voice_block() -> str:
     from .captions import voice_examples
     ex = voice_examples()
-    return ("\nMATCH THIS PERSON'S WRITING STYLE (rhythm, word choice, punctuation). These are posts the founder "
-            "actually wrote:\n" + ex + "\n") if ex else ""
+    return ("\nMATCH THIS PERSON'S WRITING STYLE (rhythm, word choice, punctuation, how posts open and close). "
+            "These are posts the founder actually wrote. Copy the VOICE only, never the product claims in them: "
+            "facts come only from the knowledge file (so no 'exact line', no 'gives you the fix', no emojis or dashes). "
+            "Vary the openings; don't reuse his lines word for word:\n" + ex + "\n") if ex else ""
 
 
 def _explainer_example() -> dict:
