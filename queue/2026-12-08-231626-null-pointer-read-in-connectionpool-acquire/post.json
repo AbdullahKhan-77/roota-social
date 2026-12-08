@@ -1,0 +1,99 @@
+{
+  "title": "Null pointer read in ConnectionPool::acquire()",
+  "linkedin_text": "Production logs show a SIGSEGV in ConnectionPool::acquire().\nRoota identifies the pointer was null long before the crash.\nConfig::init() failed to initialize the database handle.\nRoota finds the cause at the source, not the crash site.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota identifies why the crash happened, tracing back to the uninitialized config.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota identifies why a crash occurred, tracing the bad pointer back to where it was initialized. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical breakdown showing a SIGSEGV crash trace and the root cause identifying an uninitialized database pointer in Config::init().",
+  "format": "crash_fix",
+  "visual": {
+    "pill": "Why, not where",
+    "kicker": "Crashed here. Broke there.",
+    "title": "Null pointer read in ConnectionPool::acquire()",
+    "highlight": "Null pointer read",
+    "language": "cpp",
+    "service": "orders-api",
+    "signal": "SIGNAL 11 (SIGSEGV) at 0x0000000000000010",
+    "trace_title": "orders-api · SIGSEGV",
+    "trace_lines": [
+      "#0 ConnectionPool::acquire() pool.cpp:212",
+      "#1 OrderRepo::find(id) repo.cpp:64",
+      "#2 Handler::get_order() api.cpp:131",
+      "#3 Router::dispatch() router.cpp:77",
+      "#4 Worker::run() worker.cpp:40"
+    ],
+    "culprit_index": 0,
+    "file_ref": "db/pool.cpp:212",
+    "evidence": [
+      {
+        "k": "Crash type",
+        "v": "null pointer read"
+      },
+      {
+        "k": "Bad value",
+        "v": "config->db == nullptr"
+      },
+      {
+        "k": "Set in",
+        "v": "Config::init() config.cpp:88"
+      }
+    ],
+    "root_cause": "`init()` returns early when `DB_URL` is empty, so `db` is never set.",
+    "short_cause": "init() skips db when DB_URL is empty",
+    "fix_diff": [
+      {
+        "op": "-",
+        "code": "if (url.empty()) return;"
+      },
+      {
+        "op": "+",
+        "code": "if (url.empty())"
+      },
+      {
+        "op": "+",
+        "code": "  throw ConfigError(\"DB_URL missing\");"
+      }
+    ],
+    "verify": [
+      "Original crash replayed: no longer occurs",
+      "214 / 214 tests pass",
+      "ASan + UBSan clean"
+    ]
+  },
+  "pillar": "why-not-where",
+  "kind": "post",
+  "angle": "a mini postmortem: what happened, in order",
+  "scenario": "config-null",
+  "look": {
+    "theme": "dark",
+    "type": "editorial",
+    "layout": "top",
+    "deco": "none",
+    "header": "classic",
+    "object": "terminal"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "CoreDump",
+      "RootCause"
+    ],
+    "linkedin": [
+      "Debugging",
+      "CoreDump",
+      "RootCause"
+    ],
+    "x": [
+      "Debugging"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "CoreDump",
+    "RootCause"
+  ],
+  "created": "2026-12-08T23:16:26+00:00"
+}

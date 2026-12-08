@@ -1,0 +1,136 @@
+{
+  "title": "Identifying data races in producer-consumer queues",
+  "linkedin_text": "A crash in Queue::push at 4 AM is rarely about the push operation. The memory corruption started when a thread moved the object. Roota traces the memory access back to the originating write. It flags the data race and verifies the fix against sanitizers.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota traces C++ crashes back to the originating write, not just the crash site. C++ forensics for production systems.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota traces C++ crashes back to the originating write. Data races are identified and verified automatically. Join the waitlist: tryroota.dev",
+  "alt_text": "Roota interface showing a stack trace for a data race in a producer-consumer queue with the identified origin of the memory corruption.",
+  "format": "explainer",
+  "visual": {
+    "service": "ingest-queue",
+    "signal": "SIGSEGV at 0x40a21000",
+    "crash_fn": "Queue::push()",
+    "hook": {
+      "say": "A crash in the ingest queue at 4 AM.",
+      "hl": "4 AM."
+    },
+    "problem": {
+      "say": "The stack trace shows where it died but not why it crashed.",
+      "hl": "not why",
+      "pains": [
+        "Stripped symbols",
+        "Missing context",
+        "Rare race conditions"
+      ]
+    },
+    "cost": {
+      "say": "Engineers spend hours reconstructing thread state.",
+      "hl": "hours"
+    },
+    "reveal": {
+      "say": "Roota provides automated C++ forensic analysis.",
+      "hl": "Roota"
+    },
+    "how": {
+      "say": "Roota reads the dump and follows the bad memory pointer backward.",
+      "steps": [
+        "Analyze dump",
+        "Trace pointers",
+        "Identify race"
+      ]
+    },
+    "product": {
+      "say": "Roota reveals the stale pointer and the original write location.",
+      "question": "What caused the ingest-queue crash?",
+      "answer": "Data race on queue_ptr accessed after move in worker thread.",
+      "evidence": [
+        {
+          "k": "Crash type",
+          "v": "data race"
+        },
+        {
+          "k": "Bad value",
+          "v": "queue_ptr is null"
+        },
+        {
+          "k": "Set in",
+          "v": "Worker::run() at line 112"
+        }
+      ],
+      "crashes": [
+        {
+          "title": "Data race in Queue::push()",
+          "sig": "SIGSEGV",
+          "svc": "ingest-queue",
+          "n": "12"
+        },
+        {
+          "title": "Use-after-free in Auth::verify()",
+          "sig": "SIGSEGV",
+          "svc": "auth-svc",
+          "n": "5"
+        },
+        {
+          "title": "Stack overflow in Parser::read()",
+          "sig": "SIGABRT",
+          "svc": "parser",
+          "n": "2"
+        }
+      ],
+      "code": [
+        "if (!queue_ptr) return;",
+        "queue_ptr->push(item);",
+        "// stale pointer"
+      ],
+      "fix": [
+        "std::lock_guard lock(mtx);",
+        "if (queue_ptr) queue_ptr->push(item);"
+      ]
+    },
+    "features": {
+      "say": "Roota runs on your servers using your AI for proven fixes.",
+      "items": [
+        "Self-hosted",
+        "Your AI model",
+        "Verified patches"
+      ]
+    },
+    "vision": {
+      "say": "Stop guessing why your C++ code crashed.",
+      "hl": "why"
+    },
+    "theme": "light",
+    "pipeline": "product"
+  },
+  "pillar": "inside-roota",
+  "kind": "explainer",
+  "angle": "one screen, explained",
+  "scenario": "iterator-invalidation",
+  "look": {
+    "theme": "green",
+    "type": "editorial",
+    "layout": "top",
+    "deco": "glow",
+    "header": "chip",
+    "object": "chat"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp"
+    ],
+    "linkedin": [
+      "Debugging",
+      "Cpp"
+    ],
+    "x": [
+      "DevTools"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp"
+  ],
+  "created": "2026-12-08T23:19:57+00:00"
+}

@@ -1,0 +1,55 @@
+{
+  "title": "Evidence packets for private infrastructure",
+  "linkedin_text": "Roota runs on your servers. When a C++ crash occurs, it generates a compact evidence packet. Only this metadata leaves your perimeter. Your full codebase remains local. You select the AI model and monitor token costs for every analysis.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota keeps your C++ codebase local. Only a small evidence packet leaves your server for analysis.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota runs on your servers and uses your own AI model. Only a compact evidence packet is sent for analysis. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing a server icon labeled Roota inside a secure perimeter, sending a small data packet to an external model.",
+  "format": "hook",
+  "visual": {
+    "pill": "Data Privacy",
+    "kicker": "Self-hosted",
+    "headline": "Only the evidence packet leaves your site.",
+    "highlight": "evidence packet",
+    "subline": "Roota keeps your full codebase local. You choose the AI model and track token costs for every crash.",
+    "terminal_line": "EVIDENCE_PACKET_SIZE: 4KB",
+    "alert_title": "Local analysis active",
+    "alert_time": "10:14 PM"
+  },
+  "pillar": "your-servers-your-ai",
+  "kind": "reel",
+  "angle": "what actually gets sent to the model (a small evidence packet)",
+  "scenario": "odr-violation",
+  "look": {
+    "theme": "light",
+    "type": "editorial",
+    "layout": "bottom",
+    "deco": "rings",
+    "header": "classic",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "AIEngineering",
+      "DataPrivacy"
+    ],
+    "linkedin": [
+      "Cpp",
+      "AIEngineering",
+      "DataPrivacy"
+    ],
+    "x": [
+      "SelfHosted"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "AIEngineering",
+    "DataPrivacy"
+  ],
+  "created": "2026-12-08T23:00:47+00:00"
+}

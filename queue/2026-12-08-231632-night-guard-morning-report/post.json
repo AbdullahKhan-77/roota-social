@@ -1,0 +1,99 @@
+{
+  "title": "Night Guard morning report",
+  "linkedin_text": "Production crashes at 3 AM. A route object is accessed after a move. Roota reproduces the crash in a sandbox. It verifies a fix against your test suite. You wake up to a tested PR and an evidence report. Night Guard is in development.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota reproduces production crashes in a sandbox. It tests a fix and leaves a PR for your morning review.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota reproduces production crashes in a sandbox and verifies a fix. You wake up to a tested PR. In development at Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing a 24-hour loop of detecting, sandbox reproducing, verifying, and delivering a PR to a developer.",
+  "format": "carousel",
+  "visual": {
+    "pill": "Night Guard in development",
+    "slides": [
+      {
+        "type": "cover",
+        "kicker": "Production safety",
+        "headline": "Morning brief instead of 3 AM alerts",
+        "highlight": "Morning brief",
+        "subline": "Roota reproduces and patches production crashes overnight."
+      },
+      {
+        "type": "point",
+        "n": 1,
+        "title": "The crash",
+        "highlight": "",
+        "body": "Route::stops() crashes on a moved-from object. The pointer is stale.",
+        "language": "cpp",
+        "code": [
+          "std::move(route, cache);",
+          "...",
+          "route->id; // SIGSEGV"
+        ]
+      },
+      {
+        "type": "point",
+        "n": 2,
+        "title": "The sandbox replay",
+        "highlight": "",
+        "body": "Roota builds the state in a secure sandbox and replays the signal."
+      },
+      {
+        "type": "point",
+        "n": 3,
+        "title": "Testing the fix",
+        "highlight": "",
+        "body": "Roota applies a patch, runs your tests, and checks with sanitizers."
+      },
+      {
+        "type": "point",
+        "n": 4,
+        "title": "The PR report",
+        "highlight": "",
+        "body": "You wake up to a verified PR. You review and merge the code."
+      },
+      {
+        "type": "cta",
+        "kicker": "Night Guard in development",
+        "headline": "Your code crashed. Here's the fix.",
+        "highlight": "Here's the fix.",
+        "body": "Roota automates reproduction and verification on your infrastructure.",
+        "cta": "Join the waitlist"
+      }
+    ]
+  },
+  "pillar": "proven-fixes",
+  "kind": "post",
+  "angle": "what you'd find in the morning brief",
+  "scenario": "moved-from",
+  "look": {
+    "theme": "green",
+    "type": "display",
+    "layout": "top",
+    "deco": "rings",
+    "header": "chip",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "SRE",
+      "OnCall"
+    ],
+    "linkedin": [
+      "Debugging",
+      "SRE",
+      "OnCall"
+    ],
+    "x": [
+      "SRE"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "SRE",
+    "OnCall"
+  ],
+  "created": "2026-12-08T23:16:32+00:00"
+}

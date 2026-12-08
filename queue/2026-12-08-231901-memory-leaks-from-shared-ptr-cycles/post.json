@@ -1,0 +1,101 @@
+{
+  "title": "Memory leaks from shared_ptr cycles",
+  "linkedin_text": "A websocket-hub service dies from an OOM kill after six hours. It is not a classic leak. It is a shared_ptr cycle between Room and Member objects. The crash site is a symptom, not the cause. Roota traces backward from the failed cleanup to the specific association logic that created the cycle.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "When shared pointers hold each other, memory never clears. Roota tracks the cycle to the source.\n\nJoin the waitlist, link in bio.",
+  "x_text": "A websocket-hub service dies from an OOM kill. It is a shared_ptr cycle. The crash isn't the bug; the link created hours earlier is. Roota traces backward to find it. Join the waitlist: tryroota.dev",
+  "alt_text": "A diagram showing two objects, Room and Member, holding shared_ptr references to each other, creating a cycle that prevents memory deallocation.",
+  "format": "carousel",
+  "visual": {
+    "pill": "Why, not where",
+    "slides": [
+      {
+        "type": "cover",
+        "kicker": "Debugging C++",
+        "headline": "The crash site is rarely the location of the bug",
+        "highlight": "rarely the location",
+        "subline": "Production crashes are often symptoms of state set long ago."
+      },
+      {
+        "type": "point",
+        "n": 1,
+        "title": "The crash is the end state",
+        "highlight": "",
+        "body": "The OOM killer terminates websocket-hub. Room::~Room never runs. Memory usage hits the limit.",
+        "language": "cpp",
+        "code": [
+          "shared_ptr<Room> room;",
+          "shared_ptr<Member> member;",
+          "room->member = member;",
+          "member->room = room; // Cycle"
+        ]
+      },
+      {
+        "type": "point",
+        "n": 2,
+        "title": "Roota traces backward",
+        "highlight": "",
+        "body": "The bad value was set at Room::add. Roota maps the crash back to this assignment.",
+        "language": "cpp",
+        "code": [
+          "void Room::add(Member* m) {",
+          "  m->room = shared_from_this();",
+          "}"
+        ]
+      },
+      {
+        "type": "point",
+        "n": 3,
+        "title": "Why reproduction fails",
+        "highlight": "",
+        "body": "Optimized release builds strip symbols and inline functions. Cycles often only trigger under specific production loads.",
+        "language": "",
+        "code": []
+      },
+      {
+        "type": "cta",
+        "kicker": "Coming soon",
+        "headline": "Your code crashed. Here's the fix.",
+        "highlight": "Here's the fix.",
+        "body": "Roota performs forensics on your servers. Join the waitlist at tryroota.dev.",
+        "cta": "Join the waitlist"
+      }
+    ]
+  },
+  "pillar": "cpp-crash-education",
+  "kind": "post",
+  "angle": "how to spot it in a minidump",
+  "scenario": "shared-ptr-cycle-oom",
+  "look": {
+    "theme": "dark",
+    "type": "editorial",
+    "layout": "center",
+    "deco": "dots",
+    "header": "chip",
+    "object": "commit"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "CodingTips",
+      "CppDeveloper"
+    ],
+    "linkedin": [
+      "Debugging",
+      "CodingTips",
+      "CppDeveloper"
+    ],
+    "x": [
+      "Cpp"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "CodingTips",
+    "CppDeveloper"
+  ],
+  "created": "2026-12-08T23:19:01+00:00"
+}

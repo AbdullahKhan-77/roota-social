@@ -1,0 +1,128 @@
+{
+  "title": "Buffer overflow in Render::process()",
+  "linkedin_text": "C++ crashes rarely happen where the stack trace says. A segmentation fault often points to a buffer overflow triggered much earlier. Roota reads the crash dump to identify the memory violation and traces the value back to the source. It runs on your servers and uses your own AI model.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota analyzes C++ crash dumps to find the root cause. It runs on your own servers with your trusted AI model.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota finds why your C++ service crashed by tracing memory values to the source. It runs on your servers using your own AI. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical dashboard showing a crash report for a C++ service, identifying a buffer overflow and the original memory assignment line.",
+  "format": "explainer",
+  "visual": {
+    "service": "render-engine",
+    "signal": "SIGSEGV at 0x00007ffc1234",
+    "crash_fn": "Render::process()",
+    "hook": {
+      "say": "The render service crashed.",
+      "hl": "crashed."
+    },
+    "problem": {
+      "say": "The stack trace shows where it died. Not why it failed.",
+      "hl": "Not why.",
+      "pains": [
+        "Stripped symbols",
+        "Missing context",
+        "Rare thread races"
+      ]
+    },
+    "cost": {
+      "say": "Engineers spend hours mapping memory addresses to source code.",
+      "hl": "spend hours"
+    },
+    "reveal": {
+      "say": "Roota automates the forensics.",
+      "hl": "Roota"
+    },
+    "how": {
+      "say": "Roota reads the dump, traces the bad data, and reports the cause.",
+      "steps": [
+        "Read dump",
+        "Symbolicate",
+        "Trace flow",
+        "Report"
+      ]
+    },
+    "product": {
+      "say": "Roota identifies the bad buffer write and the original allocation.",
+      "question": "What caused the buffer overflow in render-engine?",
+      "answer": "The frame size variable was not validated.",
+      "evidence": [
+        {
+          "k": "Crash type",
+          "v": "Buffer overflow"
+        },
+        {
+          "k": "Bad value",
+          "v": "size_t len = 0xffffffff"
+        },
+        {
+          "k": "Set in",
+          "v": "Network::parse() packet.cpp:142"
+        }
+      ],
+      "crashes": [
+        {
+          "title": "Overflow in Render::process()",
+          "sig": "SIGSEGV",
+          "svc": "render-engine",
+          "n": "12"
+        }
+      ],
+      "code": [
+        "memcpy(buf, data, len);",
+        "// len was unvalidated",
+        "return true;"
+      ],
+      "fix": [
+        "if (len > MAX_SIZE) return false;",
+        "memcpy(buf, data, len);"
+      ]
+    },
+    "features": {
+      "say": "Roota runs on your servers using your own AI models.",
+      "items": [
+        "Self-hosted",
+        "Air-gapped",
+        "Your AI"
+      ]
+    },
+    "vision": {
+      "say": "Understand why your C++ code crashed.",
+      "hl": "why"
+    },
+    "theme": "dark",
+    "pipeline": "product"
+  },
+  "pillar": "inside-roota",
+  "kind": "explainer",
+  "angle": "the 3 AM routine, with and without Roota (no competitors)",
+  "scenario": "integer-overflow-size",
+  "look": {
+    "theme": "green",
+    "type": "editorial",
+    "layout": "bottom",
+    "deco": "grid",
+    "header": "handle",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "DevTools"
+    ],
+    "linkedin": [
+      "Debugging",
+      "DevTools",
+      "Cpp"
+    ],
+    "x": [
+      "DevTools"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "DevTools"
+  ],
+  "created": "2026-12-08T23:01:29+00:00"
+}

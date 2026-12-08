@@ -1,0 +1,98 @@
+{
+  "title": "Deadlock analysis in World::tick()",
+  "linkedin_text": "Production crashes are rarely caused by the line in the stack trace. The watchdog aborts World::tick(), but the bug sits in Physics::step(). A lock order inversion between mutexes causes the deadlock. Roota traces the logic back to the improper acquisition order.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota identifies lock order inversions in production by tracing the crash back to the improper mutex acquisition.\n\nJoin the waitlist, link in bio.",
+  "x_text": "A crash at World::tick() is often a symptom of an improper lock order in Physics::step(). Roota traces the signal back to the root cause. Join the waitlist: tryroota.dev",
+  "alt_text": "A carousel showing a C++ stack trace for a deadlock crash and how Roota traces the data flow backward to find the mutex lock order error.",
+  "format": "carousel",
+  "visual": {
+    "pill": "Why, not where",
+    "slides": [
+      {
+        "type": "cover",
+        "kicker": "C++ Forensics",
+        "headline": "Why release builds hide production bugs",
+        "highlight": "optimization hides",
+        "subline": "Optimization obscures variable state at the moment of failure."
+      },
+      {
+        "type": "point",
+        "n": 1,
+        "title": "The crash is a symptom",
+        "highlight": "",
+        "body": "The watchdog signals SIGABRT in World::tick(). The real error happened elsewhere.",
+        "code": [
+          "void World::tick() {",
+          "  std::lock_guard l1(m1);",
+          "  std::lock_guard l2(m2);"
+        ],
+        "language": "cpp"
+      },
+      {
+        "type": "point",
+        "n": 2,
+        "title": "Lock order inversion",
+        "highlight": "",
+        "body": "Physics::step() locks m2 then m1. Threads wait indefinitely.",
+        "code": [
+          "void Physics::step() {",
+          "  std::lock_guard l2(m2);",
+          "  std::lock_guard l1(m1);"
+        ],
+        "language": "cpp"
+      },
+      {
+        "type": "point",
+        "n": 3,
+        "title": "Reconstructing state",
+        "highlight": "",
+        "body": "Variables are optimized away in release builds. Roota reconstructs the state from the minidump."
+      },
+      {
+        "type": "cta",
+        "kicker": "Roota",
+        "headline": "Your code crashed. Here's the fix.",
+        "highlight": "Here's the fix.",
+        "body": "Roota maps the crash class and traces the bad value to the origin. Join the waitlist at tryroota.dev.",
+        "cta": "Join the waitlist"
+      }
+    ]
+  },
+  "pillar": "cpp-crash-education",
+  "kind": "post",
+  "angle": "why it only happens in release builds",
+  "scenario": "deadlock-watchdog",
+  "look": {
+    "theme": "dark",
+    "type": "display",
+    "layout": "top",
+    "deco": "mark",
+    "header": "chip",
+    "object": "terminal"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "SystemsProgramming",
+      "LowLevel"
+    ],
+    "linkedin": [
+      "Debugging",
+      "SystemsProgramming",
+      "LowLevel"
+    ],
+    "x": [
+      "Cpp"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "SystemsProgramming",
+    "LowLevel"
+  ],
+  "created": "2026-12-08T23:01:18+00:00"
+}
