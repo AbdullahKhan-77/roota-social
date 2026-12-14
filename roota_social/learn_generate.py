@@ -26,29 +26,90 @@ from .render import ROOT
 
 TOPICS = ROOT / "content" / "learn" / "topics.yaml"
 STATE = ROOT / "content" / "learn" / "state.json"
-CATS = ["dsa", "systems", "cpp", "ai", "fundamentals"]
+CATS = ["dsa", "ai", "backend", "design", "devops", "dsa", "systems", "swe", "cpp", "fundamentals"]
 CREATE = {"title", "tree", "array", "bars", "table", "code", "formula", "counter", "graph", "flow", "memory", "grid",
-          "stack", "term", "card", "icons", "plot"}
-CHANGE = {"clear", "move", "focus", "unfocus", "stamp", "note", "visit", "reset", "badge", "ghost", "mark", "dim", "set",
+          "stack", "term", "card", "icons", "plot", "character"}
+CHANGE = {"pose", "say", "react", "clear", "move", "focus", "unfocus", "stamp", "note", "visit", "reset", "badge", "ghost", "mark", "dim", "set",
           "text", "swap", "ptr", "range", "add", "push", "pop", "line", "lines", "edge", "packet", "link", "free", "draw", "circle"}
-VISUAL = CREATE - {"title", "formula", "counter", "card"}
+VISUAL = CREATE - {"title", "formula", "counter", "card", "character"}
+WHO = {"dex", "maya", "ben", "zoe", "vex"}
+MARKS = {"office": {"desk", "desk2", "board", "board2", "center", "left", "right", "front", "door"},
+         "devroom": {"desk", "center", "left", "right", "front", "stand", "door"},
+         "serverroom": {"rack", "center", "left", "right", "door"},
+         "cafe": {"counter", "line1", "line2", "line3", "line4", "table", "center", "left", "right", "door"},
+         "stage": {"center", "left", "right", "board"}}
+SHOTS = {"wide", "medium", "close", "two", "over", "screen", "board", "rack", "top"}
+ACTS = {"idle", "wave", "point", "explain", "think", "shrug", "shocked", "happy", "sad", "type", "facepalm", "cross", "phone"}
+SCREENS = {"main", "main2", "board", "menu", "pos", "big"}
+OPS3D = {"scene", "cast", "shot", "act", "walk", "look", "turn", "stand", "leave", "screen", "rack", "pop", "label", "packet"}
 
-SYSTEM = """You write short faceless tech lessons for the Instagram channel "{name}" ({tagline}).
-The style is a STORY told over ONE evolving picture, like the best educational reels: a concrete example with
-names and real values, a problem, the obvious approach, the trick, why it works, then the code.
-A calm male narrator reads your lines; small subtitles show them at the bottom. In the middle, a few objects
-(an array, a tree, a table, code ...) are created once and then CHANGED step by step as he speaks
-(pointers move, cells light up, rows get added, counters tick). The picture must always show exactly what is being said.
+
+def _check3d(i: int, o: dict, st: dict) -> None:
+    op = o.get("op")
+    if op == "scene":
+        if o.get("set") not in MARKS:
+            raise ValueError(f"beat {i}: scene set must be one of {sorted(MARKS)}")
+        st["set"], st["here"] = o["set"], set()
+        return
+    if not st.get("set"):
+        raise ValueError(f"beat {i}: {op} before any scene; start 3D chapters with a scene op")
+    who = str(o.get("who") or "").lower()
+    if op in ("cast", "act", "say", "walk", "look", "turn", "stand", "leave"):
+        if who not in WHO:
+            raise ValueError(f"beat {i}: who must be one of {sorted(WHO)}")
+        if op == "cast":
+            if o.get("at") not in MARKS[st["set"]]:
+                raise ValueError(f"beat {i}: mark {o.get('at')!r} is not in {st['set']} ({sorted(MARKS[st['set']])})")
+            st["here"].add(who)
+            st["cast"].add(who)
+        elif who not in st["here"]:
+            raise ValueError(f"beat {i}: {who} is not in this scene; cast them first")
+    if op == "walk" and o.get("to") not in MARKS[st["set"]]:
+        raise ValueError(f"beat {i}: walk target {o.get('to')!r} is not a mark in {st['set']}")
+    if op == "act" and o.get("do") not in ACTS:
+        raise ValueError(f"beat {i}: act do must be one of {sorted(ACTS)}")
+    if op == "say":
+        t = str(o.get("text") or "")
+        if not t or len(t) > 48:
+            raise ValueError(f"beat {i}: say text must be 1-40 characters")
+        if o.get("do") and o["do"] not in ACTS:
+            raise ValueError(f"beat {i}: say do must be one of {sorted(ACTS)}")
+    if op == "shot":
+        if o.get("type", "medium") not in SHOTS:
+            raise ValueError(f"beat {i}: shot type must be one of {sorted(SHOTS)}")
+        for k in ("on", "with"):
+            w = o.get(k)
+            if w and str(w).lower() in WHO and str(w).lower() not in st["here"]:
+                raise ValueError(f"beat {i}: shot {k}={w} but they are not in this scene")
+    if op == "screen":
+        if o.get("name") not in SCREENS:
+            raise ValueError(f"beat {i}: screen name must be one of {sorted(SCREENS)}")
+        o["lines"] = [str(x)[:34] for x in (o.get("lines") or [])][:7]
+    if op == "pop" and len(str(o.get("text") or "")) > 20:
+        raise ValueError(f"beat {i}: pop text max 16 characters")
+
+
+SYSTEM = """You write the scripts for "{name}" ({tagline}): 90-130 second animated 3D story episodes that teach tech.
+Every episode follows DEX, a young software engineer (orange hoodie, headphones), through a real work problem.
+The topic is never taught in the abstract: Dex hits a concrete problem at work, tries the obvious thing, it breaks or is
+too slow, someone (or Dex himself) has a better idea, and THEN the video explains the idea step by step with clear
+visuals, shows it fixing Dex's problem, and ends on the key code or takeaway.
+Recurring cast (same characters every episode, only their role in the story changes):
+  dex  - Dex, the main character. Curious, a bit impatient, learns something every episode.
+  maya - Maya, senior engineer and mentor. Calm, asks the question that unlocks the idea.
+  ben  - Ben, the boss / product manager. Brings the pressure: slow app, angry customers, deadlines.
+  zoe  - Zoe, junior dev, a customer, a user, a teammate - whatever the story needs.
+  vex  - Vex, the hacker in a hood. Use only for security topics.
 Being CORRECT matters more than anything: every claim, number, index and line of code must be right.
-Plain spoken English, short sentences, curious tone, no hype, no emojis."""
+Plain spoken English, short sentences, warm and curious tone, a little humour, no hype, no emojis."""
 
-PROMPT = """Write a 100-140 second story lesson on: {topic}
+PROMPT = """Write one Dex episode (90-130 seconds) that teaches: {topic}
 Category: {cat}
 
 Return JSON:
 {{
- "title": "short lesson title (max 50 chars)",
- "kicker": "2-3 word series label, e.g. Interview classic, C++ crashes, How it works",
+ "title": "episode title (max 50 chars), e.g. Dex and the slow order search",
+ "kicker": "2-3 word series label shown above chapter names, e.g. Binary search",
  "beats": [ 16-26 beats in order ],
  "instagram_caption": "1-2 short lines that make people want to watch. No hashtags.",
  "linkedin_text": "3-6 short lines teaching the core idea. No hashtags.",
@@ -56,13 +117,41 @@ Return JSON:
  "hashtags": [5 relevant hashtags without #, most specific first]
 }}
 
-A beat: {{"chapter": "optional, starts a new chapter, 1-3 words (The problem / The obvious way / The trick / Why it works / The code)",
-          "say": "ONE short spoken sentence, 4-18 words",
-          "keys": ["1-3 words from say to colour in the subtitle"],
+A beat: {{"chapter": "optional, starts a new chapter, 1-3 words", "kicker": "optional label above it",
+          "say": "ONE short narrated sentence, 4-18 words", "keys": ["1-3 words from say to colour in the subtitle"],
           "do": [ ops that happen while it is spoken ]}}
-Each op may carry "when": "a word from that beat's say" (the op lands on that word). Give "when" to almost every op.
-Max 3 objects on screen at once; the screen stacks them top to bottom in this order: place "upper" (formula, counter), "main", "lower".
+Each op may carry "when": "a word from that beat's say" (the op lands on that word). Give "when" to most ops.
 
+STORY SHAPE (5-6 chapters):
+ 1. "The problem"  (3D) Dex at work, something goes wrong or is too slow. Concrete numbers. Ben or a user brings the pressure.
+ 2. "Why"          (2D visuals over the dimmed 3D) show exactly why Dex's first approach is slow/broken.
+ 3. "The idea"     (3D) Maya (or Dex himself) has the insight. Short speech bubbles, reactions.
+ 4. "How it works" (2D visuals) teach the idea step by step on a concrete example. This is the heart of the episode.
+ 5. "The fix"      (3D) Dex applies it, the screen goes green, Ben/Zoe reacts. Maybe one caveat from Maya.
+ 6. "The code"     (2D code panel) the key lines, highlighted one by one. Skip for topics without code.
+3D chapters: 3-6 beats each. Teaching chapters: as long as needed. The narrator describes; characters talk in SHORT bubbles.
+
+3D OPS (scenes with the characters):
+- {{"op":"scene","set":"office|devroom|serverroom|cafe|stage"}}   first op of every 3D chapter; also {{"op":"clear","id":"all"}} first if 2D visuals were on screen
+   office: marks desk (seated at a computer), desk2 (second computer), board, board2 (by the whiteboard), center, left, right, front, door
+   devroom (night, home desk): desk, center, left, right, front, stand, door
+   serverroom: rack (by the special server rack), center, left, right, door
+   cafe (good for queues, caches, orders): counter (barista), line1..line4 (a queue), table, center, left, right, door
+   stage (abstract, big screen behind): center, left, right, board
+- {{"op":"cast","who":"dex","at":"desk","pose":"type","face":"camera|left|right|<who>"}}   put a character on a mark (desk marks seat them)
+- {{"op":"shot","type":"wide|medium|close|two|over|screen|board|rack|top","on":"dex","with":"maya","move":"push|pull|orbit|still"}}
+   wide = everyone, medium = waist up, close = face (reactions), two = two people talking, over = over Dex's shoulder to his screen,
+   screen/board = the computer screen / whiteboard full frame. Change shot every 1-2 beats; start each 3D chapter wide.
+- {{"op":"walk","who":"ben","to":"center","face":"dex"}}  {{"op":"look","who":"dex","at":"maya"}}  {{"op":"stand","who":"dex"}}  {{"op":"leave","who":"vex"}}
+- {{"op":"act","who":"dex","do":"idle|wave|point|explain|think|shrug|shocked|happy|sad|type|facepalm|cross|phone"}}
+- {{"op":"say","who":"maya","text":"max 40 chars","do":"optional act"}}   speech bubble above the head, mouth moves
+- {{"op":"screen","name":"main|main2|board|menu|pos|big","lines":["max 6 lines, max 28 chars"],"tone":"ok|code|error|good|title|board"}}
+   main = Dex's computer (office/devroom), board = office whiteboard (tone board), big = stage screen, menu/pos = cafe
+- {{"op":"pop","text":"max 16 chars","tone":"bad|good|focus|info"}}   big pop-up text (e.g. "3.2 seconds", "20 checks")
+- {{"op":"rack","state":"error|ok","unit":3}}   {{"op":"label","on":"rack|dex|main","text":"API server"}}
+- {{"op":"packet","from":"dex","to":"rack","label":"GET /orders","tone":"focus|bad|good"}}   a glowing packet travels (requests, messages)
+
+TEACHING VISUALS (2D, shown over the dimmed 3D scene; clear them before the next 3D chapter):
 OBJECTS (create once with an id, then change them):
 - title    {{"op":"title","id":"hook","text":"max 4 words","kicker":"optional","sub":"optional short line","keys":["word"]}}   only for the hook
 - array    {{"op":"array","id":"a","values":[3,9,11,6,2,8],"label":"optional"}}            3-9 values
@@ -80,6 +169,8 @@ OBJECTS (create once with an id, then change them):
 - formula  {{"op":"formula","id":"f","text":"depth = max(left, right) + 1","note":"optional grey line","place":"upper"}}   one line, max 30 chars
 - counter  {{"op":"counter","id":"c","value":0,"label":"checks","place":"upper"}}
 - card     {{"op":"card","id":"k","title":"hash function","text":"SHA-256","sub":"optional","icon":"hash"}}
+- character {{"op":"character","id":"ch","people":[{{"name":"Alex","look":"hoodie","color":"teal","holds":"laptop"}},{{"name":"attacker","look":"hacker"}}]}}
+             1-3 animated people. look: hoodie shirt cap bun glasses hacker · color: teal gold violet red green blue grey dark · holds: laptop phone coffee (optional) · skin: 0-3
 - plot     {{"op":"plot","id":"pl","points":[[1,2,0],[7,8,1]],"xlabel":"size","ylabel":"price"}}   x,y in 0..10, third = class 0/1/2
 
 CHANGES:
@@ -97,36 +188,33 @@ CHANGES:
 - term: {{"op":"add","id":"tm","text":"Segmentation fault","tone":"bad"}}
 - formula/card/counter: {{"op":"set","id":"f","text":"need = 13 - 3 = 10"}} · {{"op":"set","id":"c","value":15,"tone":"bad","label":"checks"}}
 - plot: {{"op":"draw","id":"pl","x1":0,"y1":1,"x2":10,"y2":9}} (a line) · {{"op":"circle","id":"pl","x":5,"y":5,"r":2}} · {{"op":"add","id":"pl","points":[[3,4,1]]}}
+- character: {{"op":"say","id":"ch","who":0,"text":"max 40 chars"}} (speech bubble, mouth moves) ·
+  {{"op":"pose","id":"ch","who":1,"pose":"idle|wave|point|think|happy|shrug|shocked|sad|type|hold"}}
 - any object: {{"op":"stamp","id":"a","kind":"check|cross"}} · {{"op":"note","id":"a","text":"short italic note","side":"below|above"}}
   {{"op":"focus","id":["a"]}} / {{"op":"unfocus"}} · {{"op":"clear","id":"a"}} or {{"op":"clear","id":"all"}}
 
 Rules:
-- Beat 1 is the hook: a title op plus a line that makes people stay (a question, a surprising fact, a challenge). No "In this video".
-- Use a concrete example with real values (named people, a specific array, a specific request) and walk through it step by step.
-  Every step the narrator describes must be visible: if he says "move to the next number", a pointer moves.
-- 4-6 chapters. End with a short chapter showing the key code (if the topic has code) and one takeaway line.
-- Total narration 260-360 words. One idea per beat. Don't repeat the same op pattern more than 5 times in a row.
-- Spoken lines: no code symbols. Say "O(n)" style math as O(n) (the voice reads it), say C++ as C++.
-- No invented statistics. If unsure about a detail, leave it out.
+- Beat 1 is the hook, in 3D: Dex in a situation with a concrete number or stake ("the checkout takes 9 seconds").
+- The story must make the USE CASE obvious: why would a real engineer need this?
+- Use concrete values everywhere (order IDs, milliseconds, user names) and walk through the example step by step in 2D.
+  Every step the narrator describes must be visible: if he says "drop the left half", the range moves.
+- Max 3 2D objects at once. Total narration 240-340 words. One idea per beat.
+- Spoken lines: no code symbols; say O(n) style math as O(n); say C++ as C++.
+- No invented statistics about the real world; story numbers (Dex's 912,402 checks) are fine.
 {roota}
 Do not end with a call to follow; the video adds its own end card.
 
-Example of the shape (a different topic, shortened):
+Example of the shape (shortened):
 {example}
 """
 
-EXAMPLE = """{"title":"Max depth of a binary tree","kicker":"Interview classic","beats":[
- {"say":"How deep is this family tree? Most people count it wrong.","keys":["wrong."],"do":[{"op":"title","id":"hook","text":"How deep is it?","keys":["deep"]}]},
- {"chapter":"The problem","say":"Rose has two kids, Ann and Ben.","keys":["Rose"],"do":[{"op":"tree","id":"t","nodes":["Rose","Ann","Ben","Cal","Dee",null,"Eve"]},{"op":"visit","id":"t","at":[0],"when":"Rose"},{"op":"visit","id":"t","at":[1,2],"when":"Ann"}]},
- {"say":"Depth is the longest path from the top to a leaf.","keys":["longest"],"do":[{"op":"reset","id":"t"},{"op":"visit","id":"t","at":[0,1,3],"tone":"good","when":"longest"},{"op":"counter","id":"c","value":3,"label":"depth","place":"upper","when":"leaf."}]},
- {"chapter":"The trick","say":"Ask each person one question: how deep is your side?","keys":["one","question:"],"do":[{"op":"clear","id":"c"},{"op":"reset","id":"t"},{"op":"formula","id":"f","text":"depth = max(left, right) + 1","place":"upper","when":"question"}]},
- {"say":"Empty spots answer zero.","keys":["zero."],"do":[{"op":"ghost","id":"t","label":"0","when":"empty"}]},
- {"say":"Leaves get max of zero and zero, plus one.","keys":["plus","one."],"do":[{"op":"badge","id":"t","values":{"3":"1","4":"1","6":"1"},"when":"leaves"}]}
-]}"""
+EXAMPLE = json.dumps(json.loads((ROOT / "examples" / "lesson_dex_binary_search.json").read_text(encoding="utf-8"))["beats"][:9], ensure_ascii=False) \
+    if (ROOT / "examples" / "lesson_dex_binary_search.json").exists() else ""
 
 REVIEW = """You are a strict senior engineer reviewing a lesson script before it goes to thousands of students.
 Check EVERY technical claim, number, complexity, index and line of code (does it compile/run, is the algorithm right).
-Check that every op matches what is being said at that moment and refers to an object that exists, with valid indices.
+Check that every op matches what is being said at that moment and refers to an object or character that exists, with valid indices.
+Check the story: Dex's problem must be a believable use case for the idea, and the fix must really solve it.
 Fix anything wrong, misleading or out of sync. Keep the same JSON shape, keep 260-360 spoken words, return the corrected JSON only.
 
 Lesson JSON:
@@ -150,7 +238,7 @@ def next_topic(state: dict, override: str | None = None) -> tuple[str, str]:
         cat = CATS[(state.get("cat", 0) + k) % len(CATS)]
         left = [t for t in bank.get(cat) or [] if t not in state.get("done", [])]
         if left:
-            state["cat"] = (CATS.index(cat) + 1) % len(CATS)
+            state["cat"] = (state.get("cat", 0) + k + 1) % len(CATS)
             return random.choice(left[:4]), cat
     state["done"] = []                                   # everything taught: start over with fresh angles
     return next_topic(state)
@@ -162,6 +250,7 @@ def validate(lesson: dict) -> None:
     if not (12 <= len(beats) <= 32):
         raise ValueError(f"need 16-26 beats, got {len(beats)}")
     sizes: dict[str, tuple[str, int]] = {}          # id -> (type, size)
+    st3: dict = {"set": None, "here": set(), "cast": set()}
     words, visual, chapters = 0, 0, 0
     for i, b in enumerate(beats):
         say = re.sub(r"[`*_#]", "", str(b.get("say", ""))).strip()
@@ -175,6 +264,9 @@ def validate(lesson: dict) -> None:
         b["keys"] = [k for k in (b.get("keys") or []) if isinstance(k, str)][:4]
         for o in b.get("do") or []:
             op, oid = o.get("op"), o.get("id")
+            if op in OPS3D or (op in ("say", "act") and o.get("who") and not oid):
+                _check3d(i, o, st3)
+                continue
             if op not in CREATE | CHANGE:
                 raise ValueError(f"beat {i}: unknown op {op!r}")
             if op in CREATE:
@@ -182,7 +274,9 @@ def validate(lesson: dict) -> None:
                     raise ValueError(f"beat {i}: {op} needs an id")
                 n = {"array": len(o.get("values") or []), "bars": len(o.get("values") or []), "tree": len(o.get("nodes") or []),
                      "code": len(o.get("lines") or o.get("code") or []), "table": len(o.get("rows") or []),
-                     "flow": len(o.get("nodes") or o.get("items") or [])}.get(op, 0)
+                     "flow": len(o.get("nodes") or o.get("items") or []), "character": len(o.get("people") or [])}.get(op, 0)
+                if op == "character" and not 1 <= n <= 3:
+                    raise ValueError(f"beat {i}: character needs 1-3 people")
                 if op in ("array", "bars") and not 2 <= n <= 12:
                     raise ValueError(f"beat {i}: {op} needs 2-12 values")
                 if op == "tree" and not 1 <= n <= 15:
@@ -217,14 +311,18 @@ def validate(lesson: dict) -> None:
                 for k in (o.get("values") or {}):
                     if not str(k).isdigit() or not 0 <= int(k) < n:
                         raise ValueError(f"beat {i}: badge node {k!r} is outside tree {oid}")
+            if typ == "character" and op in ("say", "pose", "react") and not 0 <= int(o.get("who") or 0) < n:
+                raise ValueError(f"beat {i}: {op} who={o.get('who')} but {oid} has {n} people")
             if typ == "code" and op == "line" and not 1 <= int(o.get("line") or 0) <= n:
                 raise ValueError(f"beat {i}: code line {o.get('line')} does not exist")
     if chapters < 3:
         raise ValueError("use at least 3 chapters")
+    if "dex" not in st3["cast"]:
+        raise ValueError("Dex must appear: every episode is a Dex story (cast dex in a 3D scene)")
     if visual < 1:
         raise ValueError("needs at least one visual object (array, tree, table, code, graph ...)")
-    if not 200 <= words <= 420:
-        raise ValueError(f"narration is {words} words; aim for 260-360")
+    if not 180 <= words <= 400:
+        raise ValueError(f"narration is {words} words; aim for 240-340")
 
 
 def draft(topic: str | None = None) -> Path:

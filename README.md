@@ -152,20 +152,28 @@ python -m roota_social generate --format explainer --topic "..."   # AI-written 
 ```
 Libraries are bundled in `vendor/` (Three.js, MIT; GSAP, free "Standard no-charge" licence that allows commercial use).
 
-## Teaching channel (faceless story lessons, separate from Roota)
+## Teaching channel: Dex, animated 3D story episodes
 
-100-140 second Instagram Reels (9:16 only) on DSA, systems, C++, AI/ML and CS fundamentals, told as a story over one
-evolving picture, the way the best educational reels do it: a hook, chapters at the top ("The problem", "The obvious
-way", "The trick", "The code"), small subtitles at the bottom with key words in colour, and in the middle a few objects
-(an array, a tree, a hash-map table, a graph, code, a formula, a counter, memory boxes, a terminal, a plot ...) that are
-created once and then change as the narrator speaks: pointers move, cells light up, rows get added, counters tick.
-Male American voice (Kokoro `am_michael`), five lessons a week.
-Under the voice runs a soft ambient bed generated fresh for each lesson (slow pad chords, a faint shimmer, reverb,
-no drums), about 22 dB below the speech like the reference reels. Change its level with `LESSON_BED` in
-`roota_social/sfx.py`. To redo only the sound of a rendered lesson: `python -m roota_social lessons remix --folder <folder>`.
+Five 90-130 second Instagram Reels a week (9:16), all animated in 3D. Every topic (DSA, AI/ML, backend, DevOps, system
+design, software engineering) is taught through a story: **Dex the engineer** hits a real problem at work, the obvious
+approach fails or is too slow, someone has a better idea, and the video explains that idea step by step with clear
+visuals, shows it fixing Dex's problem, and ends on the key code.
 
-Settings live in `channels/learn.yaml` (name, handle, logo letters, voice, colours, review on/off).
-Topics live in `content/learn/topics.yaml`; add or remove lines freely.
+**The cast** is built once in Blender (`tools/blender/build_cast.py` writes `assets/3d/cast.glb`, already committed;
+daily runs never rebuild it). Each episode only gives them roles:
+Dex (main character, orange hoodie), Maya (senior engineer, mentor), Ben (the boss), Zoe (junior dev, user, customer),
+Vex (the hacker, security topics only). To change how someone looks, edit the colours in `build_cast.py` and run it once
+(`pip install bpy` first).
+
+**Sets** (`templates/explainer/scene3d.js`): office, devroom (night desk), serverroom, cafe, stage. The camera director
+handles wide shots, medium and close-ups, two-shots, over-the-shoulder and screen shots, with push, pull and orbit moves.
+Characters walk, sit, type, point, think, panic and celebrate, and talk in speech bubbles. When the video explains,
+the 3D scene dims and the teaching visuals (arrays, pointers, tables, code, counters) take over the screen.
+
+`examples/lesson_dex_binary_search.json` is a complete episode that shows every part of the format.
+
+Male American voice (Kokoro `am_michael`) over a soft ambient bed about 22 dB below the speech (`LESSON_BED` in
+`roota_social/sfx.py`). To redo only the sound of a rendered lesson: `python -m roota_social lessons remix --folder <folder>`.
 
 **How a lesson gets made**
 1. Every morning `Lessons (teaching channel)` keeps 3 lessons in the pipeline. The AI writes the story script with the
@@ -174,7 +182,7 @@ Topics live in `content/learn/topics.yaml`; add or remove lines freely.
 2. With `review: true`, each script opens an issue **Review lesson: ...** that shows the whole script. Reply `/approve`
    to render it, or `/redo` for a new topic. You can edit `lesson.json` first (the issue links to it).
    Only comments from you (the repo owner) count.
-3. An approved lesson renders as a 9:16 video plus a cover image (about 30 minutes) and waits in `lessons/ready/`.
+3. An approved episode renders as a 9:16 video plus a cover image (about 30-40 minutes) and waits in `lessons/ready/`.
 4. Monday to Friday an issue **Today's lesson: ...** opens with the Instagram caption and a link to the video
    (LinkedIn and X captions are tucked underneath if you ever want them). Post it, then close the issue.
 

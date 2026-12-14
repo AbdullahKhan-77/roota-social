@@ -3,7 +3,7 @@
 name: "Your Channel"          # shown on the end card, watermark and captions
 handle: "@yourhandle"         # your Instagram / X / LinkedIn handle
 mark: "YC"                    # 1-3 letters in the logo tile
-tagline: "Tech, explained in 2 minutes."
+tagline: "Tech, explained through Dex's stories."
 
 # Voice: Kokoro male American. Later, when you record your own voice, set voice: own (see README).
 voice: am_michael

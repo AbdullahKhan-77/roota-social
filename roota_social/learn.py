@@ -36,7 +36,9 @@ LESSONS = ROOT / "lessons"
 DRAFTS, READY, PUBLISHED = LESSONS / "drafts", LESSONS / "ready", LESSONS / "published"
 
 CREATE = {"title", "tree", "array", "bars", "table", "code", "formula", "counter", "graph", "flow", "memory", "grid",
-          "stack", "term", "card", "icons", "plot"}
+          "stack", "term", "card", "icons", "plot", "character"}
+OPS3D = {"scene", "cast", "shot", "act", "walk", "look", "turn", "stand", "leave", "screen", "rack", "pop", "label", "packet", "say3d"}
+START3D = {"scene", "shot", "cast"}       # land at the start of their beat unless given a "when"
 LEAD, TAIL, MIN_BEAT, END_CARD = 0.18, 0.42, 1.8, 4.6
 
 
@@ -100,13 +102,15 @@ def time_ops(ops: list[dict], words: list[dict], s: float, d: float) -> list[dic
     """Give every op a time: its 'when' word if set, creation ops at the start, the rest spread over the words."""
     out, first = [], (words[0]["t"] if words else s + LEAD)
     last = words[-1]["t"] if words else s + d - TAIL
-    free = [o for o in ops if o.get("when") is None and o.get("op") not in CREATE and o.get("op") != "clear"]
+    free = [o for o in ops if o.get("when") is None and o.get("op") not in CREATE | START3D and o.get("op") != "clear"]
     k = 0
     for o in ops:
         o = dict(o)
         t = _when(words, o.get("when"), s)
         if t is None:
-            if o.get("op") in CREATE or o.get("op") == "clear":
+            if o.get("op") in START3D:
+                t = s + (0.0 if o.get("op") == "scene" else 0.02)
+            elif o.get("op") in CREATE or o.get("op") == "clear":
                 t = s + 0.05 if o.get("op") == "clear" else max(s + 0.1, first - 0.25)
             else:
                 n = len(free)
@@ -178,11 +182,16 @@ def plan_lesson(lesson: dict, folder: Path) -> dict:
     end = {"s": round(t + 0.2, 3), "d": round(max(END_CARD, len(audio) / V.SR + 1.6), 3)}
     clips.append((end["s"] + 0.5, audio))
     total = round(end["s"] + end["d"], 2)
-    spec = {"total": total, "seed": _seed(lesson), "beats": beats, "end": end, "title": lesson.get("title")}
+    spec = {"total": total, "seed": _seed(lesson), "beats": beats, "end": end, "title": lesson.get("title"),
+            "mode": "3d" if is_3d(lesson) else "2d"}
     folder.mkdir(parents=True, exist_ok=True)
     V.write_track(clips, total, folder / "voice.wav")
     cache.write_text(json.dumps(spec, indent=1, ensure_ascii=False), encoding="utf-8")
     return spec
+
+
+def is_3d(lesson: dict) -> bool:
+    return any(o.get("op") in OPS3D for b in lesson.get("beats") or [] for o in b.get("do") or [])
 
 
 def _ctx(spec: dict) -> dict:
@@ -192,13 +201,16 @@ def _ctx(spec: dict) -> dict:
     return {"spec_json": json.dumps(spec).replace("</", "<\\/"),
             "brand_json": json.dumps(brand_json).replace("</", "<\\/"),
             "theme_json": json.dumps({"story": ch.get("colors") or {}}),
-            "mark_json": json.dumps(str(ch.get("mark") or "")[:3] or None)}
+            "mark_json": json.dumps(str(ch.get("mark") or "")[:3] or None),
+            "three": spec.get("mode") == "3d"}
 
 
 def render_lesson(lesson: dict, folder: Path, preview=None, motion_blur: bool = True, out_name: str | None = None) -> Path:
     folder = Path(folder).resolve()
     spec = plan_lesson(lesson, folder)
     out = folder / (out_name or "video.mp4")
+    if spec.get("mode") == "3d":
+        motion_blur = False                    # 3D frames are slow to draw; 30 fps keeps a 100 s episode around 25 minutes
     return _record("explainer/story.html.j2", _ctx(spec), 1080, 1920, out, preview, motion_blur,
                    (lesson.get("title") or "lesson") + "story", fmt="lesson", voice=folder / "voice.wav")
 

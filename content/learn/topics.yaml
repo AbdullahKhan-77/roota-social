@@ -97,3 +97,59 @@ fundamentals:
   - Recursion without the headache
   - Concurrency vs parallelism
   - Clean functions, one job each
+
+backend:
+  - What a REST API actually is
+  - How a database index makes queries fast
+  - SQL joins, explained with two tables
+  - Database transactions and ACID
+  - Why N+1 queries make your API slow
+  - Authentication vs authorization
+  - How JWT login tokens work
+  - Sessions vs tokens for logging users in
+  - How websites store your password (hashing and salting)
+  - Rate limiting with a token bucket
+  - Idempotency, and why retries can charge a card twice
+  - Pagination, offset vs cursor
+  - Webhooks vs polling
+  - Message queues and why backends use them
+
+devops:
+  - What Docker actually does
+  - Containers vs virtual machines
+  - What Kubernetes does for you
+  - CI/CD, from git push to production
+  - Blue-green vs canary deployments
+  - Environment variables and secrets
+  - Logs, metrics and traces
+  - How a reverse proxy like Nginx works
+  - What a CDN does
+  - DNS, from domain name to IP address
+  - Infrastructure as code
+  - Health checks and why servers get restarted
+
+design:
+  - Design a URL shortener
+  - How caching works, and cache invalidation
+  - Load balancers, explained
+  - Horizontal vs vertical scaling
+  - Database sharding
+  - Database replication and read replicas
+  - The CAP theorem in plain words
+  - Consistent hashing
+  - Design a rate limiter
+  - How a news feed is built
+  - How chat apps deliver messages in real time
+  - Microservices vs a monolith
+
+swe:
+  - Clean code: naming things well
+  - What a code review should catch
+  - Unit, integration and end-to-end tests
+  - How to debug anything, step by step
+  - Big-O for real code, not just algorithms
+  - SOLID in plain words
+  - Dependency injection, explained
+  - Why you should write small functions
+  - Semantic versioning
+  - Technical debt, and when to pay it back
