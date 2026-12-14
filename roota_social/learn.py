@@ -1,36 +1,43 @@
-"""Teaching channel: 90-120 s faceless lessons (DSA, systems, C++, AI/ML, fundamentals) with an AI narrator.
+"""Teaching channel: 90-150 s faceless story lessons (DSA, systems, C++, AI/ML, fundamentals), Instagram 9:16 only.
 
-A lesson is a list of beats written by the AI. Each beat has what the narrator says and a scene type with its
-data (code walkthrough, array with pointers, tree, flow, memory, Big-O, compare, quiz, recap ...).
-The same film engine as the Roota explainers renders it in the channel's own brand and voice.
+A lesson is a story told over ONE evolving picture, like the creators it is modelled on:
+  chapters ("The problem", "The trick", ...) at the top, small subtitles at the bottom with key words coloured,
+  and in the middle a few objects (a tree, an array, a database table, code, a formula, a counter ...)
+  that are created once and then changed beat by beat as the narrator speaks.
+
+lesson.json:
+  {"title": "...", "beats": [
+     {"chapter": "The problem",                  # optional: starts a new chapter (numbered automatically)
+      "say": "You get the root of a binary tree.",
+      "keys": ["root", "binary tree"],            # words coloured in the subtitle
+      "do": [ {"op": "tree", "id": "t", "nodes": ["Rose","Ann","Ben"]},
+              {"op": "visit", "id": "t", "at": [0], "when": "root"} ]}   # "when": the word it lands on
+  ]}
+The engine (templates/explainer/story.js) documents every op.
 
 Folders:  lessons/drafts/<slug>/lesson.json   written by the AI (approved: false until you /approve)
-          lessons/ready/<slug>/               rendered: video.mp4 (9:16), video_16x9.mp4, image.jpg, lesson.json
+          lessons/ready/<slug>/               rendered: video.mp4 (9:16), image.jpg, lesson.json
           lessons/published/<slug>/           after the "Today's lesson" issue went out
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import random
 import re
 from pathlib import Path
 
 import yaml
 
 from .explainer import _record
-from .narrated import _chunks, _hl_words
 from .render import ROOT
 
 CHANNEL = ROOT / "channels" / "learn.yaml"
 LESSONS = ROOT / "lessons"
 DRAFTS, READY, PUBLISHED = LESSONS / "drafts", LESSONS / "ready", LESSONS / "published"
 
-FULL = {"title", "kinetic", "follow", "quiz"}                     # scenes whose words fill the screen
-MIN_DUR = {"title": 3.6, "definition": 5.0, "steps": 4.8, "code": 6.0, "compare": 5.6, "flow": 5.0, "array": 5.6,
-           "tree": 5.6, "stack": 5.0, "memory": 6.0, "bigo": 5.0, "quiz": 7.0, "recap": 4.8, "follow": 4.2, "kinetic": 2.6}
-TYPE_ALIAS = {"tree": "tree_lesson"}
-LEAD, TAIL = 0.35, 0.55
+CREATE = {"title", "tree", "array", "bars", "table", "code", "formula", "counter", "graph", "flow", "memory", "grid",
+          "stack", "term", "card", "icons", "plot"}
+LEAD, TAIL, MIN_BEAT, END_CARD = 0.18, 0.42, 1.8, 4.6
 
 
 def channel() -> dict:
@@ -41,36 +48,137 @@ def _seed(lesson: dict) -> int:
     return int(hashlib.md5((lesson.get("title") or "lesson").encode()).hexdigest()[:8], 16)
 
 
+def _norm(w: str) -> str:
+    return re.sub(r"[^a-z0-9+#]", "", w.lower())
+
+
+def _keyset(keys) -> set[str]:
+    out = set()
+    for k in keys or []:
+        for part in str(k).split():
+            if _norm(part):
+                out.add(_norm(part))
+    return out
+
+
+def _chunks(words: list[dict], max_chars: int = 26, max_words: int = 5) -> list[dict]:
+    """Subtitle phrases: a few words each, broken after punctuation."""
+    out, cur = [], []
+    for w in words:
+        cur.append(w)
+        text = " ".join(x["w"] for x in cur)
+        if len(cur) >= max_words or len(text) >= max_chars or re.search(r"[.,;:?!]$", w["w"]):
+            out.append(cur)
+            cur = []
+    if cur:
+        if out and len(cur) == 1 and len(" ".join(x["w"] for x in out[-1] + cur)) <= max_chars + 8:
+            out[-1] += cur
+        else:
+            out.append(cur)
+    return [{"t0": c[0]["t"], "t1": c[-1]["t"] + 0.35, "words": [{"w": x["w"], "key": x["key"]} for x in c]} for c in out]
+
+
+def _when(words: list[dict], when, after: float) -> float | None:
+    """Time of the first word matching `when` (a word or phrase) at or after `after`."""
+    if when is None:
+        return None
+    target = [_norm(p) for p in str(when).split() if _norm(p)]
+    if not target:
+        return None
+    for i, w in enumerate(words):
+        if w["t"] < after - 0.01:
+            continue
+        if all(i + j < len(words) and _norm(words[i + j]["w"]).startswith(target[j]) for j in range(len(target))):
+            return w["t"]
+    for w in words:                                    # fall back to any match in the beat
+        if _norm(w["w"]).startswith(target[0]):
+            return w["t"]
+    return None
+
+
+def time_ops(ops: list[dict], words: list[dict], s: float, d: float) -> list[dict]:
+    """Give every op a time: its 'when' word if set, creation ops at the start, the rest spread over the words."""
+    out, first = [], (words[0]["t"] if words else s + LEAD)
+    last = words[-1]["t"] if words else s + d - TAIL
+    free = [o for o in ops if o.get("when") is None and o.get("op") not in CREATE and o.get("op") != "clear"]
+    k = 0
+    for o in ops:
+        o = dict(o)
+        t = _when(words, o.get("when"), s)
+        if t is None:
+            if o.get("op") in CREATE or o.get("op") == "clear":
+                t = s + 0.05 if o.get("op") == "clear" else max(s + 0.1, first - 0.25)
+            else:
+                n = len(free)
+                frac = k / max(1, n) if n > 1 else 0.15
+                t = first + (last - first) * frac
+                k += 1
+        o["t"] = round(t + float(o.get("delay") or 0), 3)
+        out.append(o)
+    return out
+
+
+def _chapters(beats: list[dict]) -> list[list[int]]:
+    out = []
+    for i, b in enumerate(beats):
+        if b.get("chapter") or not out:
+            out.append([])
+        out[-1].append(i)
+    return out
+
+
+def auto_clear(beats: list[dict]) -> list[dict]:
+    """When a chapter starts, fade out whatever the new chapter doesn't use, so scenes never pile up."""
+    beats = [dict(b) for b in beats]
+    live: set[str] = set()
+    for idx in _chapters(beats):
+        used = {o.get("id") for i in idx for o in beats[i].get("do") or [] if o.get("op") not in CREATE and o.get("op") != "clear"}
+        stale = sorted(x for x in live - used if x)
+        first = beats[idx[0]]
+        if stale and first.get("chapter") and not any(o.get("op") == "clear" and o.get("id") == "all" for o in first.get("do") or []):
+            first["do"] = [{"op": "clear", "id": stale}] + list(first.get("do") or [])
+        for i in idx:
+            for o in beats[i].get("do") or []:
+                if o.get("op") in CREATE and o.get("id"):
+                    live.add(o["id"])
+                elif o.get("op") == "clear":
+                    ids = o.get("id")
+                    live -= set(live) if ids in (None, "all") else set([ids] if isinstance(ids, str) else ids)
+    return beats
+
+
 def plan_lesson(lesson: dict, folder: Path) -> dict:
-    """Voice every beat, time every word, add the follow end card. Cached in folder/plan.json + voice.wav."""
+    """Voice every beat, time every word and op, add the follow card. Cached in folder/plan.json + voice.wav."""
     from . import voice as V
     folder = Path(folder)
     cache = folder / "plan.json"
     if cache.exists() and (folder / "voice.wav").exists():
         return json.loads(cache.read_text(encoding="utf-8"))
     ch = channel()
-    rng = random.Random(_seed(lesson))
-    beats_in = [b for b in lesson.get("beats") or [] if str(b.get("say", "")).strip()]
-    beats_in.append({"type": "follow", "say": lesson.get("outro") or f"Follow {ch.get('name', '')} for a new lesson every weekday."})
-    flips = set(rng.sample(range(1, max(2, len(beats_in) - 1)), k=min(2, max(0, len(beats_in) - 3)))) if len(beats_in) > 4 else set()
-    clips, beats, t = [], [], 0.25
-    for i, bi in enumerate(beats_in):
-        typ = bi.get("type") or "kinetic"
-        audio, wts = V.say(bi["say"], voice=ch.get("voice") or "am_michael", speed=float(ch.get("speed") or 1.0))
+    vname, speed = ch.get("voice") or "am_michael", float(ch.get("speed") or 1.0)
+    clips, beats, t, n_chap = [], [], 0.35, 0
+    src = [b for b in lesson.get("beats") or [] if str(b.get("say", "")).strip()]
+    src = auto_clear(src)
+    for bi in src:
+        audio, wts = V.say(bi["say"], voice=vname, speed=speed)
         vdur = len(audio) / V.SR
-        dur = max(LEAD + vdur + TAIL, MIN_DUR.get(typ, 3.0))
-        hl = _hl_words(bi["say"], bi.get("hl"))
-        words = [{"w": w, "t": round(t + LEAD + wt, 3), "hl": j in hl} for j, (w, wt) in enumerate(wts)]
-        beats.append({"slot": f"b{i}", "type": TYPE_ALIAS.get(typ, typ), "s": round(t, 3), "d": round(dur, 3),
-                      "inv": i in flips and typ not in ("title", "follow", "code"),
-                      "variant": rng.randint(0, 99), "trans": rng.choice(["blur", "whip", "zoom", "rise", "blur", "iris"]),
-                      "chunks": _chunks(words, 7 if typ in FULL else 6), "say": bi["say"],
-                      "data": {k: v for k, v in bi.items() if k not in ("say", "hl", "type")}})
+        dur = max(LEAD + vdur + TAIL + float(bi.get("hold") or 0), MIN_BEAT)
+        keys = _keyset(bi.get("keys"))
+        words = [{"w": w, "t": round(t + LEAD + wt, 3), "key": _norm(w) in keys} for w, wt in wts]
+        chap = None
+        if bi.get("chapter"):
+            n_chap += 1
+            chap = {"n": n_chap, "label": str(bi["chapter"]), "kicker": str(bi.get("kicker") or lesson.get("kicker") or "")}
+        beats.append({"s": round(t, 3), "d": round(dur, 3), "chapter": chap, "say": bi["say"],
+                      "chunks": _chunks(words), "ops": time_ops(bi.get("do") or [], words, t, dur)})
         clips.append((t + LEAD, audio))
         t += dur
-    total = round(t + 0.4, 2)
-    spec = {"theme": lesson.get("theme") or "dark", "total": total, "beats": beats, "seed": _seed(lesson),
-            "icons": ["cpu", "branch", "terminal", "server", "file", "spark", "lock", "check"]}
+    outro = lesson.get("outro") or "Follow for a new lesson every weekday."
+    audio, wts = V.say(outro, voice=vname, speed=speed)
+    end = {"s": round(t + 0.2, 3), "d": round(max(END_CARD, len(audio) / V.SR + 1.6), 3)}
+    clips.append((end["s"] + 0.5, audio))
+    total = round(end["s"] + end["d"], 2)
+    spec = {"total": total, "seed": _seed(lesson), "beats": beats, "end": end, "title": lesson.get("title")}
     folder.mkdir(parents=True, exist_ok=True)
     V.write_track(clips, total, folder / "voice.wav")
     cache.write_text(json.dumps(spec, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -83,30 +191,26 @@ def _ctx(spec: dict) -> dict:
                   "handles": {"instagram": ch.get("handle")}, "cta": "Follow"}
     return {"spec_json": json.dumps(spec).replace("</", "<\\/"),
             "brand_json": json.dumps(brand_json).replace("</", "<\\/"),
-            "theme_json": json.dumps(ch.get("palette") or {}),
-            "mark_json": json.dumps(str(ch.get("mark") or "")[:3] or None),
-            "scripts": ["narrated_scenes.js", "learn_scenes.js", "narrated_run.js"]}
+            "theme_json": json.dumps({"story": ch.get("colors") or {}}),
+            "mark_json": json.dumps(str(ch.get("mark") or "")[:3] or None)}
 
 
-def render_lesson(lesson: dict, folder: Path, aspect: str = "9:16", preview=None, motion_blur: bool = True,
-                  out_name: str | None = None) -> Path:
+def render_lesson(lesson: dict, folder: Path, preview=None, motion_blur: bool = True, out_name: str | None = None) -> Path:
     folder = Path(folder).resolve()
     spec = plan_lesson(lesson, folder)
-    Wd, Hd = (1920, 1080) if aspect == "16:9" else (1080, 1920)
-    out = folder / (out_name or ("video_16x9.mp4" if aspect == "16:9" else "video.mp4"))
-    return _record("explainer/narrated.html.j2", _ctx(spec), Wd, Hd, out, preview, motion_blur,
-                   (lesson.get("title") or "lesson") + aspect, fmt="explainer", voice=folder / "voice.wav")
+    out = folder / (out_name or "video.mp4")
+    return _record("explainer/story.html.j2", _ctx(spec), 1080, 1920, out, preview, motion_blur,
+                   (lesson.get("title") or "lesson") + "story", fmt="explainer", voice=folder / "voice.wav")
 
 
 def render_all(lesson: dict, folder: Path) -> Path:
-    """9:16 + 16:9 + cover, then tidy the temporary voice files."""
+    """The Instagram 9:16 video + a cover image, then tidy the temporary voice files."""
     folder = Path(folder).resolve()
-    render_lesson(lesson, folder, "9:16")
-    render_lesson(lesson, folder, "16:9")
+    render_lesson(lesson, folder)
     spec = plan_lesson(lesson, folder)
     b = spec["beats"][0]
-    at = round(b["s"] + min(b["d"] - .3, 2.6), 2)
-    shots = render_lesson(lesson, folder, "9:16", preview=[at], out_name="cover.mp4")
+    at = round(min(b["s"] + b["d"] - 0.2, 3.0), 2)
+    shots = render_lesson(lesson, folder, preview=[at], out_name="cover.mp4")
     (Path(shots) / f"cover_t{at:05.2f}.jpg").replace(folder / "image.jpg")
     for tmp in ("voice.wav", "plan.json"):
         (folder / tmp).unlink(missing_ok=True)

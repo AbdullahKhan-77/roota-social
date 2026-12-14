@@ -4,7 +4,7 @@ Daily flow (python -m roota_social lessons tick):
   1. keep 3 lessons in the pipeline: draft new scripts (AI writes, a strict reviewer pass fixes errors)
      review on  -> each draft opens an issue "Review lesson: ..."; reply /approve or /redo
      review off -> drafts are approved immediately
-  2. render approved drafts (9:16 + 16:9 + cover) -> lessons/ready/
+  2. render approved drafts (Instagram 9:16 video + cover) -> lessons/ready/
   3. Mon-Fri: move the oldest ready lesson to lessons/published/ and open "Today's lesson: ..." with captions + files
 """
 from __future__ import annotations
@@ -27,62 +27,107 @@ from .render import ROOT
 TOPICS = ROOT / "content" / "learn" / "topics.yaml"
 STATE = ROOT / "content" / "learn" / "state.json"
 CATS = ["dsa", "systems", "cpp", "ai", "fundamentals"]
-SCENES = {"title", "kinetic", "definition", "steps", "code", "compare", "flow", "array", "tree", "stack", "memory",
-          "bigo", "quiz", "recap"}
-VISUAL = SCENES - {"title", "kinetic", "recap", "quiz", "definition"}
+CREATE = {"title", "tree", "array", "bars", "table", "code", "formula", "counter", "graph", "flow", "memory", "grid",
+          "stack", "term", "card", "icons", "plot"}
+CHANGE = {"clear", "move", "focus", "unfocus", "stamp", "note", "visit", "reset", "badge", "ghost", "mark", "dim", "set",
+          "text", "swap", "ptr", "range", "add", "push", "pop", "line", "lines", "edge", "packet", "link", "free", "draw", "circle"}
+VISUAL = CREATE - {"title", "formula", "counter", "card"}
 
-SYSTEM = """You write short faceless tech lessons for the channel "{name}" ({tagline}).
-Audience: CS students and junior engineers. A calm male narrator reads your script; words appear on screen as he
-speaks, between animated teaching visuals. Being CORRECT matters more than being clever: every claim, number and
-line of code must be right. Teach one idea well. Plain spoken English, short sentences, no hype, no emojis."""
+SYSTEM = """You write short faceless tech lessons for the Instagram channel "{name}" ({tagline}).
+The style is a STORY told over ONE evolving picture, like the best educational reels: a concrete example with
+names and real values, a problem, the obvious approach, the trick, why it works, then the code.
+A calm male narrator reads your lines; small subtitles show them at the bottom. In the middle, a few objects
+(an array, a tree, a table, code ...) are created once and then CHANGED step by step as he speaks
+(pointers move, cells light up, rows get added, counters tick). The picture must always show exactly what is being said.
+Being CORRECT matters more than anything: every claim, number, index and line of code must be right.
+Plain spoken English, short sentences, curious tone, no hype, no emojis."""
 
-PROMPT = """Write a 90-120 second lesson on: {topic}
+PROMPT = """Write a 100-140 second story lesson on: {topic}
 Category: {cat}
 
 Return JSON:
 {{
- "title": "short lesson title (max 40 chars)",
- "beats": [ 10-13 beats, in order. Each beat: {{"type": one of the scene types below, "say": "what the narrator says, max 28 words", ...that type's data}} ],
- "linkedin_text": "3-6 short lines teaching the core idea, then 'Full 2-minute lesson in the video.' No hashtags.",
- "instagram_caption": "1-2 short lines. No hashtags.",
+ "title": "short lesson title (max 50 chars)",
+ "kicker": "2-3 word series label, e.g. Interview classic, C++ crashes, How it works",
+ "beats": [ 16-26 beats in order ],
+ "instagram_caption": "1-2 short lines that make people want to watch. No hashtags.",
+ "linkedin_text": "3-6 short lines teaching the core idea. No hashtags.",
  "x_text": "one or two sentences, max 200 chars, no hashtags, no links",
  "hashtags": [5 relevant hashtags without #, most specific first]
 }}
 
-Scene types and their data (copy key names exactly):
-- title:      {{"kicker": "Category · subtopic", "title": "max 36 chars"}}            FIRST beat, always
-- kinetic:    {{"hl": "1-3 words copied from say"}}                                   words only, for a punchy line
-- definition: {{"term": "max 24 chars", "definition": "max 110 chars, precise"}}
-- steps:      {{"steps": [2-4 items, max 36 chars each]}}
-- code:       {{"lang": "cpp|python|java|js|go", "code": [3-12 lines, max 44 chars each, must be correct and compile],
-               "focus": [1-based line numbers explained, in order, max 4], "notes": {{"line number": "max 22 chars"}}}}
-- compare:    {{"left": {{"label": "max 18 chars", "items": [2-3, max 34 chars]}}, "right": {{...same}}}}  left = wrong/old, right = right/new
-- flow:       {{"nodes": [3-5 labels, max 16 chars]}}                                 a pipeline, request path or architecture
-- array:      {{"values": [5-9 short values], "ops": [3-8 steps, in the order the narrator describes them]}}
-               op shapes: {{"op":"pointer","name":"i","at":0}} {{"op":"move","name":"i","to":3}} {{"op":"highlight","at":[2],"tone":"focus|good|bad"}}
-                          {{"op":"dim","at":[0,1]}} {{"op":"swap","a":1,"b":4}} {{"op":"set","at":2,"value":"9"}}  any op may add "text": "max 24 chars"
-               indices must be valid; the ops must match the narration exactly
-- tree:       {{"nodes": [level-order values, null for empty, max 15], "path": [indices visited in order], "found": index or null}}  must be a valid BST if you call it one
-- stack:      {{"kind": "stack|queue", "ops": [{{"push": "x"}}, {{"pop": true}} ...] max 8}}
-- memory:     {{"stack": [{{"name","value","points_to": heap id or null, "dangling": true|false}}] max 2, "heap": [{{"id","label","value","freed": true|false}}] max 2}}
-- bigo:       {{"curves": subset of ["1","log n","n","n log n","n^2","2^n"], "highlight": one of them}}
-- quiz:       {{"question": "max 70 chars", "options": [3 short options], "answer": index}}   at most one, near the end; the say asks the question
-- recap:      {{"points": [3 items, max 32 chars]}}                                    LAST beat, always
+A beat: {{"chapter": "optional, starts a new chapter, 1-3 words (The problem / The obvious way / The trick / Why it works / The code)",
+          "say": "ONE short spoken sentence, 4-18 words",
+          "keys": ["1-3 words from say to colour in the subtitle"],
+          "do": [ ops that happen while it is spoken ]}}
+Each op may carry "when": "a word from that beat's say" (the op lands on that word). Give "when" to almost every op.
+Max 3 objects on screen at once; the screen stacks them top to bottom in this order: place "upper" (formula, counter), "main", "lower".
+
+OBJECTS (create once with an id, then change them):
+- title    {{"op":"title","id":"hook","text":"max 4 words","kicker":"optional","sub":"optional short line","keys":["word"]}}   only for the hook
+- array    {{"op":"array","id":"a","values":[3,9,11,6,2,8],"label":"optional"}}            3-9 values
+- bars     {{"op":"bars","id":"b","values":[5,2,8,1]}}                                     numbers as bars (sorting)
+- tree     {{"op":"tree","id":"t","nodes":["Rose","Ann","Ben","Cal",null,"Eve"]}}          level order, null = gap, max 15; names or numbers
+- graph    {{"op":"graph","id":"g","nodes":[{{"id":"A","x":10,"y":20}},...],"edges":[["A","B",4],...],"directed":false}}  x,y in 0..100, max 8 nodes
+- table    {{"op":"table","id":"m","title":"hash map · seen","cols":["key","value"],"rows":[["3","0"]],"room":3,"icon":"db"}}   room = empty rows to grow into
+- grid     {{"op":"grid","id":"d","rows":3,"cols":4,"values":[["0","",""]],"colh":["","a","b"],"rowh":["",...]}}   DP tables / matrices
+- stack    {{"op":"stack","id":"s","kind":"stack|queue","items":["main()"]}}
+- memory   {{"op":"memory","id":"mem","stack":[{{"name":"p","value":"0x5f20"}}],"heap":[{{"id":"h1","label":"int[8]","value":"1 3 4 5"}}]}}
+- flow     {{"op":"flow","id":"fl","nodes":[{{"label":"Browser","icon":"laptop"}},{{"label":"DNS","icon":"globe"}}],"dir":"down|right"}}
+- icons    {{"op":"icons","id":"p","items":[{{"icon":"user","label":"alex"}}]}}    icons: user users phone laptop db server lock key globe cloud cpu file mail clock bulb gear warn bug book brain chart shield box hash blender link
+- code     {{"op":"code","id":"code","lang":"python|cpp|java|js|go","lines":[3-12 lines, max 44 chars each, must run/compile]}}
+- term     {{"op":"term","id":"tm","lines":["$ g++ main.cpp && ./a.out"]}}
+- formula  {{"op":"formula","id":"f","text":"depth = max(left, right) + 1","note":"optional grey line","place":"upper"}}   one line, max 30 chars
+- counter  {{"op":"counter","id":"c","value":0,"label":"checks","place":"upper"}}
+- card     {{"op":"card","id":"k","title":"hash function","text":"SHA-256","sub":"optional","icon":"hash"}}
+- plot     {{"op":"plot","id":"pl","points":[[1,2,0],[7,8,1]],"xlabel":"size","ylabel":"price"}}   x,y in 0..10, third = class 0/1/2
+
+CHANGES:
+- array/bars: {{"op":"ptr","id":"a","name":"i","at":0}} (create or move a pointer) · {{"op":"mark","id":"a","at":[2,4],"tone":"good|bad|focus|info|dim"}}
+  {{"op":"swap","id":"a","a":1,"b":4}} · {{"op":"set","id":"a","at":2,"value":"9"}} · {{"op":"range","id":"a","from":2,"to":5,"label":"lo..hi"}} · {{"op":"reset","id":"a"}}
+- tree: {{"op":"visit","id":"t","at":[0,1,3],"tone":"focus"}} (one after another) · {{"op":"badge","id":"t","values":{{"3":"1","4":"1"}}}} (numbers next to nodes)
+  {{"op":"ghost","id":"t","label":"0"}} (dashed empty children) · {{"op":"reset","id":"t"}}
+- graph: {{"op":"visit","id":"g","node":["A","B"]}} · {{"op":"edge","id":"g","edges":[["A","B"]],"tone":"good"}} · {{"op":"badge","id":"g","values":{{"B":"4"}}}} · {{"op":"packet","id":"g","from":"A","to":"B","label":"pkt"}}
+- table: {{"op":"add","id":"m","row":["9","1"],"tone":"info"}} · {{"op":"mark","id":"m","at":[2],"tone":"good"}} · {{"op":"set","id":"m","row":0,"col":1,"value":"x"}}
+- grid: {{"op":"set","id":"d","r":1,"c":2,"value":"3","tone":"good"}} · {{"op":"mark","id":"d","cells":[[1,2]],"tone":"focus"}}
+- stack: {{"op":"push","id":"s","value":"f(3)"}} · {{"op":"pop","id":"s"}}
+- memory: {{"op":"link","id":"mem","from":"p","to":"h1"}} · {{"op":"free","id":"mem","block":"h1"}} · {{"op":"set","id":"mem","name":"p","value":"dangling"}}
+- flow: {{"op":"packet","id":"fl","from":0,"to":2,"label":"GET /"}} · {{"op":"mark","id":"fl","at":[1]}}
+- code: {{"op":"line","id":"code","line":5,"note":"max 20 chars"}} (highlight a line) · {{"op":"lines","id":"code"}} (show all again)
+- term: {{"op":"add","id":"tm","text":"Segmentation fault","tone":"bad"}}
+- formula/card/counter: {{"op":"set","id":"f","text":"need = 13 - 3 = 10"}} · {{"op":"set","id":"c","value":15,"tone":"bad","label":"checks"}}
+- plot: {{"op":"draw","id":"pl","x1":0,"y1":1,"x2":10,"y2":9}} (a line) · {{"op":"circle","id":"pl","x":5,"y":5,"r":2}} · {{"op":"add","id":"pl","points":[[3,4,1]]}}
+- any object: {{"op":"stamp","id":"a","kind":"check|cross"}} · {{"op":"note","id":"a","text":"short italic note","side":"below|above"}}
+  {{"op":"focus","id":["a"]}} / {{"op":"unfocus"}} · {{"op":"clear","id":"a"}} or {{"op":"clear","id":"all"}}
 
 Rules:
-- Total narration 230-300 words. Hook in the first two beats (why should anyone care?).
-- At least 3 visual beats from: steps, code, compare, flow, array, tree, stack, memory, bigo.
-- Say lines are spoken: no code symbols, write "O of n" style math as "O(n)" (the voice reads it), say "C plus plus" as "C++".
-- The visuals must match what the narrator says at that moment.
+- Beat 1 is the hook: a title op plus a line that makes people stay (a question, a surprising fact, a challenge). No "In this video".
+- Use a concrete example with real values (named people, a specific array, a specific request) and walk through it step by step.
+  Every step the narrator describes must be visible: if he says "move to the next number", a pointer moves.
+- 4-6 chapters. End with a short chapter showing the key code (if the topic has code) and one takeaway line.
+- Total narration 260-360 words. One idea per beat. Don't repeat the same op pattern more than 5 times in a row.
+- Spoken lines: no code symbols. Say "O(n)" style math as O(n) (the voice reads it), say C++ as C++.
 - No invented statistics. If unsure about a detail, leave it out.
 {roota}
 Do not end with a call to follow; the video adds its own end card.
+
+Example of the shape (a different topic, shortened):
+{example}
 """
 
-REVIEW = """You are a strict senior engineer reviewing a lesson script before it is published to thousands of students.
-Check EVERY technical claim, complexity, definition and line of code (does it compile, is the algorithm right,
-do array ops / tree paths match the narration and use valid indices). Fix anything wrong or misleading, keep the
-same JSON shape and scene types, keep it 230-300 spoken words, and return the corrected JSON only.
+EXAMPLE = """{"title":"Max depth of a binary tree","kicker":"Interview classic","beats":[
+ {"say":"How deep is this family tree? Most people count it wrong.","keys":["wrong."],"do":[{"op":"title","id":"hook","text":"How deep is it?","keys":["deep"]}]},
+ {"chapter":"The problem","say":"Rose has two kids, Ann and Ben.","keys":["Rose"],"do":[{"op":"tree","id":"t","nodes":["Rose","Ann","Ben","Cal","Dee",null,"Eve"]},{"op":"visit","id":"t","at":[0],"when":"Rose"},{"op":"visit","id":"t","at":[1,2],"when":"Ann"}]},
+ {"say":"Depth is the longest path from the top to a leaf.","keys":["longest"],"do":[{"op":"reset","id":"t"},{"op":"visit","id":"t","at":[0,1,3],"tone":"good","when":"longest"},{"op":"counter","id":"c","value":3,"label":"depth","place":"upper","when":"leaf."}]},
+ {"chapter":"The trick","say":"Ask each person one question: how deep is your side?","keys":["one","question:"],"do":[{"op":"clear","id":"c"},{"op":"reset","id":"t"},{"op":"formula","id":"f","text":"depth = max(left, right) + 1","place":"upper","when":"question"}]},
+ {"say":"Empty spots answer zero.","keys":["zero."],"do":[{"op":"ghost","id":"t","label":"0","when":"empty"}]},
+ {"say":"Leaves get max of zero and zero, plus one.","keys":["plus","one."],"do":[{"op":"badge","id":"t","values":{"3":"1","4":"1","6":"1"},"when":"leaves"}]}
+]}"""
+
+REVIEW = """You are a strict senior engineer reviewing a lesson script before it goes to thousands of students.
+Check EVERY technical claim, number, complexity, index and line of code (does it compile/run, is the algorithm right).
+Check that every op matches what is being said at that moment and refers to an object that exists, with valid indices.
+Fix anything wrong, misleading or out of sync. Keep the same JSON shape, keep 260-360 spoken words, return the corrected JSON only.
 
 Lesson JSON:
 {lesson}"""
@@ -112,52 +157,74 @@ def next_topic(state: dict, override: str | None = None) -> tuple[str, str]:
 
 
 def validate(lesson: dict) -> None:
+    """Structure checks the AI can fix on a retry: beats, ops, ids, indices, code size, length."""
     beats = lesson.get("beats") or []
-    if not (8 <= len(beats) <= 15):
-        raise ValueError(f"need 10-13 beats, got {len(beats)}")
-    if beats[0].get("type") != "title":
-        beats.insert(0, {"type": "title", "say": lesson.get("title", ""), "kicker": "Lesson", "title": lesson.get("title", "")})
-    words = 0
+    if not (12 <= len(beats) <= 32):
+        raise ValueError(f"need 16-26 beats, got {len(beats)}")
+    sizes: dict[str, tuple[str, int]] = {}          # id -> (type, size)
+    words, visual, chapters = 0, 0, 0
     for i, b in enumerate(beats):
-        t = b.get("type")
-        if t not in SCENES:
-            raise ValueError(f"beat {i}: unknown type {t}")
         say = re.sub(r"[`*_#]", "", str(b.get("say", ""))).strip()
         if not say:
             raise ValueError(f"beat {i}: empty say")
-        if len(say.split()) > 34:
-            raise ValueError(f"beat {i}: say is {len(say.split())} words, max 28")
+        if len(say.split()) > 24:
+            raise ValueError(f"beat {i}: say is {len(say.split())} words; keep beats to one short sentence (max 18)")
         b["say"] = say
         words += len(say.split())
-        if t == "code":
-            code = b.get("code") or []
-            if not code or len(code) > 12:
-                raise ValueError(f"beat {i}: code needs 1-12 lines")
-            b["code"] = [str(c)[:52] for c in code]
-            b["focus"] = [int(x) for x in (b.get("focus") or []) if str(x).isdigit() and 1 <= int(x) <= len(code)][:4]
-            b["notes"] = {str(k): str(v)[:26] for k, v in (b.get("notes") or {}).items()}
-        if t == "array":
-            n = len(b.get("values") or [])
-            if not (3 <= n <= 10):
-                raise ValueError(f"beat {i}: array needs 3-10 values")
-            for o in b.get("ops") or []:
-                for key in ("at", "to", "a", "b"):
-                    for v in ([o[key]] if not isinstance(o.get(key), list) else o[key]) if key in o else []:
-                        if not isinstance(v, int) or not 0 <= v < n:
-                            raise ValueError(f"beat {i}: array op index {v} out of range")
-        if t == "tree":
-            nodes = b.get("nodes") or []
-            if len(nodes) > 15 or any(not isinstance(p, int) or p >= len(nodes) or nodes[p] is None for p in b.get("path") or []):
-                raise ValueError(f"beat {i}: tree path must point at existing nodes")
-        if t == "quiz":
-            if len(b.get("options") or []) < 2 or not isinstance(b.get("answer"), int) or b["answer"] >= len(b["options"]):
-                raise ValueError(f"beat {i}: quiz needs options and a valid answer index")
-    if beats[-1].get("type") != "recap":
-        raise ValueError("last beat must be a recap")
-    if not 180 <= words <= 340:
-        raise ValueError(f"narration is {words} words; aim for 230-300")
-    if sum(b["type"] in VISUAL for b in beats) < 3:
-        raise ValueError("needs at least 3 visual beats")
+        chapters += bool(b.get("chapter"))
+        b["keys"] = [k for k in (b.get("keys") or []) if isinstance(k, str)][:4]
+        for o in b.get("do") or []:
+            op, oid = o.get("op"), o.get("id")
+            if op not in CREATE | CHANGE:
+                raise ValueError(f"beat {i}: unknown op {op!r}")
+            if op in CREATE:
+                if not oid:
+                    raise ValueError(f"beat {i}: {op} needs an id")
+                n = {"array": len(o.get("values") or []), "bars": len(o.get("values") or []), "tree": len(o.get("nodes") or []),
+                     "code": len(o.get("lines") or o.get("code") or []), "table": len(o.get("rows") or []),
+                     "flow": len(o.get("nodes") or o.get("items") or [])}.get(op, 0)
+                if op in ("array", "bars") and not 2 <= n <= 12:
+                    raise ValueError(f"beat {i}: {op} needs 2-12 values")
+                if op == "tree" and not 1 <= n <= 15:
+                    raise ValueError(f"beat {i}: tree needs 1-15 nodes")
+                if op == "code":
+                    lines = o.get("lines") or o.get("code") or []
+                    if not 1 <= len(lines) <= 14:
+                        raise ValueError(f"beat {i}: code needs 1-14 lines")
+                    o["lines"] = [str(x)[:56] for x in lines]
+                sizes[oid] = (op, n)
+                visual += op in VISUAL
+                continue
+            if op in ("clear", "unfocus", "focus"):
+                ids = [] if oid in (None, "all") else ([oid] if isinstance(oid, str) else list(oid))
+                for x in ids:
+                    sizes.pop(x, None) if op == "clear" else None
+                continue
+            if oid not in sizes:
+                raise ValueError(f"beat {i}: {op} uses id {oid!r} which is not on screen (create it first)")
+            typ, n = sizes[oid]
+            idx = []
+            for key in ("at", "a", "b", "from", "to"):
+                v = o.get(key)
+                if v is None or (op == "packet" and typ == "graph"):
+                    continue
+                idx += v if isinstance(v, list) else [v]
+            if typ in ("array", "bars", "tree", "flow") and op not in ("note", "stamp", "clear"):
+                for v in idx:
+                    if not isinstance(v, int) or not 0 <= v < n:
+                        raise ValueError(f"beat {i}: {op} index {v!r} is outside {oid} (0..{n - 1})")
+            if typ == "tree" and op == "badge":
+                for k in (o.get("values") or {}):
+                    if not str(k).isdigit() or not 0 <= int(k) < n:
+                        raise ValueError(f"beat {i}: badge node {k!r} is outside tree {oid}")
+            if typ == "code" and op == "line" and not 1 <= int(o.get("line") or 0) <= n:
+                raise ValueError(f"beat {i}: code line {o.get('line')} does not exist")
+    if chapters < 3:
+        raise ValueError("use at least 3 chapters")
+    if visual < 1:
+        raise ValueError("needs at least one visual object (array, tree, table, code, graph ...)")
+    if not 200 <= words <= 420:
+        raise ValueError(f"narration is {words} words; aim for 260-360")
 
 
 def draft(topic: str | None = None) -> Path:
@@ -169,7 +236,7 @@ def draft(topic: str | None = None) -> Path:
         roota = ("- Optional, only if it fits naturally: one short line saying tools like Roota (tryroota.dev, coming soon) "
                  "trace a crash back to its root cause. No other promotion.")
     system = SYSTEM.format(name=ch.get("name", ""), tagline=ch.get("tagline", ""))
-    prompt = PROMPT.format(topic=topic, cat=cat, roota=roota)
+    prompt = PROMPT.format(topic=topic, cat=cat, roota=roota, example=EXAMPLE)
     last = None
     for attempt in range(4):
         try:
@@ -200,14 +267,17 @@ def draft(topic: str | None = None) -> Path:
 
 
 def script_md(lesson: dict) -> str:
-    lines = [f"# {lesson['title']}", f"*{lesson.get('category')} · {lesson.get('topic')}*", ""]
+    lines = [f"# {lesson['title']}", f"*{lesson.get('category', '')} · {lesson.get('topic', '')}*", ""]
     for i, b in enumerate(lesson["beats"], 1):
-        extra = {k: v for k, v in b.items() if k not in ("type", "say", "hl")}
-        lines.append(f"**{i}. {b['type']}**: {b['say']}")
-        if b["type"] == "code":
-            lines.append("```" + str(b.get("lang", "")) + "\n" + "\n".join(b.get("code") or []) + "\n```")
-        elif extra:
-            lines.append(f"<sub>{json.dumps(extra, ensure_ascii=False)[:300]}</sub>")
+        if b.get("chapter"):
+            lines += [f"### {b['chapter']}", ""]
+        lines.append(f"**{i}.** {b['say']}")
+        for o in b.get("do") or []:
+            if o.get("op") == "code":
+                lines.append("```" + str(o.get("lang", "")) + "\n" + "\n".join(o.get("lines") or []) + "\n```")
+            else:
+                rest = {k: v for k, v in o.items() if k not in ("op", "id")}
+                lines.append(f"<sub>{o.get('op')} {o.get('id', '')} {json.dumps(rest, ensure_ascii=False)[:160]}</sub>")
         lines.append("")
     return "\n".join(lines)
 
@@ -216,10 +286,10 @@ def review_body(lesson: dict, folder: Path) -> str:
     words = sum(len(b["say"].split()) for b in lesson["beats"])
     rel = folder.relative_to(ROOT).as_posix()
     repo, branch = os.getenv("GITHUB_REPOSITORY", ""), os.getenv("GITHUB_REF_NAME") or "main"
-    return f"""**New lesson script** ({len(lesson['beats'])} scenes, {words} spoken words, about {round(words / 2.5)} s).
+    return f"""**New lesson script** ({len(lesson['beats'])} beats, {words} spoken words, about {round(words / 2.6) + 6} s).
 
 Reply with one of these:
-- `/approve` renders it (about 45 min) and queues it for the next weekday
+- `/approve` renders it (about 30 min) and queues it for the next weekday
 - `/redo` throws it away and writes a new script on another topic
 - or [edit the script](https://github.com/{repo}/edit/{branch}/{rel}/lesson.json) first, then reply `/approve`
 
@@ -307,26 +377,30 @@ def publish_today() -> Path | None:
     link = lambda f: f"[{f}](https://github.com/{repo}/raw/{branch}/{rel}/{f})"
     tags = " ".join("#" + t.lstrip("#") for t in (lesson.get("hashtags") or [])[:5])
     ch = channel()
-    body = f"""**Today's lesson: {lesson['title']}**. Post it, then close this issue.
+    body = f"""**Today's lesson: {lesson['title']}**. Post it as an Instagram Reel, then close this issue.
 
-## LinkedIn (16:9 video: {link('video_16x9.mp4')})
+## Instagram Reel (video: {link('video.mp4')})
 ```
-{lesson.get('linkedin_text', '').strip()}
+{lesson.get('instagram_caption', '').strip()}
 
 Follow {ch.get('handle', '')} for a new lesson every weekday.
 
 {tags}
 ```
-## Instagram Reels / TikTok / YouTube Shorts (9:16 video: {link('video.mp4')})
+<details><summary>Optional: same video on LinkedIn, X, YouTube Shorts or TikTok</summary>
+
+LinkedIn
 ```
-{lesson.get('instagram_caption', '').strip()}
+{lesson.get('linkedin_text', '').strip()}
 
 {tags}
 ```
-## X (16:9 video: {link('video_16x9.mp4')})
+X
 ```
 {(lesson.get('x_text') or '').strip()} {('#' + lesson['hashtags'][0].lstrip('#')) if lesson.get('hashtags') else ''}
 ```
+</details>
+
 Cover image: {link('image.jpg')}
 
 <sub>Links work a few seconds after this issue opens (once the run has pushed).</sub>"""

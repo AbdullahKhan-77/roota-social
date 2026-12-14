@@ -16,11 +16,12 @@ review: true                  # true = each script opens an issue; reply /approv
 # How often a lesson may mention Roota (0 = never). 0.2 = about 1 in 5, only where it genuinely fits.
 roota_mentions: 0.2
 
-# Colours (blue/violet, so the channel doesn't look like Roota). glow/glow2 are "r,g,b".
-palette:
-  dark:  {bg: "#0A0B10", bg2: "#05060A", fg: "#EEF0F6", mute: "#8A90A3", acc: "#5B8CFF", acc2: "#8B6CFF", deep: "#2F5BD8",
-          glow: "91,140,255", glow2: "139,108,255", card: "rgba(18,20,30,.94)", cardb: "rgba(255,255,255,.09)",
-          line: "rgba(255,255,255,.14)", chip: "rgba(255,255,255,.06)", danger: "#FF6B6B"}
-  light: {bg: "#F5F6FA", bg2: "#E9ECF8", fg: "#0B0D14", mute: "#5F6577", acc: "#3156E0", acc2: "#5B8CFF", deep: "#2443B8",
-          glow: "91,140,255", glow2: "139,108,255", card: "rgba(255,255,255,.96)", cardb: "rgba(11,13,20,.09)",
-          line: "rgba(11,13,20,.14)", chip: "rgba(11,13,20,.045)", danger: "#E5484D"}
+# Colours of the story videos (dark, warm gold + teal). Any you leave out keep the defaults.
+colors:
+  bg: "#0C0E12"        # background
+  fg: "#EDEAE3"        # text
+  acc: "#F2B84B"       # gold: pointers, key words, highlights
+  acc2: "#5FD0C5"      # teal: second highlight, tables
+  good: "#62D48F"
+  bad: "#F06A6A"
+  glow: "242,184,75"   # r,g,b of the soft background glow

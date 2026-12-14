@@ -152,23 +152,28 @@ python -m roota_social generate --format explainer --topic "..."   # AI-written 
 ```
 Libraries are bundled in `vendor/` (Three.js, MIT; GSAP, free "Standard no-charge" licence that allows commercial use).
 
-## Teaching channel (faceless lessons, separate from Roota)
+## Teaching channel (faceless story lessons, separate from Roota)
 
-Short 90-120 second lessons on DSA, systems, C++, AI/ML and CS fundamentals, in the same motion style, with a
-male American voice (Kokoro `am_michael`). Five a week, Monday to Friday. Settings live in `channels/learn.yaml`
-(name, handle, logo letters, voice, colours, whether you review scripts). Topics live in `content/learn/topics.yaml`;
-add or remove lines freely.
+100-140 second Instagram Reels (9:16 only) on DSA, systems, C++, AI/ML and CS fundamentals, told as a story over one
+evolving picture, the way the best educational reels do it: a hook, chapters at the top ("The problem", "The obvious
+way", "The trick", "The code"), small subtitles at the bottom with key words in colour, and in the middle a few objects
+(an array, a tree, a hash-map table, a graph, code, a formula, a counter, memory boxes, a terminal, a plot ...) that are
+created once and then change as the narrator speaks: pointers move, cells light up, rows get added, counters tick.
+Male American voice (Kokoro `am_michael`), five lessons a week.
+
+Settings live in `channels/learn.yaml` (name, handle, logo letters, voice, colours, review on/off).
+Topics live in `content/learn/topics.yaml`; add or remove lines freely.
 
 **How a lesson gets made**
-1. Every morning `Lessons (teaching channel)` keeps 3 lessons in the pipeline. The AI writes a script, then a second
-   "strict senior engineer" pass checks every claim and line of code, then the script is checked for valid
-   indices, line lengths and timing.
-2. With `review: true`, each script opens an issue **Review lesson: ...** that shows the full script. Reply `/approve`
-   to render it, or `/redo` to throw it away and get a new topic. You can edit `lesson.json` first (the issue links to it).
+1. Every morning `Lessons (teaching channel)` keeps 3 lessons in the pipeline. The AI writes the story script with the
+   on-screen actions, a second "strict senior engineer" pass checks every claim, index and line of code, then the code
+   checks that every action points at something that exists (valid indices, code lines, objects on screen).
+2. With `review: true`, each script opens an issue **Review lesson: ...** that shows the whole script. Reply `/approve`
+   to render it, or `/redo` for a new topic. You can edit `lesson.json` first (the issue links to it).
    Only comments from you (the repo owner) count.
-3. An approved lesson renders as a 9:16 video, a 16:9 video and a cover image (about 45 minutes) and waits in `lessons/ready/`.
-4. Monday to Friday an issue **Today's lesson: ...** opens with the LinkedIn, Instagram/Shorts and X captions plus links
-   to the videos. Post them, then close the issue.
+3. An approved lesson renders as a 9:16 video plus a cover image (about 30 minutes) and waits in `lessons/ready/`.
+4. Monday to Friday an issue **Today's lesson: ...** opens with the Instagram caption and a link to the video
+   (LinkedIn and X captions are tucked underneath if you ever want them). Post it, then close the issue.
 
 **Commands**
 ```
@@ -178,12 +183,9 @@ python -m roota_social lessons render --folder lessons/drafts/<name>   # render 
 python -m roota_social lessons tick                            # what the daily run does
 ```
 Run the workflow by hand from the Actions tab with a **topic** to get a lesson on something specific.
+`examples/lesson_two_sum.json` is a complete hand-written lesson that shows every part of the format.
 
-**Scenes the writer can use:** title, kinetic words, definition, steps, code (highlighted lines and notes), compare,
-flow, array (pointers, swaps, highlights), binary tree, stack/queue, memory (stack vs heap, dangling pointers),
-Big-O chart, quiz with a countdown, recap, and a follow end card.
-
-Set `review: false` once you trust the scripts; lessons then render and post-queue without asking.
+Set `review: false` once you trust the scripts; lessons then render and queue without asking.
 
 ## About Canva / Pinterest templates
 Canva's Autofill API (the only way to fill Canva templates automatically) needs a paid Canva Pro/Teams/Enterprise
