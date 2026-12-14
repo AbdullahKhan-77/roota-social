@@ -1,0 +1,353 @@
+{
+ "title": "Dex and the broken deployment",
+ "kicker": "DevOps basics",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex is trying to push his new order feature to production. He expects a quick update, but things are not going as planned.",
+   "keys": [
+    "Dex",
+    "production"
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "Ben walks in, looking stressed. The server crashes every time Dex tries to deploy, resulting in downtime for the users.",
+   "keys": [
+    "crashing",
+    "deploy"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center"
+    },
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "The site is down again, Dex!",
+     "do": "explain"
+    }
+   ]
+  },
+  {
+   "say": "Dex checks his terminal. He was manually SSH-ing into the server and running commands, but he forgot to stop the database before copying files.",
+   "keys": [
+    "terminal",
+    "error"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "over",
+     "on": "dex"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "ssh user@prod-server",
+      "cp app.py /var/www/app/",
+      "Error: Database locked",
+      "500 Internal Server Error"
+     ],
+     "tone": "error"
+    }
+   ]
+  },
+  {
+   "say": "He has to manually copy files, stop processes, and restart services every single time. It is repetitive and error-prone.",
+   "keys": [
+    "manually",
+    "restart"
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "Manual Deploy Failed",
+     "tone": "bad"
+    },
+    {
+     "op": "act",
+     "who": "dex",
+     "do": "facepalm"
+    }
+   ]
+  },
+  {
+   "chapter": "Why",
+   "kicker": "The issue",
+   "say": "Human error is inevitable when processes rely on manual steps. DevOps aims to change this by automating the workflow.",
+   "keys": [
+    "Human",
+    "automated"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "flow",
+     "id": "f",
+     "nodes": [
+      {
+       "label": "Code",
+       "icon": "code"
+      },
+      {
+       "label": "Manual Steps",
+       "icon": "gear"
+      },
+      {
+       "label": "Server",
+       "icon": "server"
+      }
+     ],
+     "dir": "right"
+    }
+   ]
+  },
+  {
+   "say": "DevOps introduces a CI/CD pipeline, which connects these steps into a single, repeatable sequence.",
+   "keys": [
+    "DevOps",
+    "pipeline"
+   ],
+   "do": [
+    {
+     "op": "mark",
+     "id": "f",
+     "at": [
+      1
+     ],
+     "tone": "focus"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Automation",
+   "say": "Maya stops by. She suggests they move to a CI/CD pipeline—Continuous Integration and Continuous Deployment.",
+   "keys": [
+    "Maya",
+    "CI/CD"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "right",
+     "pose": "explain"
+    },
+    {
+     "op": "shot",
+     "type": "two",
+     "on": "dex",
+     "with": "maya"
+    }
+   ]
+  },
+  {
+   "say": "It tests and deploys the code automatically whenever he pushes to the repository, removing the guesswork.",
+   "keys": [
+    "tests",
+    "automatically"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "The pipeline handles the heavy lifting.",
+     "do": "point"
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "The pipeline",
+   "say": "First, the code is pushed to Git. Second, the pipeline runs automated tests to ensure nothing is broken.",
+   "keys": [
+    "repository",
+    "automated"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "flow",
+     "id": "f",
+     "nodes": [
+      {
+       "label": "Git Push",
+       "icon": "cloud"
+      },
+      {
+       "label": "Test",
+       "icon": "shield"
+      },
+      {
+       "label": "Deploy",
+       "icon": "server"
+      }
+     ],
+     "dir": "right"
+    }
+   ]
+  },
+  {
+   "say": "Third, it only deploys to production if every single test passes. This keeps the site stable.",
+   "keys": [
+    "deploys"
+   ],
+   "do": [
+    {
+     "op": "mark",
+     "id": "f",
+     "at": [
+      2
+     ],
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Success",
+   "say": "Dex writes a YAML configuration file to define his pipeline steps. He commits it to the repository.",
+   "keys": [
+    "config"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "name: CI/CD Pipeline",
+      "on: push",
+      "jobs:",
+      "  test: run-tests.sh",
+      "  deploy: deploy.sh"
+     ],
+     "tone": "code"
+    }
+   ]
+  },
+  {
+   "say": "He pushes the code. The tests pass, and the app deploys successfully. No manual errors, no downtime.",
+   "keys": [
+    "pushes",
+    "without"
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "Deploy Success",
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "say": "Ben is happy because the site stays online. Dex is finally done with manual deployments.",
+   "keys": [
+    "happy"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "center",
+     "pose": "happy"
+    }
+   ]
+  },
+  {
+   "chapter": "The code",
+   "kicker": "Pipeline YAML",
+   "say": "This YAML file tells the system exactly what to execute, replacing hours of manual work with one automated command.",
+   "keys": [
+    "YAML"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "code",
+     "id": "c",
+     "lang": "yaml",
+     "lines": [
+      "jobs:",
+      "  test:",
+      "    run: pytest",
+      "  deploy:",
+      "    run: ./deploy_script.sh"
+     ]
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Stop deploying manually! See how a CI/CD pipeline automates your workflow and saves your production environment.",
+ "thumbnail": {
+  "label": "DEVOPS",
+  "line": "Stop manual deploys",
+  "who": "dex",
+  "pose": "happy"
+ },
+ "youtube_title": "DevOps explained: How to automate your deployments",
+ "youtube_description": "Learn the basics of CI/CD pipelines and why DevOps automation is essential for software engineering. We cover how to prevent manual deployment errors using automated testing.",
+ "linkedin_text": "Manual deployments are a recipe for production disasters. DevOps pipelines automate the testing and delivery process. Commit code, verify with tests, and deploy safely.",
+ "x_text": "Manual deployments lead to human error. Use a CI/CD pipeline to automate your testing and deployment process instead.",
+ "hashtags": [
+  "devops",
+  "cicd",
+  "automation",
+  "softwareengineering",
+  "programming"
+ ],
+ "topic": "devops",
+ "category": "custom",
+ "theme": "light",
+ "approved": false,
+ "created": "2026-12-14T21:37:04",
+ "issue": 13
+}
