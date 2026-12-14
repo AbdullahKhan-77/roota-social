@@ -160,6 +160,9 @@ way", "The trick", "The code"), small subtitles at the bottom with key words in 
 (an array, a tree, a hash-map table, a graph, code, a formula, a counter, memory boxes, a terminal, a plot ...) that are
 created once and then change as the narrator speaks: pointers move, cells light up, rows get added, counters tick.
 Male American voice (Kokoro `am_michael`), five lessons a week.
+Under the voice runs a soft ambient bed generated fresh for each lesson (slow pad chords, a faint shimmer, reverb,
+no drums), about 22 dB below the speech like the reference reels. Change its level with `LESSON_BED` in
+`roota_social/sfx.py`. To redo only the sound of a rendered lesson: `python -m roota_social lessons remix --folder <folder>`.
 
 Settings live in `channels/learn.yaml` (name, handle, logo letters, voice, colours, review on/off).
 Topics live in `content/learn/topics.yaml`; add or remove lines freely.

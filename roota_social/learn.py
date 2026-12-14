@@ -200,7 +200,7 @@ def render_lesson(lesson: dict, folder: Path, preview=None, motion_blur: bool = 
     spec = plan_lesson(lesson, folder)
     out = folder / (out_name or "video.mp4")
     return _record("explainer/story.html.j2", _ctx(spec), 1080, 1920, out, preview, motion_blur,
-                   (lesson.get("title") or "lesson") + "story", fmt="explainer", voice=folder / "voice.wav")
+                   (lesson.get("title") or "lesson") + "story", fmt="lesson", voice=folder / "voice.wav")
 
 
 def render_all(lesson: dict, folder: Path) -> Path:
@@ -219,3 +219,43 @@ def render_all(lesson: dict, folder: Path) -> Path:
 
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "lesson"
+
+
+def remix(lesson: dict, folder: Path) -> Path:
+    """Redo only the sound of a rendered lesson (new music bed / levels) without re-rendering the picture."""
+    import subprocess
+    import tempfile
+    from jinja2 import Environment, FileSystemLoader, select_autoescape
+    from playwright.sync_api import sync_playwright
+    from .explainer import _serve
+    from .render import load_brand
+    from .sfx import mix_audio
+    folder = Path(folder).resolve()
+    video = folder / "video.mp4"
+    spec = plan_lesson(lesson, folder)
+    brand = load_brand()
+    env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape(["j2", "html"]))
+    page_html = env.get_template("explainer/story.html.j2").render(fonts="/assets/fonts", W=1080, H=1920, **_ctx(spec))
+    (ROOT / ".cache").mkdir(exist_ok=True)
+    (ROOT / ".cache" / "remix.html").write_text(page_html, encoding="utf-8")
+    srv = _serve(ROOT)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page(viewport={"width": 1080, "height": 1920})
+            pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/.cache/remix.html")
+            pg.wait_for_function("window.__ready === true", timeout=30000)
+            cues, total = [tuple(c) for c in pg.evaluate("window.__cues")], pg.evaluate("window.__total")
+            b.close()
+    finally:
+        srv.shutdown()
+    work = Path(tempfile.mkdtemp(prefix="remix_"))
+    silent = work / "v.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-map", "0:v", "-c", "copy", str(silent)], check=True)
+    tmp = folder / "video.part.mp4"
+    mix_audio(silent, cues, round(total, 2), tmp, seed=(lesson.get("title") or "lesson") + "story", work=work,
+              fmt="lesson", voice=folder / "voice.wav", ui=(brand.get("video") or {}).get("ui_sounds", True))
+    tmp.replace(video)
+    for x in ("voice.wav", "plan.json"):
+        (folder / x).unlink(missing_ok=True)
+    return video

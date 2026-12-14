@@ -18,6 +18,7 @@ from .render import ROOT
 SR = 48_000
 UI = ROOT / "assets" / "audio" / "ui"
 MUSIC_DIR = ROOT / "assets" / "audio" / "music"
+LESSON_BED = 0.2          # ambient bed level under the lesson voice (about 22 dB below speech)
 
 # scene cue name -> (file, gain). None = silent (the cue is kept in the timeline but makes no sound).
 CUE_MAP: dict[str, tuple[str, float] | None] = {
@@ -97,9 +98,21 @@ def mix_audio(video: Path, cues: list[tuple[float, str]], total: float, out: Pat
     work = work or out.parent
     ui_wav = work / "ui.wav"
     render_ui_track(cues if ui else [], total, ui_wav, gain=0.6 if voice else 1.0)
-    track = (ROOT / music) if music else pick_music(seed, fmt)
+    lesson = fmt == "lesson"
+    if lesson:                                          # teaching channel: a soft generated ambient bed, no beats
+        from .ambient import make_bed
+        render_ui_track(cues if ui else [], total, ui_wav, gain=0.35)
+        track = make_bed(total, seed, work / "bed.wav")
+    else:
+        track = (ROOT / music) if music else pick_music(seed, fmt)
     base = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(video), "-i", str(ui_wav)]
-    if voice and Path(voice).exists():
+    if lesson and voice and Path(voice).exists():
+        graph = ("[3:a]aresample=48000,asplit=2[vo][sc];"
+                 f"[2:a]aresample=48000,volume={LESSON_BED},highpass=f=90[m];"
+                 "[m][sc]sidechaincompress=threshold=0.02:ratio=3:attack=60:release=900:makeup=1[md];"
+                 "[md][1:a][vo]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-15:TP=-1.5:LRA=9[a]")
+        cmd = base + ["-i", str(track), "-i", str(voice), "-filter_complex", graph]
+    elif voice and Path(voice).exists():
         fade = max(0.0, total - 2.2)
         if track and track.exists():
             graph = (f"[3:a]aresample=48000,volume=1.0,asplit=2[vo][sc];"

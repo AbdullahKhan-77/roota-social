@@ -43,7 +43,7 @@ def main() -> None:
     ex.add_argument("--aspect", choices=["9:16", "16:9"], default="9:16")
     sub.add_parser("refresh-instagram-token")
     ls = sub.add_parser("lessons", help="teaching channel: tick | draft | review | render | publish")
-    ls.add_argument("action", choices=["tick", "draft", "review", "render", "publish"])
+    ls.add_argument("action", choices=["tick", "draft", "review", "render", "publish", "remix"])
     ls.add_argument("--topic", default=None)
     ls.add_argument("--issue", type=int, default=0)
     ls.add_argument("--do", choices=["approve", "redo"], default="approve")
@@ -69,6 +69,10 @@ def main() -> None:
                 L.render_approved()
         elif a.action == "publish":
             L.publish_today()
+        elif a.action == "remix":
+            from .learn import remix
+            import json as _j
+            print(remix(_j.loads((Path(a.folder) / "lesson.json").read_text(encoding="utf-8")), Path(a.folder)))
         return
 
     if a.cmd == "generate":
