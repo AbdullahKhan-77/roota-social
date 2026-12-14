@@ -24,6 +24,7 @@ tl.seek(1, false); p.applyFace(1);
 if (P.get('tilt')) p.j.head.rotation.z += +P.get('tilt');
 const cam = new THREE.PerspectiveCamera(framing === 'head' ? 22 : 28, 1, 0.1, 50);
 if (framing === 'head') { cam.position.set(0.5, 2.65, 6.2); cam.lookAt(0, 2.5, 0); }
+else if (framing === 'full') { cam.position.set(0.4, 1.75, 11.5); cam.lookAt(0, 1.6, 0); }
 else { cam.position.set(0.6, 2.4, 8.2); cam.lookAt(0, 2.05, 0); }
 r.render(scene, cam);
 window.__ready = true; window.__seek = () => {};
