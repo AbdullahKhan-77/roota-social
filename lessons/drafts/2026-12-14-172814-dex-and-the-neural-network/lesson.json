@@ -1,0 +1,413 @@
+{
+ "title": "Dex and the Neural Network",
+ "kicker": "Neural Networks",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex is building an image classifier to identify his cat, Mochi. He tries a simple threshold on the pixel values, but it's not working.",
+   "keys": [
+    "image classifier"
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "# Too simple!",
+      "if average_pixel > 128:",
+      "  return 'cat'",
+      "else:",
+      "  return 'dog'"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "The classifier is completely failing to distinguish Mochi from other objects.",
+   "keys": [
+    "failing."
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "Wrong result",
+     "tone": "bad",
+     "when": "failing."
+    }
+   ]
+  },
+  {
+   "say": "Ben walks over, looking at the low accuracy rates on the screen.",
+   "keys": [
+    "Ben"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door",
+     "face": "dex"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center",
+     "when": "Ben"
+    }
+   ]
+  },
+  {
+   "say": "He points out that the app misses almost every cat in the test set.",
+   "keys": [
+    "misses"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "This app is totally wrong, Dex. Fix it.",
+     "do": "explain",
+     "when": "misses"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Neural Networks",
+   "say": "Maya walks over and sketches a diagram on the whiteboard.",
+   "keys": [
+    "whiteboard."
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "left",
+     "face": "dex"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "pull"
+    }
+   ]
+  },
+  {
+   "say": "She suggests using a neural network to capture the complex shapes of a cat.",
+   "keys": [
+    "neural network."
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Try a simple neural network.",
+     "do": "point",
+     "when": "network."
+    }
+   ]
+  },
+  {
+   "say": "Dex wonders how a series of calculations can actually learn to see.",
+   "keys": [
+    "computes."
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "dex",
+     "move": "push"
+    },
+    {
+     "op": "say",
+     "who": "dex",
+     "text": "But what is it actually computing?",
+     "do": "think",
+     "when": "computes."
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "Weights and Biases",
+   "say": "A neural network is just nested linear math with activation functions.",
+   "keys": [
+    "nested math."
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "graph",
+     "id": "g",
+     "nodes": [
+      {
+       "id": "1",
+       "x": 20,
+       "y": 30
+      },
+      {
+       "id": "2",
+       "x": 20,
+       "y": 70
+      },
+      {
+       "id": "3",
+       "x": 80,
+       "y": 50
+      }
+     ],
+     "edges": [
+      [
+       "1",
+       "3",
+       0
+      ],
+      [
+       "2",
+       "3",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "say": "Each arrow represents a weight that scales the input signal.",
+   "keys": [
+    "weight."
+   ],
+   "do": [
+    {
+     "op": "visit",
+     "id": "g",
+     "node": [
+      "1",
+      "3"
+     ],
+     "when": "weight."
+    }
+   ]
+  },
+  {
+   "say": "We multiply the inputs by these weights to weight their importance.",
+   "keys": [
+    "multiply"
+   ],
+   "do": [
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "z = x * w",
+     "place": "upper",
+     "when": "multiply"
+    }
+   ]
+  },
+  {
+   "say": "We add a bias term at each neuron to shift the result.",
+   "keys": [
+    "bias"
+   ],
+   "do": [
+    {
+     "op": "set",
+     "id": "f",
+     "text": "z = (x * w) + b",
+     "when": "bias"
+    }
+   ]
+  },
+  {
+   "say": "Then we apply an activation function, like ReLU, to create non-linearity.",
+   "keys": [
+    "activation"
+   ],
+   "do": [
+    {
+     "op": "set",
+     "id": "f",
+     "text": "f(z) = max(0, z)",
+     "when": "activation"
+    }
+   ]
+  },
+  {
+   "say": "This allows the network to learn complex patterns instead of just lines.",
+   "keys": [
+    "patterns."
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "Learning",
+     "tone": "good",
+     "when": "patterns."
+    }
+   ]
+  },
+  {
+   "say": "Training is simply the process of tweaking those weights to minimize error.",
+   "keys": [
+    "tweaks"
+   ],
+   "do": [
+    {
+     "op": "set",
+     "id": "g",
+     "nodes": [
+      {
+       "id": "3",
+       "x": 80,
+       "y": 50
+      }
+     ],
+     "edges": [
+      [
+       "1",
+       "3",
+       0.5
+      ],
+      [
+       "2",
+       "3",
+       0.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Training",
+   "say": "Dex replaces his logic with a Keras model.",
+   "keys": [
+    "update"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "model = Sequential([",
+      "  Dense(16, activation='relu'),",
+      "  Dense(1, activation='sigmoid')",
+      "])",
+      "model.fit(train_data)"
+     ],
+     "tone": "code"
+    }
+   ]
+  },
+  {
+   "say": "The network learns the features of Mochi and accuracy spikes.",
+   "keys": [
+    "Mochi."
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "Accuracy: 98%",
+     "tone": "good",
+     "when": "Mochi."
+    }
+   ]
+  },
+  {
+   "chapter": "The code",
+   "kicker": "Key Takeaway",
+   "say": "It is essentially a stack of linear operations and activations.",
+   "keys": [
+    "linear operations."
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "code",
+     "id": "code",
+     "lang": "python",
+     "lines": [
+      "# A single neuron",
+      "def neuron(x, w, b):",
+      "  return max(0, x * w + b)"
+     ]
+    }
+   ]
+  },
+  {
+   "say": "Everything is built from this simple mathematical structure.",
+   "keys": [
+    "structure."
+   ],
+   "do": [
+    {
+     "op": "line",
+     "id": "code",
+     "line": 3,
+     "note": "the core math",
+     "when": "structure."
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Ever wonder what a neural network is actually doing? It's not magic, it's just linear algebra, bias offsets, and non-linear activation functions working in layers.",
+ "thumbnail": {
+  "label": "NEURAL NETWORKS",
+  "line": "How they work",
+  "who": "dex",
+  "pose": "explain"
+ },
+ "youtube_title": "Neural Networks explained in 90 seconds (Dex builds an AI)",
+ "youtube_description": "Learn how neural networks actually compute data using weights, biases, and activation functions. We break down the math behind AI models in this tech tutorial.",
+ "linkedin_text": "Neural networks seem like magic, but they are just nested math functions.\n\nEach connection is a weight. Each neuron adds a bias. An activation function adds the non-linearity needed to learn patterns.\n\nTraining is just the process of adjusting those weights to minimize error.",
+ "x_text": "A neural network is just nested math: multiply by weights, add a bias, and apply a non-linear activation function. That's it.",
+ "hashtags": [
+  "ai",
+  "neuralnetworks",
+  "machinelearning",
+  "coding",
+  "datascience"
+ ],
+ "topic": "What a neural network actually computes",
+ "category": "ai",
+ "theme": "dark",
+ "approved": false,
+ "created": "2026-12-14T17:28:14",
+ "issue": 11
+}
