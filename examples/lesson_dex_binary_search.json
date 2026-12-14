@@ -2,95 +2,636 @@
  "title": "Dex and the slow order search",
  "kicker": "Binary search",
  "beats": [
-  {"chapter":"The problem","say":"This is Dex. He builds the order system for a busy online shop.","keys":["Dex."],
-   "do":[{"op":"scene","set":"office"},
-         {"op":"cast","who":"dex","at":"desk","sit":true,"pose":"type"},
-         {"op":"screen","name":"main","lines":["orders.py","def find(ids, target):","  for i, x in enumerate(ids):","    if x == target: return i"],"tone":"code"},
-         {"op":"shot","type":"wide","move":"push"},
-         {"op":"shot","type":"medium","on":"dex","when":"builds"}]},
-  {"say":"One morning, his boss Ben rushes in.","keys":["Ben"],
-   "do":[{"op":"cast","who":"ben","at":"door","face":"dex"},
-         {"op":"shot","type":"wide","move":"still"},
-         {"op":"walk","who":"ben","to":"center","face":"dex","when":"rushes"}]},
-  {"say":"Customers say finding an order takes forever!","keys":["forever!"],
-   "do":[{"op":"shot","type":"medium","on":"ben","move":"push"},
-         {"op":"say","who":"ben","text":"Order lookup is SO slow!","do":"explain","when":"customers"}]},
-  {"say":"Dex checks the logs.","keys":["logs."],
-   "do":[{"op":"screen","name":"main","lines":["find order #48213","checked 1 ... 2 ... 3 ...","...","found after 912,402 checks"],"tone":"error"},
-         {"op":"shot","type":"over","on":"dex","move":"push"},
-         {"op":"pop","text":"912,402 checks","tone":"bad","when":"logs.","hold":2.0}]},
-
-  {"chapter":"Why it's slow","kicker":"Linear search","say":"His code looks at every order, one by one, until it finds the right one.","keys":["every","one","by","one,"],
-   "do":[{"op":"array","id":"a","values":[12,19,23,31,40,48,56,64,77],"label":"order ids"},
-         {"op":"formula","id":"f","text":"target = 64","place":"upper","when":"looks"},
-         {"op":"ptr","id":"a","name":"i","at":0,"when":"every"},
-         {"op":"ptr","id":"a","name":"i","at":2,"when":"one,"},
-         {"op":"ptr","id":"a","name":"i","at":4,"when":"until"},
-         {"op":"ptr","id":"a","name":"i","at":7,"when":"right"},
-         {"op":"mark","id":"a","at":[7],"tone":"good","when":"one."}]},
-  {"say":"That's linear search. Eight checks here. A million orders means up to a million checks.","keys":["linear","million"],
-   "do":[{"op":"counter","id":"c","value":8,"label":"checks","place":"lower","when":"eight"},
-         {"op":"set","id":"c","value":"1,000,000","label":"checks for a million orders","tone":"bad","when":"million"},
-         {"op":"set","id":"f","text":"linear search: O(n)","when":"linear"}]},
-
-  {"chapter":"The idea","kicker":"Ask Maya","say":"Maya, the senior engineer, has a question.","keys":["Maya,"],
-   "do":[{"op":"clear","id":"all"},
-         {"op":"cast","who":"maya","at":"left","face":"dex"},
-         {"op":"shot","type":"wide","move":"push"},
-         {"op":"say","who":"maya","text":"Are your order IDs sorted?","when":"question.","do":"explain"}]},
-  {"say":"They are. New orders always get bigger IDs.","keys":["sorted"],
-   "do":[{"op":"shot","type":"close","on":"dex"},
-         {"op":"look","who":"dex","at":"maya"},
-         {"op":"say","who":"dex","text":"Yes, smallest to biggest.","when":"they"}]},
-  {"say":"Then stop checking everything. Cut the list in half, again and again.","keys":["half,"],
-   "do":[{"op":"shot","type":"medium","on":"maya","move":"push"},
-         {"op":"say","who":"maya","text":"Cut it in half!","do":"point","when":"cut"},
-         {"op":"pop","text":"binary search","tone":"focus","at":"top","when":"again","hold":2.2}]},
-
-  {"chapter":"Binary search","kicker":"How it works","say":"Start in the middle. Forty is smaller than sixty-four.","keys":["middle."],
-   "do":[{"op":"array","id":"a","values":[12,19,23,31,40,48,56,64,77],"label":"sorted order ids"},
-         {"op":"formula","id":"f","text":"target = 64","place":"upper"},
-         {"op":"ptr","id":"a","name":"mid","at":4,"when":"middle."},
-         {"op":"mark","id":"a","at":[4],"tone":"focus","when":"forty"},
-         {"op":"counter","id":"c","value":1,"label":"checks","place":"lower","when":"forty"}]},
-  {"say":"Because the list is sorted, sixty-four must be on the right. Drop the whole left half.","keys":["right.","drop"],
-   "do":[{"op":"range","id":"a","from":5,"to":8,"label":"still possible","when":"drop"}]},
-  {"say":"The middle of what's left is fifty-six. Still too small, so drop the left again.","keys":["fifty-six."],
-   "do":[{"op":"ptr","id":"a","name":"mid","at":6,"when":"middle"},
-         {"op":"set","id":"c","value":2,"when":"fifty-six."},
-         {"op":"range","id":"a","from":7,"to":8,"label":"still possible","when":"drop"}]},
-  {"say":"Next, sixty-four. Found it in three checks, not eight.","keys":["three"],"hold":0.3,
-   "do":[{"op":"ptr","id":"a","name":"mid","at":7,"when":"sixty-four."},
-         {"op":"set","id":"c","value":3,"tone":"good","when":"found"},
-         {"op":"mark","id":"a","at":[7],"tone":"good","when":"found"},
-         {"op":"stamp","id":"a","kind":"check","when":"three"}]},
-  {"say":"Every check halves the list. A million orders need only about twenty checks.","keys":["twenty"],
-   "do":[{"op":"set","id":"f","text":"binary search: O(log n)","when":"halves"},
-         {"op":"set","id":"c","value":20,"label":"checks for a million orders","tone":"good","when":"twenty"}]},
-
-  {"chapter":"The fix","kicker":"Ship it","say":"Dex rewrites the lookup and runs it again.","keys":["again."],
-   "do":[{"op":"clear","id":"all"},
-         {"op":"screen","name":"main","lines":["find order #48213","mid ... mid ... mid ...","found after 20 checks","✓ done"],"tone":"good","when":"runs"},
-         {"op":"shot","type":"over","on":"dex","move":"push"},
-         {"op":"pop","text":"20 checks","tone":"good","when":"again.","hold":2.0}]},
-  {"say":"Ben is thrilled.","keys":["thrilled."],
-   "do":[{"op":"shot","type":"wide","move":"orbit"},
-         {"op":"act","who":"ben","do":"happy","when":"thrilled."},
-         {"op":"say","who":"ben","text":"It's instant!","when":"ben"}]},
-  {"say":"But Maya adds one warning: binary search only works on sorted data.","keys":["sorted"],"hold":0.3,
-   "do":[{"op":"shot","type":"medium","on":"maya","move":"push"},
-         {"op":"say","who":"maya","text":"Only on sorted data!","do":"explain","when":"warning"}]},
-
-  {"chapter":"The code","kicker":"Python","say":"Here's the whole thing in Python.","keys":["Python."],
-   "do":[{"op":"code","id":"code","lang":"python","lines":["def find(ids, target):","    lo, hi = 0, len(ids) - 1","    while lo <= hi:","        mid = (lo + hi) // 2","        if ids[mid] == target:","            return mid","        if ids[mid] < target:","            lo = mid + 1","        else:","            hi = mid - 1","    return -1"]}]},
-  {"say":"Check the middle. If it's too small, move low past it. If it's too big, move high below it.","keys":["middle.","low","high"],"hold":0.6,
-   "do":[{"op":"line","id":"code","line":4,"note":"the middle","when":"middle."},
-         {"op":"line","id":"code","line":8,"note":"drop left half","when":"low"},
-         {"op":"line","id":"code","line":10,"note":"drop right half","when":"high"}]}
+  {
+   "chapter": "The problem",
+   "say": "This is Dex. He builds the order system for a busy online shop.",
+   "keys": [
+    "Dex."
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "sit": true,
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "orders.py",
+      "def find(ids, target):",
+      "  for i, x in enumerate(ids):",
+      "    if x == target: return i"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    },
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "dex",
+     "when": "builds"
+    }
+   ]
+  },
+  {
+   "say": "One morning, his boss Ben rushes in.",
+   "keys": [
+    "Ben"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door",
+     "face": "dex"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "still"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center",
+     "face": "dex",
+     "when": "rushes"
+    }
+   ]
+  },
+  {
+   "say": "Customers say finding an order takes forever!",
+   "keys": [
+    "forever!"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "ben",
+     "move": "push"
+    },
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "Order lookup is SO slow!",
+     "do": "explain",
+     "when": "customers"
+    }
+   ]
+  },
+  {
+   "say": "Dex checks the logs.",
+   "keys": [
+    "logs."
+   ],
+   "do": [
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "find order #48213",
+      "checked 1 ... 2 ... 3 ...",
+      "...",
+      "found after 912,402 checks"
+     ],
+     "tone": "error"
+    },
+    {
+     "op": "shot",
+     "type": "over",
+     "on": "dex",
+     "move": "push"
+    },
+    {
+     "op": "pop",
+     "text": "912,402 checks",
+     "tone": "bad",
+     "when": "logs.",
+     "hold": 2.0
+    }
+   ]
+  },
+  {
+   "chapter": "Why it's slow",
+   "kicker": "Linear search",
+   "say": "His code looks at every order, one by one, until it finds the right one.",
+   "keys": [
+    "every",
+    "one",
+    "by",
+    "one,"
+   ],
+   "do": [
+    {
+     "op": "array",
+     "id": "a",
+     "values": [
+      12,
+      19,
+      23,
+      31,
+      40,
+      48,
+      56,
+      64,
+      77
+     ],
+     "label": "order ids"
+    },
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "target = 64",
+     "place": "upper",
+     "when": "looks"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 0,
+     "when": "every"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 2,
+     "when": "one,"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 4,
+     "when": "until"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 7,
+     "when": "right"
+    },
+    {
+     "op": "mark",
+     "id": "a",
+     "at": [
+      7
+     ],
+     "tone": "good",
+     "when": "one."
+    }
+   ]
+  },
+  {
+   "say": "That's linear search. Eight checks here. A million orders means up to a million checks.",
+   "keys": [
+    "linear",
+    "million"
+   ],
+   "do": [
+    {
+     "op": "counter",
+     "id": "c",
+     "value": 8,
+     "label": "checks",
+     "place": "lower",
+     "when": "eight"
+    },
+    {
+     "op": "set",
+     "id": "c",
+     "value": "1,000,000",
+     "label": "checks for a million orders",
+     "tone": "bad",
+     "when": "million"
+    },
+    {
+     "op": "set",
+     "id": "f",
+     "text": "linear search: O(n)",
+     "when": "linear"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Ask Maya",
+   "say": "Maya, the senior engineer, has a question.",
+   "keys": [
+    "Maya,"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "left",
+     "face": "dex"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    },
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Are your order IDs sorted?",
+     "when": "question.",
+     "do": "explain"
+    }
+   ]
+  },
+  {
+   "say": "They are. New orders always get bigger IDs.",
+   "keys": [
+    "sorted"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "close",
+     "on": "dex"
+    },
+    {
+     "op": "look",
+     "who": "dex",
+     "at": "maya"
+    },
+    {
+     "op": "say",
+     "who": "dex",
+     "text": "Yes, smallest to biggest.",
+     "when": "they"
+    }
+   ]
+  },
+  {
+   "say": "Then stop checking everything. Cut the list in half, again and again.",
+   "keys": [
+    "half,"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "maya",
+     "move": "push"
+    },
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Cut it in half!",
+     "do": "point",
+     "when": "cut"
+    },
+    {
+     "op": "pop",
+     "text": "binary search",
+     "tone": "focus",
+     "at": "top",
+     "when": "again",
+     "hold": 2.2
+    }
+   ]
+  },
+  {
+   "chapter": "Binary search",
+   "kicker": "How it works",
+   "say": "Start in the middle. Forty is smaller than sixty-four.",
+   "keys": [
+    "middle."
+   ],
+   "do": [
+    {
+     "op": "array",
+     "id": "a",
+     "values": [
+      12,
+      19,
+      23,
+      31,
+      40,
+      48,
+      56,
+      64,
+      77
+     ],
+     "label": "sorted order ids"
+    },
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "target = 64",
+     "place": "upper"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "mid",
+     "at": 4,
+     "when": "middle."
+    },
+    {
+     "op": "mark",
+     "id": "a",
+     "at": [
+      4
+     ],
+     "tone": "focus",
+     "when": "forty"
+    },
+    {
+     "op": "counter",
+     "id": "c",
+     "value": 1,
+     "label": "checks",
+     "place": "lower",
+     "when": "forty"
+    }
+   ]
+  },
+  {
+   "say": "Because the list is sorted, sixty-four must be on the right. Drop the whole left half.",
+   "keys": [
+    "right.",
+    "drop"
+   ],
+   "do": [
+    {
+     "op": "range",
+     "id": "a",
+     "from": 5,
+     "to": 8,
+     "label": "still possible",
+     "when": "drop"
+    }
+   ]
+  },
+  {
+   "say": "The middle of what's left is fifty-six. Still too small, so drop the left again.",
+   "keys": [
+    "fifty-six."
+   ],
+   "do": [
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "mid",
+     "at": 6,
+     "when": "middle"
+    },
+    {
+     "op": "set",
+     "id": "c",
+     "value": 2,
+     "when": "fifty-six."
+    },
+    {
+     "op": "range",
+     "id": "a",
+     "from": 7,
+     "to": 8,
+     "label": "still possible",
+     "when": "drop"
+    }
+   ]
+  },
+  {
+   "say": "Next, sixty-four. Found it in three checks, not eight.",
+   "keys": [
+    "three"
+   ],
+   "hold": 0.3,
+   "do": [
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "mid",
+     "at": 7,
+     "when": "sixty-four."
+    },
+    {
+     "op": "set",
+     "id": "c",
+     "value": 3,
+     "tone": "good",
+     "when": "found"
+    },
+    {
+     "op": "mark",
+     "id": "a",
+     "at": [
+      7
+     ],
+     "tone": "good",
+     "when": "found"
+    },
+    {
+     "op": "stamp",
+     "id": "a",
+     "kind": "check",
+     "when": "three"
+    }
+   ]
+  },
+  {
+   "say": "Every check halves the list. A million orders need only about twenty checks.",
+   "keys": [
+    "twenty"
+   ],
+   "do": [
+    {
+     "op": "set",
+     "id": "f",
+     "text": "binary search: O(log n)",
+     "when": "halves"
+    },
+    {
+     "op": "set",
+     "id": "c",
+     "value": 20,
+     "label": "checks for a million orders",
+     "tone": "good",
+     "when": "twenty"
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Ship it",
+   "say": "Dex rewrites the lookup and runs it again.",
+   "keys": [
+    "again."
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "find order #48213",
+      "mid ... mid ... mid ...",
+      "found after 20 checks",
+      "✓ done"
+     ],
+     "tone": "good",
+     "when": "runs"
+    },
+    {
+     "op": "shot",
+     "type": "over",
+     "on": "dex",
+     "move": "push"
+    },
+    {
+     "op": "pop",
+     "text": "20 checks",
+     "tone": "good",
+     "when": "again.",
+     "hold": 2.0
+    }
+   ]
+  },
+  {
+   "say": "Ben is thrilled.",
+   "keys": [
+    "thrilled."
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "orbit"
+    },
+    {
+     "op": "act",
+     "who": "ben",
+     "do": "happy",
+     "when": "thrilled."
+    },
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "It's instant!",
+     "when": "ben"
+    }
+   ]
+  },
+  {
+   "say": "But Maya adds one warning: binary search only works on sorted data.",
+   "keys": [
+    "sorted"
+   ],
+   "hold": 0.3,
+   "do": [
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "maya",
+     "move": "push"
+    },
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Only on sorted data!",
+     "do": "explain",
+     "when": "warning"
+    }
+   ]
+  },
+  {
+   "chapter": "The code",
+   "kicker": "Python",
+   "say": "Here's the whole thing in Python.",
+   "keys": [
+    "Python."
+   ],
+   "do": [
+    {
+     "op": "code",
+     "id": "code",
+     "lang": "python",
+     "lines": [
+      "def find(ids, target):",
+      "    lo, hi = 0, len(ids) - 1",
+      "    while lo <= hi:",
+      "        mid = (lo + hi) // 2",
+      "        if ids[mid] == target:",
+      "            return mid",
+      "        if ids[mid] < target:",
+      "            lo = mid + 1",
+      "        else:",
+      "            hi = mid - 1",
+      "    return -1"
+     ]
+    }
+   ]
+  },
+  {
+   "say": "Check the middle. If it's too small, move low past it. If it's too big, move high below it.",
+   "keys": [
+    "middle.",
+    "low",
+    "high"
+   ],
+   "hold": 0.6,
+   "do": [
+    {
+     "op": "line",
+     "id": "code",
+     "line": 4,
+     "note": "the middle",
+     "when": "middle."
+    },
+    {
+     "op": "line",
+     "id": "code",
+     "line": 8,
+     "note": "drop left half",
+     "when": "low"
+    },
+    {
+     "op": "line",
+     "id": "code",
+     "line": 10,
+     "note": "drop right half",
+     "when": "high"
+    }
+   ]
+  }
  ],
  "instagram_caption": "Dex's order search was checking a million orders. Maya fixed it with one idea.",
  "linkedin_text": "Linear search checks every item: O(n).\nIf the data is sorted, binary search halves it each step: O(log n).\nA million items: about 20 checks instead of a million.",
  "x_text": "Linear search: a million checks. Binary search on sorted data: about twenty. Dex learns why.",
- "hashtags": ["BinarySearch","DSA","CodingInterview","Algorithms","LearnToCode"],
- "approved": true
+ "hashtags": [
+  "BinarySearch",
+  "DSA",
+  "CodingInterview",
+  "Algorithms",
+  "LearnToCode"
+ ],
+ "approved": true,
+ "youtube_title": "Binary search explained in 90 seconds (Dex fixes a slow search)",
+ "youtube_description": "Linear search checks every item, so a million orders can mean a million checks. If the data is sorted, binary search halves the list each step: about 20 checks, O(log n). Which algorithm should Dex learn next? Tell us in the comments."
 }

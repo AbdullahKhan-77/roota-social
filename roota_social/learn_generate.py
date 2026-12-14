@@ -112,6 +112,8 @@ Return JSON:
  "kicker": "2-3 word series label shown above chapter names, e.g. Binary search",
  "beats": [ 16-26 beats in order ],
  "instagram_caption": "1-2 short lines that make people want to watch. No hashtags.",
+ "youtube_title": "YouTube Shorts title, max 70 chars: the searchable topic first, then the story hook, e.g. Binary search explained in 90 seconds (Dex fixes a slow search). No hashtags, no emojis.",
+ "youtube_description": "2-3 short sentences: what the viewer learns, using the words people search for (topic name, complexity, interview), then one line inviting a comment. No hashtags.",
  "linkedin_text": "3-6 short lines teaching the core idea. No hashtags.",
  "x_text": "one or two sentences, max 200 chars, no hashtags, no links",
  "hashtags": [5 relevant hashtags without #, most specific first]
@@ -458,6 +460,17 @@ def review(issue: int, action: str) -> Path | None:
     return None
 
 
+def youtube_text(lesson: dict, ch: dict) -> tuple[str, str]:
+    """Ready-to-paste YouTube Shorts title and description (falls back to the other captions)."""
+    title = (lesson.get("youtube_title") or lesson.get("title") or "").strip()
+    if len(title) > 100:
+        title = title[:97].rstrip() + "..."
+    desc = (lesson.get("youtube_description") or lesson.get("linkedin_text") or lesson.get("instagram_caption") or "").strip()
+    tags = " ".join("#" + t.lstrip("#") for t in (lesson.get("hashtags") or [])[:4])
+    body = f"{desc}\n\nNew Dex episode every weekday. Subscribe so you don't miss the next one.\n\n{tags} #shorts".strip()
+    return title, body
+
+
 def publish_today() -> Path | None:
     if dt.datetime.utcnow().weekday() >= 5 and not os.getenv("FORCE_PUBLISH"):
         print("Weekend: no lesson today")
@@ -475,7 +488,8 @@ def publish_today() -> Path | None:
     link = lambda f: f"[{f}](https://github.com/{repo}/raw/{branch}/{rel}/{f})"
     tags = " ".join("#" + t.lstrip("#") for t in (lesson.get("hashtags") or [])[:5])
     ch = channel()
-    body = f"""**Today's lesson: {lesson['title']}**. Post it as an Instagram Reel, then close this issue.
+    yt_title, yt_desc = youtube_text(lesson, ch)
+    body = f"""**Today's lesson: {lesson['title']}**. Post it as an Instagram Reel and a YouTube Short, then close this issue.
 
 ## Instagram Reel (video: {link('video.mp4')})
 ```
@@ -485,7 +499,18 @@ Follow {ch.get('handle', '')} for a new lesson every weekday.
 
 {tags}
 ```
-<details><summary>Optional: same video on LinkedIn, X, YouTube Shorts or TikTok</summary>
+## YouTube Shorts (same video: {link('video.mp4')})
+**Title**
+```
+{yt_title}
+```
+**Description**
+```
+{yt_desc}
+```
+Then pin a comment asking a question (e.g. "What should Dex learn next?") and reply to the first comments.
+
+<details><summary>Optional: same video on LinkedIn, X or TikTok</summary>
 
 LinkedIn
 ```
