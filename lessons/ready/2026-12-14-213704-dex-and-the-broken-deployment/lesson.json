@@ -347,7 +347,7 @@
  "topic": "devops",
  "category": "custom",
  "theme": "light",
- "approved": false,
+ "approved": true,
  "created": "2026-12-14T21:37:04",
  "issue": 13
 }
