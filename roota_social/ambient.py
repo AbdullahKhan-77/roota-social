@@ -95,3 +95,79 @@ def make_bed(total: float, seed: str, out: Path) -> Path:
         w.setframerate(SR)
         w.writeframes((st * 32767).astype("<i2").tobytes())
     return out
+
+
+# ---------------------------------------------------------------- kids channel: a light, happy bed
+KID_PROGS = [[0, 7, 9, 5], [0, 5, 7, 0], [0, 9, 5, 7], [5, 7, 0, 0]]       # I V vi IV,  I IV V I, ...
+KID_KEYS = [60, 62, 65, 67]                                                # C D F G major
+PENTA = [0, 2, 4, 7, 9, 12, 14, 16]
+
+
+def _note(buf: np.ndarray, at: float, dur: float, f: float, kind: str, gain: float) -> None:
+    a = int(at * SR)
+    if a >= len(buf):
+        return
+    n = min(int(dur * SR), len(buf) - a)
+    t = np.arange(n) / SR
+    if kind == "pluck":                       # ukulele-ish: bright attack, quick decay
+        w = sum(np.sin(2 * np.pi * f * h * t) / h ** 1.3 * np.exp(-t * (5 + 3 * h)) for h in range(1, 7))
+        w *= np.minimum(1, t / 0.004)
+    elif kind == "bell":                      # glockenspiel
+        w = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 9)) * np.exp(-t * 3.2)
+        w *= np.minimum(1, t / 0.002)
+    else:                                     # soft round bass
+        w = (np.sin(2 * np.pi * f * t) + 0.2 * np.sin(2 * np.pi * 2 * f * t)) * np.exp(-t * 2.4) * np.minimum(1, t / 0.01)
+    buf[a:a + n] += w * gain
+
+
+def make_kids_bed(total: float, seed: str, out: Path) -> Path:
+    """A cheerful, gentle loop for kids' stories: ukulele plucks, glockenspiel, soft bass, a light shaker."""
+    h = int(hashlib.md5(seed.encode()).hexdigest()[:8], 16)
+    rng = np.random.default_rng(h)
+    prog, root = KID_PROGS[h % len(KID_PROGS)], KID_KEYS[(h // 5) % len(KID_KEYS)]
+    bpm = 96 + (h % 4) * 4
+    beat = 60.0 / bpm
+    n = int(SR * (total + 1))
+    L, R = np.zeros(n), np.zeros(n)
+    tri = [0, 4, 7]
+    bar, t0 = 0, 0.0
+    melody = [PENTA[i] for i in rng.integers(0, len(PENTA), 16)]
+    while t0 < total:
+        r = root + prog[bar % 4]
+        for i in range(8):                                        # eighth-note arpeggio
+            m = r + tri[[0, 1, 2, 1, 0, 2, 1, 2][i]] + (12 if i in (2, 5) else 0)
+            g = 0.32 if i % 2 == 0 else 0.22
+            _note(L, t0 + i * beat / 2, 0.7, _hz(m), "pluck", g * 1.1)
+            _note(R, t0 + i * beat / 2 + 0.008, 0.7, _hz(m), "pluck", g * 0.9)
+        for i in (0, 2):
+            _note(L, t0 + i * beat, beat * 1.8, _hz(r - 24), "bass", 0.45)
+            _note(R, t0 + i * beat, beat * 1.8, _hz(r - 24), "bass", 0.45)
+        if bar % 8 >= 2:                                          # bells join after two bars, rest every 4th bar
+            for i in range(4):
+                if bar % 4 != 3 or i < 2:
+                    m = root + 12 + melody[(bar * 4 + i) % 16]
+                    pan = 0.6 + 0.4 * ((i % 2) * 2 - 1) * 0.5
+                    _note(L, t0 + i * beat, 1.2, _hz(m), "bell", 0.16 * pan)
+                    _note(R, t0 + i * beat, 1.2, _hz(m), "bell", 0.16 * (1.2 - pan))
+        for i in range(4):                                        # shaker on the off-beats
+            a = int((t0 + i * beat + beat / 2) * SR)
+            k = min(int(0.06 * SR), n - a)
+            if k > 0:
+                s = rng.standard_normal(k) * np.exp(-np.arange(k) / SR * 60)
+                s = s - np.convolve(s, np.ones(8) / 8, mode="same")
+                L[a:a + k] += s * 0.05
+                R[a:a + k] += s * 0.04
+        t0 += beat * 4
+        bar += 1
+    st = np.stack([L + 0.25 * _reverb(L, 1.6, rng), R + 0.25 * _reverb(R, 1.6, rng)], 1)[: int(SR * total)]
+    fade = int(SR * 1.5)
+    st[:int(SR * 0.4)] *= np.linspace(0, 1, int(SR * 0.4))[:, None]
+    st[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    st /= np.abs(st).max() + 1e-9
+    st *= 0.5
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((st * 32767).astype("<i2").tobytes())
+    return out

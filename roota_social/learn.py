@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -37,13 +38,33 @@ DRAFTS, READY, PUBLISHED = LESSONS / "drafts", LESSONS / "ready", LESSONS / "pub
 
 CREATE = {"title", "tree", "array", "bars", "table", "code", "formula", "counter", "graph", "flow", "memory", "grid",
           "stack", "term", "card", "icons", "plot", "character"}
-OPS3D = {"scene", "cast", "shot", "act", "walk", "look", "turn", "stand", "leave", "screen", "rack", "pop", "label", "packet", "say3d"}
+OPS3D = {"scene", "cast", "shot", "act", "walk", "look", "turn", "stand", "leave", "screen", "rack", "pop", "label", "packet", "say3d",
+         "jump", "spin", "sparkle", "sun"}
 START3D = {"scene", "shot", "cast"}       # land at the start of their beat unless given a "when"
 LEAD, TAIL, MIN_BEAT, END_CARD = 0.18, 0.42, 1.8, 4.6
 
 
+NAME = "learn"
+
+
+def use(name: str) -> None:
+    """Switch every path to another channel (channels/<name>.yaml): "learn" = Dexxplained, "kids" = the kids channel."""
+    global NAME, CHANNEL, LESSONS, DRAFTS, READY, PUBLISHED
+    NAME, CHANNEL = name, ROOT / "channels" / f"{name}.yaml"
+    LESSONS = ROOT / (channel().get("folder") or "lessons")
+    DRAFTS, READY, PUBLISHED = LESSONS / "drafts", LESSONS / "ready", LESSONS / "published"
+
+
 def channel() -> dict:
     return yaml.safe_load(CHANNEL.read_text(encoding="utf-8")) or {}
+
+
+def is_kids() -> bool:
+    return channel().get("kind") == "kids"
+
+
+def size() -> tuple[int, int]:
+    return (1920, 1080) if channel().get("format") == "landscape" else (1080, 1920)
 
 
 def _seed(lesson: dict) -> int:
@@ -160,11 +181,16 @@ def plan_lesson(lesson: dict, folder: Path) -> dict:
         return json.loads(cache.read_text(encoding="utf-8"))
     ch = channel()
     vname, speed = ch.get("voice") or "am_michael", float(ch.get("speed") or 1.0)
+    narrator, voices = ch.get("narrator") or {"voice": vname, "speed": speed}, ch.get("voices") or {}
     clips, beats, t, n_chap = [], [], 0.35, 0
     src = [b for b in lesson.get("beats") or [] if str(b.get("say", "")).strip()]
     src = auto_clear(src)
     for bi in src:
-        audio, wts = V.say(bi["say"], voice=vname, speed=speed)
+        who = str(bi.get("who") or "").lower()
+        if voices:                                     # kids: every character speaks in its own voice
+            audio, wts = V.voiced(bi["say"], voices.get(who) or narrator)
+        else:
+            audio, wts = V.say(bi["say"], voice=vname, speed=speed)
         vdur = len(audio) / V.SR
         dur = max(LEAD + vdur + TAIL + float(bi.get("hold") or 0), MIN_BEAT)
         keys = _keyset(bi.get("keys"))
@@ -173,17 +199,22 @@ def plan_lesson(lesson: dict, folder: Path) -> dict:
         if bi.get("chapter"):
             n_chap += 1
             chap = {"n": n_chap, "label": str(bi["chapter"]), "kicker": str(bi.get("kicker") or lesson.get("kicker") or "")}
-        beats.append({"s": round(t, 3), "d": round(dur, 3), "chapter": chap, "say": bi["say"],
-                      "chunks": _chunks(words), "ops": time_ops(bi.get("do") or [], words, t, dur)})
+        ops = time_ops(bi.get("do") or [], words, t, dur)
+        if who in voices:                              # mouth moves with the actual loudness of the line
+            ops.append({"op": "speak", "who": who, "t": round(t + LEAD, 3), "d": round(vdur, 3), "env": V.envelope(audio),
+                        **({"to": bi["to"]} if bi.get("to") else {})})
+        beats.append({"s": round(t, 3), "d": round(dur, 3), "chapter": chap, "say": bi["say"], "who": who or None,
+                      "chunks": [dict(c, who=who or None) for c in _chunks(words, *((40, 7) if voices else ()))], "ops": ops})
         clips.append((t + LEAD, audio))
         t += dur
-    outro = lesson.get("outro") or "Follow for a new lesson every weekday."
-    audio, wts = V.say(outro, voice=vname, speed=speed)
+    outro = lesson.get("outro") or ("See you next time, friends!" if voices else "Follow for a new lesson every weekday.")
+    audio, wts = V.voiced(outro, narrator) if voices else V.say(outro, voice=vname, speed=speed)
     end = {"s": round(t + 0.2, 3), "d": round(max(END_CARD, len(audio) / V.SR + 1.6), 3)}
     clips.append((end["s"] + 0.5, audio))
     total = round(end["s"] + end["d"], 2)
     spec = {"total": total, "seed": _seed(lesson), "beats": beats, "end": end, "title": lesson.get("title"),
-            "mode": "3d" if is_3d(lesson) else "2d"}
+            "mode": "3d" if is_3d(lesson) else "2d", "kids": bool(voices), "cast": ch.get("cast"),
+            "names": {k: k.title() for k in voices}}
     folder.mkdir(parents=True, exist_ok=True)
     V.write_track(clips, total, folder / "voice.wav")
     cache.write_text(json.dumps(spec, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -203,7 +234,7 @@ def _ctx(spec: dict) -> dict:
             "brand_json": json.dumps(brand_json).replace("</", "<\\/"),
             "theme_json": json.dumps({"story": ch.get("colors") or {}}),
             "mark_json": json.dumps(str(ch.get("mark") or "")[:3] or None),
-            "three": spec.get("mode") == "3d"}
+            "three": spec.get("mode") == "3d", "kids": bool(spec.get("kids"))}
 
 
 def render_lesson(lesson: dict, folder: Path, preview=None, motion_blur: bool = True, out_name: str | None = None) -> Path:
@@ -212,14 +243,70 @@ def render_lesson(lesson: dict, folder: Path, preview=None, motion_blur: bool = 
     out = folder / (out_name or "video.mp4")
     if spec.get("mode") == "3d":
         motion_blur = False                    # 3D frames are slow to draw; 30 fps keeps a 100 s episode around 25 minutes
-    return _record("explainer/story.html.j2", _ctx(spec), 1080, 1920, out, preview, motion_blur,
-                   (lesson.get("title") or "lesson") + "story", fmt="lesson", voice=folder / "voice.wav")
+    w, h = size()
+    return _record("explainer/story.html.j2", _ctx(spec), w, h, out, preview, motion_blur,
+                   (lesson.get("title") or "lesson") + "story", fmt="kids" if spec.get("kids") else "lesson", voice=folder / "voice.wav")
+
+
+MAX_MB = 45                                            # comfortably under GitHub's 100 MB file limit, fine for Instagram / YouTube
+
+
+def shrink(video: Path, max_mb: float = MAX_MB) -> Path:
+    """Re-encode the finished video at a sensible size (visually the same on a phone): CRF 23, capped bitrate,
+    fast-start for streaming. If it is still too big, a second pass aims exactly under max_mb."""
+    import subprocess
+    video = Path(video)
+    if not video.exists():
+        return video
+    tmp = video.with_name(video.stem + ".small.mp4")
+
+    def enc(rate_args):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-c:v", "libx264", "-preset", "medium", *rate_args,
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(tmp)], check=True)
+    enc(["-crf", "23", "-maxrate", "6M", "-bufsize", "12M"])
+    if tmp.stat().st_size > max_mb * 1e6:
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                                   capture_output=True, text=True).stdout.strip() or 60)
+        kbps = int(max_mb * 8e3 * 0.92 / dur - 128)
+        enc(["-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.5)}k", "-bufsize", f"{kbps * 2}k"])
+    before, after = video.stat().st_size / 1e6, tmp.stat().st_size / 1e6
+    tmp.replace(video)
+    print(f"  video {before:.0f} MB -> {after:.0f} MB")
+    return video
+
+
+def upload_video(folder: Path) -> str | None:
+    """Put the video (and thumbnail) on a GitHub Release instead of committing it: no 100 MB limit, no repo bloat.
+    Returns the download URL and writes it to video_url.txt (used by the publish issue)."""
+    import subprocess
+    folder = Path(folder)
+    repo = os.getenv("GITHUB_REPOSITORY")
+    video = folder / "video.mp4"
+    if not (repo and video.exists() and (os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN"))):
+        return None
+    tag = f"{NAME}-{folder.name}"[:120]
+    files = [str(video)] + [str(folder / f) for f in ("image.jpg",) if (folder / f).exists()]
+    env = {**os.environ, "GH_TOKEN": os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")}
+    have = subprocess.run(["gh", "release", "view", tag, "-R", repo], capture_output=True, env=env).returncode == 0
+    if have:
+        subprocess.run(["gh", "release", "upload", tag, *files, "--clobber", "-R", repo], check=True, env=env)
+    else:
+        subprocess.run(["gh", "release", "create", tag, *files, "-R", repo, "--title", folder.name, "--latest=false",
+                        "--notes", "Rendered video for this lesson (kept here, not in the repo, because of GitHub's file size limit)."],
+                       check=True, env=env)
+    url = f"https://github.com/{repo}/releases/download/{tag}/video.mp4"
+    (folder / "video_url.txt").write_text(url + "\n", encoding="utf-8")
+    print("  uploaded", url)
+    return url
 
 
 def render_all(lesson: dict, folder: Path) -> Path:
-    """The Instagram 9:16 video + a cover image, then tidy the temporary voice files."""
+    """The video + a cover image, then tidy the temporary voice files. The video is compressed and, on GitHub,
+    uploaded to a Release (videos are not committed: .gitignore skips *.mp4 under the lesson folders)."""
     folder = Path(folder).resolve()
     render_lesson(lesson, folder)
+    if channel().get("compress", True):                 # channels/<name>.yaml: compress: false keeps full quality
+        shrink(folder / "video.mp4")
     spec = plan_lesson(lesson, folder)
     b = spec["beats"][0]
     at = round(min(b["s"] + b["d"] - 0.2, 3.0), 2)
@@ -231,6 +318,11 @@ def render_all(lesson: dict, folder: Path) -> Path:
         print("  thumbnail failed, keeping the video frame:", e)
     for tmp in ("voice.wav", "plan.json"):
         (folder / tmp).unlink(missing_ok=True)
+    (folder / "cover.mp4").unlink(missing_ok=True)
+    try:
+        upload_video(folder)
+    except Exception as e:                              # noqa: BLE001
+        print("  upload to GitHub Releases failed (the video stays in the folder):", e)
     return folder
 
 

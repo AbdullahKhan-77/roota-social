@@ -491,7 +491,9 @@ def publish_today() -> Path | None:
     shutil.move(str(folder), dest)
     repo, branch = os.getenv("GITHUB_REPOSITORY", ""), os.getenv("GITHUB_REF_NAME") or "main"
     rel = dest.relative_to(ROOT).as_posix()
-    link = lambda f: f"[{f}](https://github.com/{repo}/raw/{branch}/{rel}/{f})"
+    vurl = (dest / "video_url.txt").read_text(encoding="utf-8").strip() if (dest / "video_url.txt").exists() else ""
+    link = lambda f: (f"[download {f}]({vurl})" if f == "video.mp4" and vurl     # noqa: E731
+                      else f"[{f}](https://github.com/{repo}/raw/{branch}/{rel}/{f})")
     tags = " ".join("#" + t.lstrip("#") for t in (lesson.get("hashtags") or [])[:5])
     ch = channel()
     yt_title, yt_desc = youtube_text(lesson, ch)

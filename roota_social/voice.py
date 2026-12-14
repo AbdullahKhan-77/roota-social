@@ -138,3 +138,46 @@ def write_track(clips: list[tuple[float, np.ndarray]], total: float, out: Path) 
         w.setframerate(sr2)
         w.writeframes((st * 32767).astype("<i2").tobytes())
     return out
+
+
+def pitch(audio: np.ndarray, factor: float) -> np.ndarray:
+    """Shift pitch by `factor` (1.3 = higher, like a child) without changing the length."""
+    if not factor or abs(factor - 1.0) < 0.01:
+        return audio
+    import subprocess
+    import tempfile
+    tempo, chain = 1.0 / factor, []
+    while tempo < 0.5:
+        chain.append("atempo=0.5"); tempo /= 0.5
+    while tempo > 2.0:
+        chain.append("atempo=2.0"); tempo /= 2.0
+    chain.append(f"atempo={tempo:.5f}")
+    af = f"asetrate={int(SR * factor)},aresample={SR}," + ",".join(chain)
+    with tempfile.TemporaryDirectory() as d:
+        src, dst = Path(d) / "a.f32", Path(d) / "b.f32"
+        audio.astype(np.float32).tofile(src)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(src), "-af", af,
+                        "-f", "f32le", "-ar", str(SR), "-ac", "1", str(dst)], check=True)
+        return np.fromfile(dst, dtype=np.float32)
+
+
+def voiced(text: str, cfg: dict | None, gap: float = 0.16) -> tuple[np.ndarray, list[tuple[str, float]]]:
+    """say() with a character voice: {"voice": "af_sky", "pitch": 1.32, "speed": 0.95}."""
+    cfg = cfg or {}
+    audio, words = say(text, gap=gap, voice=cfg.get("voice"), speed=cfg.get("speed"))
+    f = float(cfg.get("pitch") or 1.0)
+    if abs(f - 1.0) >= 0.01:
+        n0 = len(audio)
+        audio = pitch(audio, f)
+        k = len(audio) / max(1, n0)
+        words = [(w, t * k) for w, t in words]
+    return audio, words
+
+
+def envelope(audio: np.ndarray, fps: int = 30) -> list[float]:
+    """Loudness per video frame, 0..1, for lip sync."""
+    hop = SR // fps
+    n = max(1, len(audio) // hop)
+    rms = np.sqrt(np.add.reduceat(audio[: n * hop] ** 2, np.arange(0, n * hop, hop)) / hop) if n else np.zeros(1)
+    top = float(np.percentile(rms, 95) or 1e-6)
+    return [round(float(min(1.0, v / top)), 2) for v in rms]

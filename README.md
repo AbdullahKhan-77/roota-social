@@ -327,3 +327,11 @@ queue/                  approved, waiting to post (oldest first)
 published/              history (+ post IDs)
 .github/workflows/      generate (Mon) · publish (Tue/Thu/Sat) · refresh IG token
 ```
+
+### Where rendered videos go
+Videos are uploaded at full quality (set `compress: true` in `channels/learn.yaml` to shrink them to about 20–45 MB)
+to a **GitHub Release** named
+`learn-<lesson folder>`; they are not committed (GitHub rejects files over 100 MB, and a year of videos would
+bloat the repo). The "Today's lesson" issue links straight to the download. Thumbnails (`image.jpg`) stay in git.
+Find all videos under the repo's **Releases** page. Once you have downloaded and posted one, you can delete
+that release (and its tag); the lesson's issue link to the video will then stop working, nothing else breaks.

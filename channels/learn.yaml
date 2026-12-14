@@ -27,3 +27,7 @@ colors:
   good: "#62D48F"
   bad: "#F06A6A"
   glow: "242,184,75"   # r,g,b of the soft background glow
+
+# Video file size. false = keep the full-quality render (often 130-160 MB); it goes to a GitHub Release, never into git.
+# true = compress to about 20-45 MB (looks the same on a phone, quicker to download).
+compress: false

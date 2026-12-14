@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 queue/*/.render_*.html
 .cache/
+
+# Rendered videos live on GitHub Releases (see learn.upload_video), never in git: GitHub rejects files over 100 MB.
+lessons/**/*.mp4
+kids/**/*.mp4

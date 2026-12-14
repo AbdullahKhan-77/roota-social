@@ -19,6 +19,7 @@ SR = 48_000
 UI = ROOT / "assets" / "audio" / "ui"
 MUSIC_DIR = ROOT / "assets" / "audio" / "music"
 LESSON_BED = 0.2          # ambient bed level under the lesson voice (about 22 dB below speech)
+KIDS_BED = 0.17                                    # the kids loop has more rhythm, so it sits a bit lower
 
 # scene cue name -> (file, gain). None = silent (the cue is kept in the timeline but makes no sound).
 CUE_MAP: dict[str, tuple[str, float] | None] = {
@@ -98,17 +99,17 @@ def mix_audio(video: Path, cues: list[tuple[float, str]], total: float, out: Pat
     work = work or out.parent
     ui_wav = work / "ui.wav"
     render_ui_track(cues if ui else [], total, ui_wav, gain=0.6 if voice else 1.0)
-    lesson = fmt == "lesson"
-    if lesson:                                          # teaching channel: a soft generated ambient bed, no beats
-        from .ambient import make_bed
+    lesson = fmt in ("lesson", "kids")
+    if lesson:                                          # teaching channels: a generated bed (calm pads, or a happy loop for kids)
+        from .ambient import make_bed, make_kids_bed
         render_ui_track(cues if ui else [], total, ui_wav, gain=0.35)
-        track = make_bed(total, seed, work / "bed.wav")
+        track = (make_kids_bed if fmt == "kids" else make_bed)(total, seed, work / "bed.wav")
     else:
         track = (ROOT / music) if music else pick_music(seed, fmt)
     base = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(video), "-i", str(ui_wav)]
     if lesson and voice and Path(voice).exists():
         graph = ("[3:a]aresample=48000,asplit=2[vo][sc];"
-                 f"[2:a]aresample=48000,volume={LESSON_BED},highpass=f=90[m];"
+                 f"[2:a]aresample=48000,volume={KIDS_BED if fmt == 'kids' else LESSON_BED},highpass=f=90[m];"
                  "[m][sc]sidechaincompress=threshold=0.02:ratio=3:attack=60:release=900:makeup=1[md];"
                  "[md][1:a][vo]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-15:TP=-1.5:LRA=9[a]")
         cmd = base + ["-i", str(track), "-i", str(voice), "-filter_complex", graph]
