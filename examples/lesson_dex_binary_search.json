@@ -633,5 +633,13 @@
  ],
  "approved": true,
  "youtube_title": "Binary search explained in 90 seconds (Dex fixes a slow search)",
- "youtube_description": "Linear search checks every item, so a million orders can mean a million checks. If the data is sorted, binary search halves the list each step: about 20 checks, O(log n). Which algorithm should Dex learn next? Tell us in the comments."
+ "youtube_description": "Linear search checks every item, so a million orders can mean a million checks. If the data is sorted, binary search halves the list each step: about 20 checks, O(log n). Which algorithm should Dex learn next? Tell us in the comments.",
+ "thumbnail": {
+  "label": "Binary search",
+  "before": "1,000,000",
+  "after": "20",
+  "after_unit": "checks",
+  "who": "dex",
+  "pose": "shocked"
+ }
 }

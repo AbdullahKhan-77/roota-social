@@ -225,9 +225,89 @@ def render_all(lesson: dict, folder: Path) -> Path:
     at = round(min(b["s"] + b["d"] - 0.2, 3.0), 2)
     shots = render_lesson(lesson, folder, preview=[at], out_name="cover.mp4")
     (Path(shots) / f"cover_t{at:05.2f}.jpg").replace(folder / "image.jpg")
+    try:
+        make_thumbnail(lesson, folder, spec)            # designed cover; the plain frame above stays if this fails
+    except Exception as e:                              # noqa: BLE001
+        print("  thumbnail failed, keeping the video frame:", e)
     for tmp in ("voice.wav", "plan.json"):
         (folder / tmp).unlink(missing_ok=True)
     return folder
+
+
+FACE = {"shocked": "open", "happy": "grin", "think": "flat", "point": "smile", "explain": "open", "facepalm": "frown",
+        "shrug": "flat", "wave": "grin", "sad": "frown", "cross": "flat", "idle": "grin"}
+
+
+def _thumb_spec(lesson: dict) -> dict:
+    """Thumbnail text from the script, with sensible fallbacks."""
+    th = dict(lesson.get("thumbnail") or {})
+    th = {k: str(v).strip() for k, v in th.items() if v not in (None, "")}
+    if not (th.get("after") or th.get("line")):
+        th["line"] = (lesson.get("kicker") or lesson.get("title") or "")[:28]
+    th.setdefault("label", (lesson.get("kicker") or "")[:22])
+    for k, n in (("label", 22), ("before", 12), ("after", 8), ("after_unit", 12), ("line", 30)):
+        if th.get(k):
+            th[k] = th[k][:n]
+    who = th.get("who", "dex").lower()
+    th["who"] = who if who in ("dex", "maya", "ben", "zoe", "vex") else "dex"
+    th["pose"] = th.get("pose", "shocked") if th.get("pose", "shocked") in FACE else "shocked"
+    return th
+
+
+def make_thumbnail(lesson: dict, folder: Path, spec: dict | None = None) -> Path:
+    """A designed 1080x1920 cover: big text hook + a posed 3D character over a blurred frame of the episode."""
+    import html
+    import shutil
+    import subprocess
+    from jinja2 import Environment, FileSystemLoader, select_autoescape
+    from playwright.sync_api import sync_playwright
+    from .explainer import _serve
+    folder = Path(folder).resolve()
+    th, ch = _thumb_spec(lesson), channel()
+    work = ROOT / ".cache" / ("thumb_" + slug(lesson.get("title") or "x"))
+    work.mkdir(parents=True, exist_ok=True)
+    rel = "/" + work.relative_to(ROOT).as_posix()
+    at = 2.0
+    if spec:                                            # a frame from the first 3D scene, a second into it
+        for b in spec.get("beats") or []:
+            if any(o.get("op") in ("scene", "cast") for o in b.get("ops") or []):
+                at = b["s"] + min(1.5, b["d"] / 2)
+                break
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", str(folder / "video.mp4"), "-frames:v", "1",
+                    str(work / "bg.jpg")], check=True)
+    line = html.escape(th.get("line", ""))
+    words = line.split()
+    if len(words) > 1:                                  # colour the last word, wordmark style
+        words[-1] = f"<b>{words[-1]}</b>"
+        line = " ".join(words)
+    name = html.escape(str(ch.get("name") or ""))
+    acc = str(ch.get("name_accent") or "")
+    name_html = f"<b>{html.escape(acc)}</b>{name[len(acc):]}" if acc and name.startswith(acc) else name
+    env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape(["j2", "html"]))
+    page = env.get_template("explainer/thumb.html.j2").render(
+        th=th, bg=f"{rel}/bg.jpg", char=f"{rel}/char.png", line_html=line, name_html=name_html,
+        avatar=("/" + str(ch["avatar"]).lstrip("/")) if ch.get("avatar") else None)
+    (work / "thumb.html").write_text(page, encoding="utf-8")
+    srv = _serve(ROOT)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=["--use-gl=angle", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+            port = srv.server_address[1]
+            pg = b.new_page(viewport={"width": 1200, "height": 1200})
+            pg.goto(f"http://127.0.0.1:{port}/templates/explainer/avatar.html?who={th['who']}&pose={th['pose']}"
+                    f"&face={FACE[th['pose']]}&frame=bust&ry=-0.25")
+            pg.wait_for_function("window.__ready === true", timeout=90000)
+            pg.wait_for_timeout(200)
+            pg.screenshot(path=str(work / "char.png"), omit_background=True)
+            pg = b.new_page(viewport={"width": 1080, "height": 1920})
+            pg.goto(f"http://127.0.0.1:{port}{rel}/thumb.html")
+            pg.wait_for_function("window.__ready === true", timeout=60000)
+            pg.screenshot(path=str(folder / "image.jpg"), type="jpeg", quality=92)
+            b.close()
+    finally:
+        srv.shutdown()
+        shutil.rmtree(work, ignore_errors=True)
+    return folder / "image.jpg"
 
 
 def slug(text: str) -> str:

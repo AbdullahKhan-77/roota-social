@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Geist;src:url(/assets/fonts/geist-sans-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Geist;src:url(/assets/fonts/geist-sans-latin-600-normal.woff2) format('woff2');font-weight:600}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0C0E12;font-family:Geist}
+.bg{position:absolute;inset:-40px;background:url({{ bg }}) center/cover;filter:blur(14px) brightness(.45) saturate(.9)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg, rgba(8,10,15,.85) 0%, rgba(8,10,15,.35) 38%, rgba(8,10,15,.2) 60%, rgba(8,10,15,.9) 100%)}
+.glow{position:absolute;left:90px;top:880px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle, rgba(242,140,56,.55), rgba(242,140,56,0) 65%)}
+.chip{position:absolute;left:50%;top:330px;transform:translateX(-50%) rotate(-2deg);padding:16px 38px;border-radius:18px;background:#F28C38;color:#111;font:700 52px Geist;letter-spacing:.02em;white-space:nowrap;box-shadow:0 16px 0 rgba(0,0,0,.35);text-transform:uppercase}
+.big{position:absolute;left:30px;right:30px;text-align:center;text-wrap:balance;font-weight:700;letter-spacing:-.04em;line-height:.95;-webkit-text-stroke:14px #0C0E12;paint-order:stroke fill;text-shadow:0 14px 0 rgba(0,0,0,.45)}
+.bad{top:470px;color:#FF5A5A}
+.bad span{position:relative}
+.bad span:after{content:"";position:absolute;left:-14px;right:-14px;top:50%;height:22px;background:#fff;border-radius:10px;transform:rotate(-7deg);box-shadow:0 0 0 8px #0C0E12}
+.arrow{position:absolute;left:0;right:0;top:650px;text-align:center;font:700 90px Geist;color:#EDEAE3;-webkit-text-stroke:10px #0C0E12;paint-order:stroke fill}
+.good{top:740px;color:#3FD07F}
+.good small{font-size:.48em;color:#EDEAE3}
+.line{top:470px;color:#EDEAE3}
+.line b{color:#F28C38}
+.char{position:absolute;left:50%;top:840px;width:1240px;transform:translateX(-50%);filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))}
+.brand{position:absolute;left:0;right:0;top:150px;display:flex;justify-content:center;align-items:center;gap:18px;font:700 54px Geist;letter-spacing:-.03em;color:#EDEAE3}
+.brand b{color:#F28C38}
+.brand img{width:74px;height:74px;border-radius:50%}
+</style></head><body>
+<div class="bg"></div><div class="shade"></div><div class="glow"></div>
+<img class="char" src="{{ char }}">
+{% if th.label %}<div class="chip">{{ th.label }}</div>{% endif %}
+{% if th.before and th.after %}
+  <div class="big bad" style="font-size:{{ 178 if th.before|length <= 9 else 140 }}px"><span>{{ th.before }}</span></div>
+  <div class="arrow">↓</div>
+  <div class="big good" style="font-size:{{ 230 if th.after|length <= 4 else 170 }}px">{{ th.after }}{% if th.after_unit %} <small>{{ th.after_unit }}</small>{% endif %}</div>
+{% elif th.after %}
+  <div class="big good" style="top:500px;font-size:{{ 260 if th.after|length <= 4 else 190 }}px">{{ th.after }}{% if th.after_unit %}<br><small>{{ th.after_unit }}</small>{% endif %}</div>
+{% else %}
+  <div class="big line" style="font-size:{{ 150 if (th.line or '')|length <= 14 else 118 if (th.line or '')|length <= 24 else 96 }}px">{{ line_html|safe }}</div>
+{% endif %}
+<div class="brand">{% if avatar %}<img src="{{ avatar }}">{% endif %}<span>{{ name_html|safe }}</span></div>
+<script>document.fonts.ready.then(()=>{ const imgs=[...document.images]; Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{window.__ready=true}); });</script>
+</body></html>

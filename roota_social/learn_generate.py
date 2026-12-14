@@ -112,6 +112,12 @@ Return JSON:
  "kicker": "2-3 word series label shown above chapter names, e.g. Binary search",
  "beats": [ 16-26 beats in order ],
  "instagram_caption": "1-2 short lines that make people want to watch. No hashtags.",
+ "thumbnail": {{"label": "topic in 1-3 words, max 18 chars, e.g. BINARY SEARCH",
+               "before": "optional: the bad number, max 10 chars, e.g. 1,000,000",
+               "after": "optional: the good number, max 6 chars, e.g. 20",
+               "after_unit": "optional unit for after, max 10 chars, e.g. checks",
+               "line": "if there is no before/after number: a 2-5 word hook, max 26 chars, e.g. Why your API crashed",
+               "who": "dex|maya|ben|zoe|vex (usually dex)", "pose": "shocked|happy|think|point|facepalm|explain"}},
  "youtube_title": "YouTube Shorts title, max 70 chars: the searchable topic first, then the story hook, e.g. Binary search explained in 90 seconds (Dex fixes a slow search). No hashtags, no emojis.",
  "youtube_description": "2-3 short sentences: what the viewer learns, using the words people search for (topic name, complexity, interview), then one line inviting a comment. No hashtags.",
  "linkedin_text": "3-6 short lines teaching the core idea. No hashtags.",
@@ -524,7 +530,7 @@ X
 ```
 </details>
 
-Cover image: {link('image.jpg')}
+Thumbnail / cover (use it for both the Reel cover and the YouTube Short): {link('image.jpg')}
 
 <sub>Links work a few seconds after this issue opens (once the run has pushed).</sub>"""
     open_issue(f"Today's lesson: {lesson['title']}", body, ["todays-lesson"])
