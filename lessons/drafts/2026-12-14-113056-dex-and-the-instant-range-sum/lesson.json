@@ -1,0 +1,471 @@
+{
+ "title": "Dex and the instant range sum",
+ "kicker": "Prefix Sums",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex is building a dashboard that shows the total sales for any given week.",
+   "keys": [
+    "total sales",
+    "given week"
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "daily_sales = [12, 18, 5, 20, 15, ",
+      "def get_total(start, end):",
+      "  sum = 0",
+      "  for i in range(start, end + 1):",
+      "    sum += daily_sales[i]",
+      "  return sum"
+     ],
+     "tone": "code"
+    }
+   ]
+  },
+  {
+   "say": "Ben, the product manager, walks in with a huge request.",
+   "keys": [
+    "Ben,",
+    "huge request."
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door",
+     "pose": "idle"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center",
+     "face": "dex",
+     "when": "walks"
+    },
+    {
+     "op": "shot",
+     "type": "two",
+     "on": "dex",
+     "with": "ben"
+    }
+   ]
+  },
+  {
+   "say": "The dashboard needs to calculate sums for millions of date ranges instantly.",
+   "keys": [
+    "millions",
+    "instantly."
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "It needs to be instant!",
+     "do": "explain",
+     "when": "instantly."
+    },
+    {
+     "op": "pop",
+     "text": "Too slow!",
+     "tone": "bad",
+     "when": "instantly."
+    }
+   ]
+  },
+  {
+   "chapter": "Why it's slow",
+   "kicker": "Linear scanning",
+   "say": "Dex's current code loops through every single day in the requested range.",
+   "keys": [
+    "loops through",
+    "every single day"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "array",
+     "id": "a",
+     "values": [
+      12,
+      18,
+      5,
+      20,
+      15,
+      10,
+      8
+     ],
+     "label": "daily sales"
+    },
+    {
+     "op": "range",
+     "id": "a",
+     "from": 1,
+     "to": 4,
+     "label": "range: 1..4",
+     "when": "range"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 1,
+     "when": "loops"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 2,
+     "when": "single"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 4,
+     "when": "day"
+    }
+   ]
+  },
+  {
+   "say": "For a small array, this is fine, but for millions of queries, it hits O(n).",
+   "keys": [
+    "O(n)"
+   ],
+   "do": [
+    {
+     "op": "counter",
+     "id": "c",
+     "value": 4,
+     "label": "ops",
+     "when": "fine,"
+    },
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "Complexity: O(n)",
+     "when": "O(n)"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Ask Maya",
+   "say": "Maya watches Dex struggle and walks over to the whiteboard.",
+   "keys": [
+    "Maya",
+    "whiteboard."
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "right",
+     "pose": "idle"
+    },
+    {
+     "op": "walk",
+     "who": "maya",
+     "to": "board",
+     "face": "dex",
+     "when": "whiteboard."
+    },
+    {
+     "op": "shot",
+     "type": "board",
+     "on": "maya"
+    }
+   ]
+  },
+  {
+   "say": "She suggests pre-calculating the running totals of the sales.",
+   "keys": [
+    "pre-calculating",
+    "running totals"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Try prefix sums!",
+     "do": "explain",
+     "when": "suggests"
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "Prefix arrays",
+   "say": "We create a new array where each position stores the sum up to that point.",
+   "keys": [
+    "new array",
+    "sum up to"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "array",
+     "id": "a",
+     "values": [
+      12,
+      18,
+      5,
+      20,
+      15
+     ],
+     "label": "original"
+    },
+    {
+     "op": "array",
+     "id": "p",
+     "values": [
+      12,
+      30,
+      35,
+      55,
+      70
+     ],
+     "label": "prefix sum"
+    },
+    {
+     "op": "mark",
+     "id": "p",
+     "at": [
+      1
+     ],
+     "tone": "focus",
+     "when": "sum up"
+    }
+   ]
+  },
+  {
+   "say": "So index one is twelve plus eighteen, which equals thirty.",
+   "keys": [
+    "twelve plus eighteen",
+    "thirty."
+   ],
+   "do": [
+    {
+     "op": "mark",
+     "id": "p",
+     "at": [
+      0,
+      1
+     ],
+     "tone": "good",
+     "when": "twelve"
+    },
+    {
+     "op": "set",
+     "id": "p",
+     "at": 1,
+     "value": "30",
+     "when": "thirty."
+    }
+   ]
+  },
+  {
+   "say": "Now, to get the sum between index one and four, we use subtraction.",
+   "keys": [
+    "subtraction."
+   ],
+   "do": [
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "Sum(i, j) = P[j] - P[i-1]",
+     "when": "subtraction."
+    }
+   ]
+  },
+  {
+   "say": "We take the prefix sum at index four and subtract the value before index one.",
+   "keys": [
+    "four",
+    "one."
+   ],
+   "do": [
+    {
+     "op": "mark",
+     "id": "p",
+     "at": [
+      4
+     ],
+     "tone": "focus",
+     "when": "four"
+    },
+    {
+     "op": "mark",
+     "id": "p",
+     "at": [
+      0
+     ],
+     "tone": "bad",
+     "when": "one."
+    }
+   ]
+  },
+  {
+   "say": "Seventy minus twelve equals fifty-eight, the sum from index one to four.",
+   "keys": [
+    "Seventy",
+    "twelve",
+    "fifty-eight"
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "70 - 12 = 58",
+     "tone": "good",
+     "when": "fifty-eight"
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Constant time",
+   "say": "Dex updates his logic to use the prefix sum array.",
+   "keys": [
+    "updates"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "prefix = [0, 12, 30, 35, 55, 70, 8",
+      "def get_sum(i, j):",
+      "  return prefix[j+1] - prefix[i]"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "shot",
+     "type": "over",
+     "on": "dex"
+    }
+   ]
+  },
+  {
+   "say": "The new query performance is now constant time, or O(1).",
+   "keys": [
+    "O(1)."
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "O(1) Speed!",
+     "tone": "good",
+     "when": "O(1)."
+    }
+   ]
+  },
+  {
+   "say": "Ben checks the dashboard and smiles. It is lightning fast.",
+   "keys": [
+    "smiling.",
+    "fast."
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "desk",
+     "pose": "happy"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "pull"
+    }
+   ]
+  },
+  {
+   "chapter": "The code",
+   "say": "Pre-computing the prefix sum array takes O(n) once, then queries are free.",
+   "keys": [
+    "O(n)",
+    "queries are free."
+   ],
+   "do": [
+    {
+     "op": "code",
+     "id": "code",
+     "lang": "python",
+     "lines": [
+      "prefix = [0] * (len(data) + 1)",
+      "for i in range(len(data)):",
+      "  prefix[i+1] = prefix[i] + data[i]",
+      "",
+      "def query(i, j):",
+      "  return prefix[j+1] - prefix[i]"
+     ]
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Stop looping through arrays for sums. Use prefix sums to turn O(n) into O(1) performance.",
+ "thumbnail": {
+  "label": "PREFIX SUMS",
+  "before": "O(N)",
+  "after": "O(1)",
+  "after_unit": "speed",
+  "who": "dex",
+  "pose": "happy"
+ },
+ "youtube_title": "Prefix sums explained in 90 seconds (Dex fixes a slow search)",
+ "youtube_description": "Learn how to use prefix sum arrays to turn expensive range sum queries into O(1) constant time lookups. This data structure trick is essential for optimizing performance and is a common interview question.",
+ "linkedin_text": "Need to sum ranges in an array repeatedly? Don't loop. Use a prefix sum array. 1. Pre-calculate the running total. 2. Subtract the start from the end. This turns an O(n) range search into an O(1) instant lookup.",
+ "x_text": "Turn slow O(n) range sum queries into instant O(1) lookups using Prefix Sums. Pre-calculate once, subtract to query forever.",
+ "hashtags": [
+  "algorithms",
+  "datastructures",
+  "coding",
+  "programming",
+  "softwareengineering"
+ ],
+ "topic": "Prefix sums turn range queries into O(1)",
+ "category": "dsa",
+ "theme": "light",
+ "approved": false,
+ "created": "2026-12-14T11:30:56",
+ "issue": 10
+}
