@@ -224,7 +224,7 @@ export async function start(S){
       else { look = cur.center.clone(); pos = look.clone().add(new THREE.Vector3(0,2.5,9)); } }
     else if (type === 'over' && subj){ const sc = cur.screen; const sp = new THREE.Vector3(); (sc ? sc.mesh : subj.root).getWorldPosition(sp);
       const h = headPos(subj); const back = h.clone().sub(sp).setY(0).normalize(); const side = new THREE.Vector3(back.z,0,-back.x);
-      const sd = side.z > 0 ? side : side.negate(); pos = h.clone().add(back.multiplyScalar(1.5)).add(sd.multiplyScalar(1.35)).add(new THREE.Vector3(0,0.55,0)); look = sp; fov = 32; }
+      const sd = side.z > 0 ? side : side.negate(); pos = h.clone().add(back.multiplyScalar(2.3)).add(sd.multiplyScalar(1.7)).add(new THREE.Vector3(0,0.85,0)); look = sp; fov = 34; }
     else if (type === 'screen' || type === 'board'){ const sc = type==='board' ? cur.board : (SCREENS[o.on] || cur.screen); const sp = new THREE.Vector3();
       if (sc){ sc.mesh.getWorldPosition(sp); const n = new THREE.Vector3(0,0,1).applyQuaternion(sc.mesh.getWorldQuaternion(new THREE.Quaternion()));
         const w = sc.mesh.geometry.parameters.width; look = sp; pos = sp.clone().add(n.multiplyScalar(w*1.35 + 0.6)).add(new THREE.Vector3(0,0.1,0)); fov = 34; }
@@ -244,8 +244,8 @@ export async function start(S){
   }
   function blocked(pos, look, subj){ const seg = look.clone().sub(pos), L = seg.length(); seg.normalize();
     return Object.values(people).some(q => { if (q === subj || q.st.set !== cur.name) return false;
-      const c = chestPos(q).add(new THREE.Vector3(0,0.4,0)), k = c.clone().sub(pos).dot(seg); if (k < 0.3 || k > L - 0.6) return false;
-      return pos.clone().add(seg.clone().multiplyScalar(k)).distanceTo(c) < 1.15; }); }
+      return [chestPos(q), headPos(q)].some(c => { const k = c.clone().sub(pos).dot(seg); if (k < 0.2 || k > L - 0.5) return false;
+        const off = pos.clone().add(seg.clone().multiplyScalar(k)).distanceTo(c); return off < 0.9 + 0.12 * k; }); }); }   /* wider cone near the subject: frame edges count too */
   function clearView(pos, look, subj){ if (!blocked(pos, look, subj)) return pos; const r = pos.clone().sub(look);
     for (const a of [0.3, -0.3, 0.55, -0.55, 0.8, -0.8]){ const q = look.clone().add(r.clone().applyAxisAngle(new THREE.Vector3(0,1,0), a)); if (!blocked(q, look, subj)) return q; }
     return look.clone().add(r.clone().setY(r.y + 1.6)); }
@@ -262,21 +262,34 @@ export async function start(S){
     flash(t); }
   function flash(t){ }
   function place(p, m, t, o){ const pos = m.pos, sitting = o.sit ?? m.sit;
-    if (p.st.sit && !sitting) stand(p, t); if (sitting && !p.st.sit) sit(p, t);
+    if (p.st.sit && !sitting) stand(p, t, true); if (sitting && !p.st.sit) sit(p, t);
     tl.set(p.root.position, {x:pos.x, z:pos.z, y: sitting ? -0.42 : 0}, t); tl.set(p.root, {visible:true}, t);
     p.st.pos = pos.clone(); p.st.face = m.face; p.st.set = cur.name; p.st.faceTo = null;
-    let f = m.face; if (o.face && o.face !== 'screen'){ f = faceAngle(p, o.face, m.face); } tl.set(p.root.rotation, {y:f}, t); p.st.face = f;
-    p.root.position.set(pos.x, sitting ? -0.42 : 0, pos.z); }
+    p.root.position.set(pos.x, sitting ? -0.42 : 0, pos.z);            /* move first, then work out which way to face */
+    let f = m.face; if (o.face && o.face !== 'screen' && !sitting){ f = faceAngle(p, o.face, m.face); } tl.set(p.root.rotation, {y:f}, t); p.st.face = f; p.root.rotation.y = f; }
   function faceAngle(p, toward, dflt){ if (toward === 'camera') return 0; if (toward === 'left') return -Math.PI/2.2; if (toward === 'right') return Math.PI/2.2;
     const q = people[String(toward).toLowerCase()]; if (q){ const d = q.root.position.clone().sub(p.root.position); const a = Math.atan2(d.x, d.z);
-      return a * 0.55; }   /* cheat toward the camera: half way between the other person and the viewer */
+      return Math.atan2(Math.sin(a), Math.cos(a)) * 0.72; }   /* face the other person, cheated a little toward the camera */
     return dflt; }
   function sit(p, t){ p.sitKey(t, true); const j = p.j; [j.legL, j.legR].forEach(l => l && tl.set(l.rotation, {x:-88*D}, t)); [j.shinL, j.shinR].forEach(s => s && tl.set(s.rotation, {x:88*D}, t)); p.st.sit = true; }
-  function stand(p, t){ p.sitKey(t, false); const j = p.j; [j.legL, j.legR, j.shinL, j.shinR].forEach(l => l && tl.set(l.rotation, {x:0}, t)); tl.set(p.root.position, {y:0}, t); p.st.sit = false; p.root.position.y = 0; }
+  function stand(p, t, instant){ const j = p.j, d = instant ? 0 : 0.55;
+    if (instant){ [j.legL, j.legR, j.shinL, j.shinR].forEach(l => l && tl.set(l.rotation, {x:0}, t)); tl.set(p.root.position, {y:0}, t); }
+    else { [j.legL, j.legR, j.shinL, j.shinR].forEach(l => l && tl.to(l.rotation, {x:0, duration:d, ease:'power2.inOut'}, t));
+      tl.to(p.root.position, {y:0, duration:d, ease:'back.out(1.4)'}, t); if (j.torso) tl.to(j.torso.rotation, {x:0.35, duration:d*0.45, yoyo:true, repeat:1, ease:'sine.inOut'}, t); }
+    p.sitKey(t + d*0.6, false); p.st.sit = false; p.root.position.y = 0; }
 
   /* bubbles */
   const speaking = [];
-  function say(p, text, t, hold){ const b = el('bub3d'); b.innerHTML = `<span>${String(text).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</span><i></i>`;
+  let lastSpeaker = null;
+  function addressee(p, o){ const want = o.to ? people[String(o.to).toLowerCase()] : null; if (want && want !== p) return want;
+    if (lastSpeaker && lastSpeaker !== p && lastSpeaker.st.set === cur.name) return lastSpeaker;
+    const here = Object.values(people).filter(q => q !== p && q.st.set === cur.name);
+    if (people.dex && people.dex !== p && here.includes(people.dex)) return people.dex;
+    return here.sort((a,b) => a.root.position.distanceTo(p.root.position) - b.root.position.distanceTo(p.root.position))[0] || null; }
+  function say(p, text, t, hold, o={}){
+    const to = addressee(p, o);
+    if (to && !p.st.sit){ const f = faceAngle(p, to.name, p.st.face); if (Math.abs(f - p.st.face) > 0.15){ p.turn(tl, t - 0.1, f, 0.45); p.st.face = f; p.root.rotation.y = f; } }
+    lastSpeaker = p; const b = el('bub3d'); b.innerHTML = `<span>${String(text).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</span><i></i>`;
     const dur = hold || Math.min(4.2, 1.4 + String(text).length * 0.055);
     tl.fromTo(b, {opacity:0, scale:0.6}, {opacity:1, scale:1, duration:0.3, ease:'back.out(2.2)', immediateRender:true}, t); tl.to(b, {opacity:0, duration:0.2}, t + dur);
     anchors.filter(a => a.bubble && a.t1 > t && a.t0 < t).forEach(a => { tl.to(a.el, {opacity:0, duration:0.12}, t); a.t1 = t + 0.12; });
@@ -312,12 +325,12 @@ export async function start(S){
       if (o.op === 'cast'){ const m = cur.marks[o.at] || cur.marks.center; place(p, m, t, o); if (o.pose) p.pose(o.pose, tl, t, 0.01); else p.pose(m.sit ? 'type' : 'idle', tl, t, 0.01);
         if (!hadShot) { shot({type:'wide'}, t); hadShot = true; } }
       else if (o.op === 'act' || o.op === 'pose'){ p.pose(o.do || o.pose || 'idle', tl, t); }
-      else if (o.op === 'say'){ say(p, o.text || '', t, o.hold); if (o.do) p.pose(o.do, tl, t); }
-      else if (o.op === 'look'){ const f = faceAngle(p, o.at, p.st.face) - p.st.face; p.look(tl, t, Math.max(-1.2, Math.min(1.2, f))); }
+      else if (o.op === 'say'){ say(p, o.text || '', t, o.hold, o); if (o.do) p.pose(o.do, tl, t); }
+      else if (o.op === 'look'){ const raw = faceAngle(p, o.at, p.st.face) / 0.72; let f = raw - p.st.face; f = Math.atan2(Math.sin(f), Math.cos(f)); p.look(tl, t, Math.max(-1.2, Math.min(1.2, f))); }
       else if (o.op === 'turn'){ const f = faceAngle(p, o.to || o.at, p.st.face); p.turn(tl, t, f); p.st.face = f; }
       else if (o.op === 'stand'){ stand(p, t); p.pose('idle', tl, t); }
       else if (o.op === 'leave'){ tl.to(p.root.position, {y:-6, duration:0.01}, t + 0.6); p.st.set = null; }
-      else if (o.op === 'walk'){ const m = cur.marks[o.to] || cur.marks.center; if (p.st.sit) stand(p, t);
+      else if (o.op === 'walk'){ const m = cur.marks[o.to] || cur.marks.center; let t = o.t; if (p.st.sit){ stand(p, o.t); t = o.t + 0.6; }
         const from = p.root.position.clone(), to = m.pos.clone(), dist = from.distanceTo(to), dur = Math.max(0.8, Math.min(3, dist / 2.2));
         const heading = Math.atan2(to.x - from.x, to.z - from.z); p.turn(tl, t, heading, 0.25); p.walk(tl, t + 0.2, t + 0.2 + dur, {x:to.x, z:to.z});
         const f = o.face ? faceAngle(p, o.face, m.face) : m.face; p.turn(tl, t + 0.25 + dur, f, 0.35);
@@ -325,6 +338,11 @@ export async function start(S){
     } catch (e) { console.error('3d op failed', o.op, e); }
   }
   if (!ops.some(o => o.op === 'scene')) { useSet(cur.name, 0); shot({type:'wide'}, 0); }
+  /* gestures finish and relax back to a resting pose, like real acting (unless the next pose comes soon) */
+  const GESTURE = new Set(['wave','point','explain','shrug','shocked','happy','facepalm','think','sad','cross','phone']);
+  Object.values(people).forEach(p => { const list = p._poses.slice();
+    list.forEach(([t, name], i) => { if (!GESTURE.has(name)) return; const next = list[i+1] ? list[i+1][0] : Infinity, hold = name === 'think' || name === 'cross' ? 3.2 : 2.3;
+      if (next > t + hold + 0.4){ const rest = p.sittingAt(t) ? 'type' : 'idle'; p.pose(rest, tl, t + hold, 0.7); } }); });
   /* start of film: first scene at t=0 */
   Object.values(SCREENS).forEach(s => { if (!s.keys.length) s.keys.push([0, s === (SETS.office||{}).board ? {lines:[''], tone:'board'} : {lines:['$ ./run', 'all good', '', ''], tone:'ok'}]); });
 
@@ -345,9 +363,11 @@ export async function start(S){
     cam.position.set(C.x + hx, C.y + hy, C.z); cam.fov = C.fov; cam.updateProjectionMatrix(); cam.lookAt(C.tx + hx*0.5, C.ty + hy*0.5, C.tz);
     renderer.render(scene, cam);
     anchors.forEach(a => { if (t < a.t0 - 0.05 || t > a.t1){ a.el.style.visibility = 'hidden'; return; } a.el.style.visibility = 'visible';
-      v.copy(a.get()); v.project(cam); if (a.bubble && (Math.abs(v.x) > 1.05 || v.z > 1)) { a.el.style.visibility = 'hidden'; return; } const hw = (a.el.offsetWidth || 300)/2 + 36; const x = Math.max(hw, Math.min(W-hw, (v.x+1)/2*W)), y = Math.max(560, Math.min(1300, (1-v.y)/2*H));
+      v.copy(a.get()); v.project(cam); if (a.bubble && (Math.abs(v.x) > 1.05 || v.z > 1)) { a.el.style.visibility = 'hidden'; return; } const hw = (a.el.offsetWidth || 300)/2 + 36; const x = Math.max(hw, Math.min(W-hw, (v.x+1)/2*W)), y = Math.max(300, Math.min(1300, (1-v.y)/2*H));
       a.el.style.left = x + 'px'; a.el.style.top = y + 'px'; });
     const L = teachLevel(t); canvas.style.filter = L > 0.01 ? `brightness(${1 - 0.68*L}) blur(${(7*L).toFixed(1)}px) saturate(${1 - 0.3*L})` : 'none';
   }
+  window.__people = () => Object.fromEntries(Object.entries(people).map(([k,p]) => [k, {x:+p.root.position.x.toFixed(2), z:+p.root.position.z.toFixed(2), ry:+p.root.rotation.y.toFixed(2), vis:p.root.visible}]));
+  window.__cam = () => ({x:+C.x.toFixed(2), z:+C.z.toFixed(2), tx:+C.tx.toFixed(2), tz:+C.tz.toFixed(2)});
   return {render, total:S.total};
 }
