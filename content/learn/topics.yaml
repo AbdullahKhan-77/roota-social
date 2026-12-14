@@ -1,0 +1,99 @@
+# Lesson topics, rotated so categories alternate and nothing repeats until the list runs out.
+# Add your own any time (one line each). Done topics are remembered in content/learn/state.json.
+dsa:
+  - Binary search, and the off-by-one bugs everyone makes
+  - Two pointers on a sorted array
+  - Sliding window for longest substring problems
+  - Prefix sums turn range queries into O(1)
+  - Hash maps, buckets and collisions
+  - Stacks and the valid parentheses problem
+  - Monotonic stack for next greater element
+  - Queues and BFS on a grid
+  - DFS and recursion on trees
+  - Binary search trees, insert and search
+  - Heaps and the top K elements problem
+  - Merge sort, divide and conquer
+  - Quick sort and choosing a pivot
+  - Big-O in plain words
+  - Linked list reversal
+  - Detecting a cycle with fast and slow pointers
+  - Dynamic programming with the climbing stairs problem
+  - Memoization vs tabulation
+  - Graphs, adjacency list vs matrix
+  - Dijkstra's shortest path, intuitively
+  - Topological sort for task ordering
+  - Union-Find for connected components
+  - Tries for autocomplete
+  - Bit manipulation tricks every interview asks
+  - Backtracking with subsets and permutations
+  - Greedy algorithms and when they fail
+systems:
+  - What happens when you type a URL and press enter
+  - Processes vs threads
+  - How virtual memory works
+  - Stack vs heap memory
+  - What a race condition really is
+  - Mutexes and deadlocks
+  - How TCP's three-way handshake works
+  - TCP vs UDP, when to use which
+  - What DNS actually does
+  - HTTP caching and why it matters
+  - Load balancers, round robin to least connections
+  - Database indexes and B-trees
+  - SQL joins explained visually
+  - Database transactions and ACID
+  - Caching with Redis, and cache invalidation
+  - Message queues and why services use them
+  - Horizontal vs vertical scaling
+  - Rate limiting with a token bucket
+  - Consistent hashing
+  - The CAP theorem without the jargon
+  - How a CDN makes sites fast
+  - What a container really is
+cpp:
+  - Pointers vs references in C++
+  - Use-after-free and why it crashes later
+  - Dangling references to temporaries
+  - RAII, the most important idea in C++
+  - unique_ptr vs shared_ptr
+  - Move semantics in plain words
+  - Undefined behaviour and why it is dangerous
+  - Iterator invalidation in std::vector
+  - Why stack traces lie about where the bug is
+  - Data races and the C++ memory model
+  - Virtual functions and the vtable
+  - const correctness
+  - The rule of three, five and zero
+  - Static initialization order fiasco
+  - Reading a core dump, step by step
+  - Address Sanitizer and how it finds memory bugs
+ai:
+  - What a neural network actually computes
+  - Gradient descent in plain words
+  - Overfitting and how to spot it
+  - Train, validation and test splits
+  - What embeddings are
+  - How attention works in transformers
+  - How a large language model predicts the next token
+  - Tokens and why context windows matter
+  - RAG, retrieval-augmented generation
+  - Vector databases and similarity search
+  - Fine-tuning vs prompting vs RAG
+  - Temperature and sampling in LLMs
+  - Evaluating an ML model, precision vs recall
+  - Why your model works in a notebook but not in production
+fundamentals:
+  - Git, what a commit really is
+  - Git merge vs rebase
+  - How compilers turn code into machine code
+  - Compiled vs interpreted languages
+  - Floating point, why 0.1 + 0.2 is not 0.3
+  - Binary and hexadecimal in 60 seconds
+  - What an API is
+  - REST vs GraphQL
+  - Authentication vs authorization
+  - How passwords should be stored, hashing and salts
+  - Unit tests vs integration tests
+  - Recursion without the headache
+  - Concurrency vs parallelism
+  - Clean functions, one job each

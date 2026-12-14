@@ -42,7 +42,34 @@ def main() -> None:
     ex.add_argument("--title", default="", help="narrated: a different title gives a different random scene mix")
     ex.add_argument("--aspect", choices=["9:16", "16:9"], default="9:16")
     sub.add_parser("refresh-instagram-token")
+    ls = sub.add_parser("lessons", help="teaching channel: tick | draft | review | render | publish")
+    ls.add_argument("action", choices=["tick", "draft", "review", "render", "publish"])
+    ls.add_argument("--topic", default=None)
+    ls.add_argument("--issue", type=int, default=0)
+    ls.add_argument("--do", choices=["approve", "redo"], default="approve")
+    ls.add_argument("--folder", default=None)
     a = ap.parse_args()
+
+    if a.cmd == "lessons":
+        from . import learn_generate as L
+        if a.action == "tick":
+            L.tick(topic=a.topic)
+        elif a.action == "draft":
+            print(L.draft(a.topic))
+        elif a.action == "review":
+            r = L.review(a.issue, a.do)
+            if a.do == "approve" and r:
+                L.render_approved(limit=1)
+        elif a.action == "render":
+            if a.folder:
+                from .learn import render_all
+                import json as _j
+                print(render_all(_j.loads((Path(a.folder) / "lesson.json").read_text(encoding="utf-8")), Path(a.folder)))
+            else:
+                L.render_approved()
+        elif a.action == "publish":
+            L.publish_today()
+        return
 
     if a.cmd == "generate":
         from .generate import generate_one

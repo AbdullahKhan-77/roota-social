@@ -1,0 +1,46 @@
+name: Lessons (teaching channel)
+
+# Every day: keep 3 lessons in the pipeline (draft scripts -> review issues), render approved ones,
+# and on weekdays open "Today's lesson" with the captions and the two videos.
+on:
+  schedule:
+    - cron: "17 2 * * *"          # 07:17 Pakistan time
+  workflow_dispatch:
+    inputs:
+      topic:   { description: "Optional: write a lesson on this exact topic", required: false }
+      publish: { description: "Publish today even on a weekend (true/false)", required: false, default: "false" }
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: { group: lessons, cancel-in-progress: false }
+
+jobs:
+  lessons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Cache the voice model
+        uses: actions/cache@v4
+        with: { path: .cache/tts, key: kokoro-v1.0-int8 }
+      - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium && (which ffmpeg || sudo apt-get install -y ffmpeg)
+      - name: Draft, render, publish
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL:   ${{ vars.GEMINI_MODEL }}
+          GROQ_API_KEY:   ${{ secrets.GROQ_API_KEY }}
+          GITHUB_TOKEN:   ${{ github.token }}
+          FORCE_PUBLISH:  ${{ github.event.inputs.publish == 'true' && '1' || '' }}
+        run: |
+          if [ -n "${{ github.event.inputs.topic }}" ]; then python -m roota_social lessons tick --topic "${{ github.event.inputs.topic }}"
+          else python -m roota_social lessons tick; fi
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "lessons-bot" && git config user.email "bot@users.noreply.github.com"
+          git add lessons content/learn
+          git diff --cached --quiet || (git commit -m "Lessons: daily run" && git pull --rebase && git push)

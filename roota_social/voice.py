@@ -30,6 +30,10 @@ SPOKEN = [
     (r"\bPRs?\b", lambda m: "P Rs" if m.group(0).endswith("s") else "P R"), (r"\bASan\b", "address sanitizer"),
     (r"\bUBSan\b", "U B san"), (r"\bTSan\b", "thread sanitizer"), (r"\bPDBs?\b", "P D B"), (r"\bDWARF\b", "dwarf"),
     (r"\b(\d{1,2}):(\d{2}) ?AM\b", r"\1 \2 A M"), (r"\b(\d{1,2}) ?AM\b", r"\1 A M"),
+    (r"\bO\(1\)", "O of one"), (r"\bO\(n\)", "O of n"), (r"\bO\(log n\)", "O of log n"), (r"\bO\(n log n\)", "O of n log n"),
+    (r"\bO\(n\^?2\)|O\(n²\)", "O of n squared"), (r"\bO\((\w+)\)", r"O of \1"),
+    (r"\bstd::", "standard "), (r"\bk8s\b", "Kubernetes"), (r"\bLLMs\b", "L L Ms"), (r"\bLLM\b", "L L M"),
+    (r"\bRAG\b", "rag"), (r"\bSQL\b", "sequel"), (r"\bCPU\b", "C P U"), (r"\bGPU\b", "G P U"),
     (r"`", ""), (r"->", " "), (r"::", " "), (r"\(\)", ""),
 ]
 ROOTA_BAD, ROOTA_GOOD = "ɹˈuːɾə", "ɹˈuːtə"          # flap t ("Ruda") -> clear t ("Roo-tuh")
@@ -68,13 +72,13 @@ def spoken(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
-def speak(text: str) -> np.ndarray:
+def speak(text: str, voice: str | None = None, speed: float | None = None) -> np.ndarray:
     """Synthesize one phrase (float32, 24 kHz, trimmed)."""
     k = engine()
     from kokoro_onnx.tokenizer import Tokenizer
     tok = getattr(k, "tokenizer", None) or Tokenizer()
     ph = tok.phonemize(spoken(text), "en-us").replace(ROOTA_BAD, ROOTA_GOOD)
-    audio, _ = k.create(ph, voice=VOICE, speed=SPEED, lang="en-us", is_phonemes=True)
+    audio, _ = k.create(ph, voice=voice or VOICE, speed=speed or SPEED, lang="en-us", is_phonemes=True)
     return np.asarray(audio, dtype=np.float32)
 
 
@@ -102,11 +106,11 @@ def word_times(phrase: str, start: float, dur: float) -> list[tuple[str, float]]
     return out
 
 
-def say(text: str, gap: float = 0.16) -> tuple[np.ndarray, list[tuple[str, float]]]:
+def say(text: str, gap: float = 0.16, voice: str | None = None, speed: float | None = None) -> tuple[np.ndarray, list[tuple[str, float]]]:
     """Speak a whole line phrase by phrase. Returns (audio at 24 kHz, [(word, start seconds)])."""
     chunks, words, t = [], [], 0.0
     for ph in phrases(text):
-        a = speak(ph)
+        a = speak(ph, voice, speed)
         d = len(a) / SR
         words += word_times(ph, t, d * 0.94)
         chunks += [a, np.zeros(int(SR * gap), np.float32)]

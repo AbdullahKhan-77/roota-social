@@ -123,10 +123,10 @@ def _record(template: str, ctx: dict, Wd: int, Hd: int, out_path: Path, preview,
             seed: str, fmt: str = "explainer", voice: Path | None = None) -> Path:
     brand = load_brand()
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape(["j2", "html"]))
-    page_html = env.get_template(template).render(
-        brand=brand, c=brand["colors"], f=brand["fonts"], fonts="/assets/fonts", logo=None, W=Wd, H=Hd,
-        landscape=Wd > Hd, brand_json=json.dumps({k: brand.get(k) for k in ("name", "colors", "tagline", "tagline_highlight", "website", "cta", "handles")}).replace("</", "<\\/"),
-        **ctx)
+    base = dict(brand=brand, c=brand["colors"], f=brand["fonts"], fonts="/assets/fonts", logo=None, W=Wd, H=Hd,
+                landscape=Wd > Hd, brand_json=json.dumps({k: brand.get(k) for k in ("name", "colors", "tagline", "tagline_highlight", "website", "cta", "handles")}).replace("</", "<\\/"))
+    base.update(ctx)                                   # a channel (e.g. lessons) can bring its own brand and theme
+    page_html = env.get_template(template).render(**base)
     cache = ROOT / ".cache"
     cache.mkdir(exist_ok=True)
     name = f"page_{abs(hash((template, Wd, Hd, seed))) % 10**8}.html"
