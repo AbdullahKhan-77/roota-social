@@ -407,7 +407,7 @@
  "topic": "What a neural network actually computes",
  "category": "ai",
  "theme": "dark",
- "approved": false,
+ "approved": true,
  "created": "2026-12-14T17:28:14",
  "issue": 11
 }
