@@ -42,7 +42,9 @@ const ICON = {
  arrow:'M5 12h14M13 6l6 6-6 6', send:'M4 12 20 4l-6 16-3-7z', link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'
 };
 const icon = (n, size, col, sw) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${sw||1.7}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]||ICON.box}"/></svg>`;
-const logo = (size, acc, fg) => `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="${acc}" stroke-width="2.4"/><text x="16" y="21.2" text-anchor="middle" font-family="Geist" font-weight="700" font-size="${(MARK||'').length > 2 ? 10 : 13}" fill="${fg}">${esc(MARK||'')}</text></svg>`;
+const avatarImg = (size) => `<img src="${B.avatar}" style="width:${size}px;height:${size}px;border-radius:50%;display:block">`;
+const logo0 = (size, acc, fg) => `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="${acc}" stroke-width="2.4"/><text x="16" y="21.2" text-anchor="middle" font-family="Geist" font-weight="700" font-size="${(MARK||'').length > 2 ? 10 : 13}" fill="${fg}">${esc(MARK||'')}</text></svg>`;
+const logo = (size, acc, fg) => B.avatar ? avatarImg(size) : logo0(size, acc, fg);
 
 /* ---------------- typing (evaluated every frame) ---------------- */
 function typeText(el, text, t0, cps){ el.textContent=''; typers.push({el, text:String(text), t0, cps:cps||40}); return t0 + String(text).length/(cps||40); }
@@ -631,8 +633,9 @@ function endCard(s, d){
   if (chapEl) tl.to(chapEl,{opacity:0,duration:.4},s);
   const g=$('div','',stage); css(g,{position:'absolute',inset:0,zIndex:70,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'26px'});
   const tile=$('div','',g); css(tile,{width:'190px',height:'190px',borderRadius:'50px',background:'#12151B',border:`1px solid ${C.cardb}`,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:`0 40px 120px -20px rgba(${C.glow},.45)`});
-  tile.innerHTML=logo(120,C.acc,C.fg);
-  const nm=$('div','serif',g); css(nm,{fontSize:'96px',color:C.fg,lineHeight:1}); nm.textContent=B.name||'';
+  tile.innerHTML=logo(B.avatar?190:120,C.acc,C.fg); if (B.avatar) css(tile,{borderRadius:'50%',background:'none',border:'none',boxShadow:`0 30px 100px -10px rgba(242,140,56,.55)`});
+  const nm=$('div',B.accent?'':'serif',g); css(nm,B.accent?{font:'700 104px Geist',letterSpacing:'-.045em',color:C.fg,lineHeight:1}:{fontSize:'96px',color:C.fg,lineHeight:1});
+  if (B.accent && String(B.name||'').startsWith(B.accent)) nm.innerHTML=`<span style="color:#F28C38">${esc(B.accent)}</span>${esc(String(B.name).slice(B.accent.length))}`; else nm.textContent=B.name||'';
   const hh=$('div','mono',g); css(hh,{fontSize:'34px',color:C.acc}); hh.textContent=(B.handles&&B.handles.instagram)||'';
   const btn=$('div','',g); css(btn,{marginTop:'40px',padding:'22px 52px',borderRadius:'999px',background:C.fg,color:'#0C0E12',font:'600 38px Geist'}); btn.textContent='+ Follow';
   const tag=$('div','serif',g); css(tag,{fontStyle:'italic',fontSize:'42px',color:C.mute,marginTop:'20px'}); tag.textContent=B.tagline||'';

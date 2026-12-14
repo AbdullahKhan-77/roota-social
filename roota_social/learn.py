@@ -197,7 +197,8 @@ def is_3d(lesson: dict) -> bool:
 def _ctx(spec: dict) -> dict:
     ch = channel()
     brand_json = {"name": ch.get("name"), "tagline": ch.get("tagline"), "website": ch.get("handle"),
-                  "handles": {"instagram": ch.get("handle")}, "cta": "Follow"}
+                  "handles": {"instagram": ch.get("handle")}, "cta": "Follow",
+                  "avatar": ("/" + str(ch["avatar"]).lstrip("/")) if ch.get("avatar") else None, "accent": ch.get("name_accent")}
     return {"spec_json": json.dumps(spec).replace("</", "<\\/"),
             "brand_json": json.dumps(brand_json).replace("</", "<\\/"),
             "theme_json": json.dumps({"story": ch.get("colors") or {}}),

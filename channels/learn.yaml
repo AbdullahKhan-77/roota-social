@@ -1,8 +1,10 @@
 # Your personal teaching channel (faceless, AI voice for now). Separate from Roota's brand.
 # Change the name/handle any time; the next render uses them.
-name: "Your Channel"          # shown on the end card, watermark and captions
-handle: "@yourhandle"         # your Instagram / X / LinkedIn handle
-mark: "YC"                    # 1-3 letters in the logo tile
+name: "Dexplained"            # shown on the end card, watermark and captions
+handle: "@dexplained"         # your Instagram handle (change it if you register a different one)
+mark: "DX"                    # fallback letters if the avatar image is missing
+avatar: "assets/learn/avatar.png"   # the logo: Dex's face
+name_accent: "Dex"            # this part of the name is drawn in orange on the end card
 tagline: "Tech, explained through Dex's stories."
 
 # Voice: Kokoro male American. Later, when you record your own voice, set voice: own (see README).
