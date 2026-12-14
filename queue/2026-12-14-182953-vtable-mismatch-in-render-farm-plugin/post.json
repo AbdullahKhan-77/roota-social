@@ -1,0 +1,97 @@
+{
+  "title": "Vtable mismatch in render-farm plugin",
+  "linkedin_text": "The render-farm service crashes with SIGSEGV in Plugin::process().\nThe stack trace blames the process function, but the bug is in the loader.\nAn old plugin was loaded against a new SDK, causing a vtable shift.\nRoota traces the call back to shaders.so where the plugin was initialized.\nIt identifies the bad vtable slot before the crash occurs.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota traces a SIGSEGV in the render-farm back to the plugin loader where the vtable shift occurred.\n\nJoin the waitlist, link in bio.",
+  "x_text": "The render-farm crashes in Plugin::process() due to an SDK mismatch. Roota traces the vtable shift back to the loader in shaders.so to find the source. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing a memory crash flow: from the crash site in Plugin::process back to the plugin loader in shaders.so.",
+  "format": "carousel",
+  "visual": {
+    "pill": "C++ crash forensics",
+    "slides": [
+      {
+        "type": "cover",
+        "kicker": "Field report",
+        "headline": "Why your crash site is a lie",
+        "highlight": "crash site is a lie",
+        "subline": "Vtable mismatches in production render farms."
+      },
+      {
+        "type": "point",
+        "n": 1,
+        "title": "The crash site",
+        "highlight": "",
+        "body": "The service dies with SIGSEGV in Plugin::process().",
+        "language": "cpp",
+        "code": [
+          "void Plugin::process() {",
+          "  this->callback(); // SIGSEGV",
+          "}"
+        ]
+      },
+      {
+        "type": "point",
+        "n": 2,
+        "title": "The real bug",
+        "highlight": "",
+        "body": "An old plugin called a shifted vtable slot. The bug was in the loader.",
+        "language": "cpp",
+        "code": [
+          "// shaders.so",
+          "load_plugin(path); // SDK mismatch"
+        ]
+      },
+      {
+        "type": "point",
+        "n": 3,
+        "title": "Roota forensics",
+        "highlight": "",
+        "body": "Roota traces the pointer back to the loader to find the culprit."
+      },
+      {
+        "type": "cta",
+        "kicker": "Roota analysis",
+        "headline": "Your code crashed. Here's the fix.",
+        "highlight": "Here's the fix.",
+        "body": "Roota traces backwards to find where the bad value was set.",
+        "cta": "Join the waitlist at tryroota.dev"
+      }
+    ]
+  },
+  "pillar": "cpp-crash-education",
+  "kind": "post",
+  "angle": "explain this crash class in plain words",
+  "scenario": "abi-mismatch-plugin",
+  "look": {
+    "theme": "green",
+    "type": "editorial",
+    "layout": "bottom",
+    "deco": "grid",
+    "header": "chip",
+    "object": "commit"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "Programming",
+      "SystemsProgramming"
+    ],
+    "linkedin": [
+      "Debugging",
+      "Programming",
+      "SystemsProgramming"
+    ],
+    "x": [
+      "Cpp"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "Programming",
+    "SystemsProgramming"
+  ],
+  "created": "2026-12-14T18:29:53+00:00"
+}

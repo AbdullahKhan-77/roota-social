@@ -1,0 +1,98 @@
+{
+  "title": "Night Guard automation for std::bad_optional_access",
+  "linkedin_text": "Production crashes at 3 AM mean manual firefighting. Roota is developing Night Guard to handle this. It reproduces the crash in a sandbox. It identifies the faulting instruction. It verifies a fix against your tests. By morning, a PR with an evidence report is waiting for review. Humans hold final approval.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota Night Guard is in development. It reproduces crashes, verifies fixes, and opens a PR while you sleep.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota Night Guard automates the crash loop. It reproduces the failure, validates a fix against your tests, and opens a PR. Still in development. Join the waitlist: tryroota.dev",
+  "alt_text": "A crash report showing a SIGABRT in Stock::reserve caused by an empty optional warehouse field, with a proposed C++ code fix.",
+  "format": "crash_fix",
+  "visual": {
+    "pill": "Night Guard",
+    "kicker": "Automation in development",
+    "title": "std::bad_optional_access in Stock::reserve()",
+    "highlight": "std::bad_optional_access",
+    "language": "cpp",
+    "service": "inventory-svc",
+    "signal": "SIGABRT (std::bad_optional_access)",
+    "trace_title": "inventory-svc · SIGABRT",
+    "trace_lines": [
+      "#0 std::optional<T>::value()",
+      "#1 Stock::reserve() stock.cpp:42",
+      "#2 Order::process() order.cpp:115",
+      "#3 Worker::handle() worker.cpp:20"
+    ],
+    "culprit_index": 1,
+    "file_ref": "stock.cpp:42",
+    "evidence": [
+      {
+        "k": "Crash type",
+        "v": "Bad optional access"
+      },
+      {
+        "k": "Bad value",
+        "v": "warehouse_ is empty"
+      },
+      {
+        "k": "Set in",
+        "v": "Stock::load() stock.cpp:131"
+      }
+    ],
+    "root_cause": "Items imported from the old system lack a `warehouse`, but code assumes presence.",
+    "short_cause": "Missing warehouse field in imported items.",
+    "fix_diff": [
+      {
+        "op": "-",
+        "code": "auto w = warehouse_.value();"
+      },
+      {
+        "op": "+",
+        "code": "if (!warehouse_) return;"
+      },
+      {
+        "op": "+",
+        "code": "auto w = warehouse_.value();"
+      }
+    ],
+    "verify": [
+      "Original crash replayed: no longer occurs",
+      "412 / 412 tests pass",
+      "ASan + UBSan clean"
+    ]
+  },
+  "pillar": "proven-fixes",
+  "kind": "post",
+  "angle": "what Night Guard is being built to do overnight, step by step",
+  "scenario": "unchecked-optional",
+  "look": {
+    "theme": "dark",
+    "type": "display",
+    "layout": "top",
+    "deco": "dots",
+    "header": "chip",
+    "object": "terminal"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "OnCall",
+      "DevOps"
+    ],
+    "linkedin": [
+      "Debugging",
+      "OnCall",
+      "DevOps"
+    ],
+    "x": [
+      "SRE"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "OnCall",
+    "DevOps"
+  ],
+  "created": "2026-12-14T18:46:50+00:00"
+}

@@ -1,0 +1,98 @@
+{
+  "title": "Use-after-free in NotificationService::Sender",
+  "linkedin_text": "Production reports a SIGSEGV in Sender::run().\nThe crash occurs when a detached thread accesses an object that was deleted.\nRoota traces the lifecycle mismatch back to Service::shutdown().\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota catches a use-after-free crash by linking the SIGSEGV to an early object deletion.\n\nJoin the waitlist, link in bio.",
+  "x_text": "A detached thread triggers a SIGSEGV after its parent object is destroyed. Roota traces the root cause to a race in Service::shutdown. Join the waitlist: tryroota.dev",
+  "alt_text": "A crash report showing a SIGSEGV in Sender::run() and explaining the use-after-free root cause.",
+  "format": "crash_fix",
+  "visual": {
+    "pill": "Why, not where",
+    "kicker": "Lifecycle race condition",
+    "title": "Sender destroyed while thread still active.",
+    "highlight": "destroyed while thread",
+    "language": "cpp",
+    "service": "notification-service",
+    "signal": "SIGNAL 11 (SIGSEGV) at 0x7fe1a0004e20",
+    "trace_title": "notification-service · SIGSEGV",
+    "trace_lines": [
+      "#0 Sender::run() sender.cpp:45",
+      "#1 thread_proxy() thread_linux.cpp:112",
+      "#2 start_thread() pthread_create.c:486",
+      "#3 clone() clone.S:95"
+    ],
+    "culprit_index": 0,
+    "file_ref": "src/sender.cpp:45",
+    "evidence": [
+      {
+        "k": "Crash type",
+        "v": "use-after-free"
+      },
+      {
+        "k": "Bad value",
+        "v": "this->socket is invalid"
+      },
+      {
+        "k": "Set in",
+        "v": "Service::shutdown() service.cpp:90"
+      }
+    ],
+    "root_cause": "Service::shutdown deletes the Sender object while the detached thread is still running.",
+    "short_cause": "Object deleted before thread joined.",
+    "fix_diff": [
+      {
+        "op": "-",
+        "code": "delete sender;"
+      },
+      {
+        "op": "+",
+        "code": "sender->request_stop();"
+      },
+      {
+        "op": "+",
+        "code": "sender->join(); delete sender;"
+      }
+    ],
+    "verify": [
+      "Original crash replayed: no longer occurs",
+      "142 / 142 tests pass",
+      "TSan verified: no data races"
+    ]
+  },
+  "pillar": "why-not-where",
+  "kind": "post",
+  "angle": "what the evidence packet shows for this crash",
+  "scenario": "thread-detach",
+  "look": {
+    "theme": "dark",
+    "type": "display",
+    "layout": "top",
+    "deco": "dots",
+    "header": "handle",
+    "object": "terminal"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "RootCause",
+      "Programming"
+    ],
+    "linkedin": [
+      "Debugging",
+      "RootCause",
+      "Programming"
+    ],
+    "x": [
+      "Debugging"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "RootCause",
+    "Programming"
+  ],
+  "created": "2026-12-14T18:28:41+00:00"
+}

@@ -1,0 +1,137 @@
+{
+  "title": "Buffer overflow in String::format()",
+  "linkedin_text": "Production logs show a SIGSEGV in String::format() at 2 AM. The stack trace points to the string copy, but the memory was corrupted long before that. Roota reads the minidump and traces the bad pointer back to the allocation site. It identifies the buffer overflow and provides the evidence for why the memory check failed.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota analyzes the minidump to trace a buffer overflow back to its origin.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota traces a SIGSEGV back to the original memory corruption, not just the crash site. Stop guessing why your service died. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical dashboard showing a crash report for String::format() with a buffer overflow analysis highlighting the memory allocation site.",
+  "format": "explainer",
+  "visual": {
+    "service": "ingest-proxy",
+    "signal": "SIGSEGV at 0x00007ffc5a12",
+    "crash_fn": "String::format()",
+    "hook": {
+      "say": "It is 2 AM, and your ingest service just crashed.",
+      "hl": "just crashed."
+    },
+    "problem": {
+      "say": "The stack trace shows where it died, not why it happened.",
+      "hl": "not why",
+      "pains": [
+        "Corrupted memory",
+        "Missing context",
+        "Silent failures"
+      ]
+    },
+    "cost": {
+      "say": "Debugging production crashes takes hours of manual work.",
+      "hl": "manual work."
+    },
+    "reveal": {
+      "say": "Roota performs forensics on the crash dump.",
+      "hl": "Roota"
+    },
+    "how": {
+      "say": "Roota analyzes registers and memory, then traces the bad value backward.",
+      "steps": [
+        "Load minidump",
+        "Symbolicate",
+        "Trace flow",
+        "Report cause"
+      ]
+    },
+    "product": {
+      "say": "You see the crash type, the bad value, and the allocation.",
+      "question": "Why did ingest-proxy crash at 2:14 AM?",
+      "answer": "String::format expects 128 bytes, but input buffer size is 64 bytes.",
+      "evidence": [
+        {
+          "k": "Crash type",
+          "v": "Buffer overflow"
+        },
+        {
+          "k": "Bad value",
+          "v": "offset 0x88 > max 0x40"
+        },
+        {
+          "k": "Set in",
+          "v": "Parser::read() parser.cpp:42"
+        }
+      ],
+      "crashes": [
+        {
+          "title": "Buffer overflow in String::format",
+          "sig": "SIGSEGV",
+          "svc": "ingest-proxy",
+          "n": "12"
+        },
+        {
+          "title": "Use-after-free in Auth::verify",
+          "sig": "SIGSEGV",
+          "svc": "auth-api",
+          "n": "5"
+        },
+        {
+          "title": "Stack overflow in Parser::parse",
+          "sig": "SIGABRT",
+          "svc": "ingest-proxy",
+          "n": "2"
+        }
+      ],
+      "code": [
+        "char buffer[64];",
+        "memcpy(buffer, input, size);",
+        "String::format(buffer);"
+      ],
+      "fix": [
+        "if (size > 64) return error;",
+        "memcpy(buffer, input, size);"
+      ]
+    },
+    "features": {
+      "say": "Roota runs on your servers using your own AI models.",
+      "items": [
+        "Self-hosted",
+        "Local AI",
+        "Evidence packet"
+      ]
+    },
+    "vision": {
+      "say": "When production crashes, know exactly why it failed.",
+      "hl": "exactly why"
+    },
+    "theme": "dark",
+    "pipeline": "product"
+  },
+  "pillar": "inside-roota",
+  "kind": "explainer",
+  "angle": "how Roota reads a minidump",
+  "scenario": "stack-overflow-recursion",
+  "look": {
+    "theme": "dark",
+    "type": "display",
+    "layout": "bottom",
+    "deco": "rings",
+    "header": "classic",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging"
+    ],
+    "linkedin": [
+      "Cpp",
+      "Debugging"
+    ],
+    "x": [
+      "DevTools"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging"
+  ],
+  "created": "2026-12-14T18:30:23+00:00"
+}

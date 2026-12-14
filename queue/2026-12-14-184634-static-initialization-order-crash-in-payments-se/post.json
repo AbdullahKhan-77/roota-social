@@ -1,0 +1,97 @@
+{
+  "title": "Static initialization order crash in payments service",
+  "linkedin_text": "A payments service crashes during startup with a SIGSEGV in Registry::add(). The crash trace points to the register function, but the bug is an initialization order issue in plugins.cpp. Roota identifies that g_registry is not constructed yet. It traces the bad value back to the global initializer. Roota shows why, not where.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota traces a SIGSEGV in a payments service back to an invalid static initialization order.\n\nJoin the waitlist, link in bio.",
+  "x_text": "A payments service crashes in Registry::add(). Roota traces the null pointer back to a static initialization failure in plugins.cpp. Join the waitlist: tryroota.dev",
+  "alt_text": "Technical diagram showing a crash in a C++ payment service, highlighting how a pointer was accessed before it was initialized in memory.",
+  "format": "carousel",
+  "visual": {
+    "pill": "C++ forensics",
+    "slides": [
+      {
+        "type": "cover",
+        "kicker": "Case study",
+        "headline": "A crash before main()",
+        "highlight": "crash before main()",
+        "subline": "The bug is not where the stack trace says."
+      },
+      {
+        "type": "point",
+        "n": 1,
+        "title": "The crash site",
+        "highlight": "",
+        "body": "The service dies with SIGSEGV in Registry::add().",
+        "language": "cpp",
+        "code": [
+          "void Registry::add(Item* i) {",
+          "  g_registry->push(i); // Crash here",
+          "}"
+        ]
+      },
+      {
+        "type": "point",
+        "n": 2,
+        "title": "The real problem",
+        "highlight": "",
+        "body": "Roota analyzes memory and finds g_registry is null. It was not constructed yet.",
+        "language": "cpp",
+        "code": [
+          "// plugins.cpp:12",
+          "static int x = Registry::add(ptr);"
+        ]
+      },
+      {
+        "type": "point",
+        "n": 3,
+        "title": "The forensic report",
+        "highlight": "",
+        "body": "Roota traces the bad value to the global initializer in plugins.cpp. Static order is the cause."
+      },
+      {
+        "type": "cta",
+        "kicker": "Stop guessing",
+        "headline": "Roota shows why",
+        "highlight": "shows why",
+        "body": "Roota traces crashes back to the source. It runs on your servers, using your AI.",
+        "cta": "Join the waitlist at tryroota.dev"
+      }
+    ]
+  },
+  "pillar": "why-not-where",
+  "kind": "post",
+  "angle": "a question to C++ engineers about their worst crash",
+  "scenario": "static-init-order",
+  "look": {
+    "theme": "green",
+    "type": "editorial",
+    "layout": "center",
+    "deco": "glow",
+    "header": "classic",
+    "object": "commit"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "CoreDump",
+      "RootCause"
+    ],
+    "linkedin": [
+      "Cpp",
+      "CoreDump",
+      "RootCause"
+    ],
+    "x": [
+      "Debugging"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "CoreDump",
+    "RootCause"
+  ],
+  "created": "2026-12-14T18:46:34+00:00"
+}

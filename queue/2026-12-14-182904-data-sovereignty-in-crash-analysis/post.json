@@ -1,0 +1,51 @@
+{
+  "title": "Data sovereignty in crash analysis",
+  "linkedin_text": "Code in defense and finance cannot leave the building.\nRoota runs on your servers.\nIt supports air-gapped environments.\nUse the AI model your team already trusts.\nRoota sends a compact evidence packet, not your repo.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota runs on your servers. Keep your code inside your infrastructure with local analysis.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota runs on your servers. Keep your code inside your infrastructure using your own AI model. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing a server room where a crash dump stays within the firewall and is analyzed by a local model.",
+  "format": "note",
+  "visual": {
+    "pill": "Roota principle",
+    "kicker": "Privacy first",
+    "quote": "Roota is designed to operate entirely within your infrastructure.",
+    "highlight": "entirely within your infrastructure"
+  },
+  "pillar": "your-servers-your-ai",
+  "kind": "reel",
+  "angle": "air-gapped teams: defense, trading, game engines",
+  "scenario": "session-uaf",
+  "look": {
+    "theme": "dark",
+    "type": "editorial",
+    "layout": "bottom",
+    "deco": "rings",
+    "header": "chip",
+    "object": "chat"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "AIEngineering",
+      "DataPrivacy"
+    ],
+    "linkedin": [
+      "Debugging",
+      "AIEngineering",
+      "DataPrivacy"
+    ],
+    "x": [
+      "SelfHosted"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "AIEngineering",
+    "DataPrivacy"
+  ],
+  "created": "2026-12-14T18:29:04+00:00"
+}

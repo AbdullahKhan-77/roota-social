@@ -1,0 +1,95 @@
+{
+  "title": "SIGABRT in File::~File() during stack unwinding",
+  "linkedin_text": "Production crash at 3 AM. A backup-agent service dies with SIGABRT in File::~File().\n\nRoota reproduces the crash in a sandbox. It finds the destructor throws because close() fails on a full disk while another exception is in flight.\n\nRoota verifies the patch by replaying the crash and running ASan and UBSan. It prepares a PR for review. A human engineer merges the fix in the morning.\n\nRoota Night Guard is in development.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota catches a backup-agent crash. It reproduces the environment, verifies the fix, and prepares a PR for a human to review.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Production crashes at 3 AM. Roota reproduces the failure, verifies the fix with sanitizers, and prepares a PR for a human to review. Night Guard is in development. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical dashboard showing a C++ crash in File::~File() with evidence, a fix diff, and verification results.",
+  "format": "crash_fix",
+  "visual": {
+    "pill": "Proven fixes",
+    "kicker": "Destructor safety",
+    "title": "SIGABRT during stack unwinding in File::~File()",
+    "highlight": "SIGABRT during stack",
+    "language": "cpp",
+    "service": "backup-agent",
+    "signal": "SIGNAL 6 (SIGABRT) at 0x7ffff7a2340b",
+    "trace_title": "backup-agent · SIGABRT",
+    "trace_lines": [
+      "#0 raise() in libc.so.6",
+      "#1 abort() in libc.so.6",
+      "#2 File::~File() file.cpp:45",
+      "#3 DataProcessor::run() proc.cpp:112",
+      "#4 main() entry.cpp:20"
+    ],
+    "culprit_index": 2,
+    "file_ref": "file.cpp:45",
+    "evidence": [
+      {
+        "k": "Crash type",
+        "v": "Double exception"
+      },
+      {
+        "k": "Bad value",
+        "v": "close() threw on full disk"
+      },
+      {
+        "k": "Set in",
+        "v": "File::close() file.cpp:33"
+      }
+    ],
+    "root_cause": "A destructor calls `close()` which throws, causing `std::terminate` during stack unwinding.",
+    "short_cause": "Destructor throws during stack unwinding.",
+    "fix_diff": [
+      {
+        "op": "-",
+        "code": "close();"
+      },
+      {
+        "op": "+",
+        "code": "try { close(); } catch (...) {}"
+      }
+    ],
+    "verify": [
+      "Original crash replayed: no longer occurs",
+      "142 / 142 tests pass",
+      "ASan + UBSan clean"
+    ]
+  },
+  "pillar": "proven-fixes",
+  "kind": "post",
+  "angle": "why a human always merges the fix",
+  "scenario": "exception-in-destructor",
+  "look": {
+    "theme": "green",
+    "type": "editorial",
+    "layout": "top",
+    "deco": "none",
+    "header": "classic",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "SoftwareReliability",
+      "IncidentResponse"
+    ],
+    "linkedin": [
+      "Cpp",
+      "SoftwareReliability",
+      "IncidentResponse"
+    ],
+    "x": [
+      "SRE"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "SoftwareReliability",
+    "IncidentResponse"
+  ],
+  "created": "2026-12-14T18:28:53+00:00"
+}
