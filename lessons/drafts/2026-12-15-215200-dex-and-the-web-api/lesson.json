@@ -1,0 +1,407 @@
+{
+ "title": "Dex and the Web API",
+ "kicker": "Backend basics",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex is building a dashboard that needs data from his company's order server.",
+   "keys": [
+    "order server."
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "rack",
+     "state": "ok",
+     "unit": 1
+    },
+    {
+     "op": "label",
+     "on": "rack",
+     "text": "Order Data"
+    },
+    {
+     "op": "shot",
+     "type": "wide"
+    }
+   ]
+  },
+  {
+   "say": "He tries to copy-paste the whole database file directly into his frontend code.",
+   "keys": [
+    "copy-paste"
+   ],
+   "do": [
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "const db = require('./orders.db');",
+      "console.log(db.getAll());"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "shot",
+     "type": "over",
+     "on": "dex"
+    }
+   ]
+  },
+  {
+   "say": "Suddenly, his browser crashes and the computer fans start screaming.",
+   "keys": [
+    "fans",
+    "screaming."
+   ],
+   "do": [
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "FATAL ERROR: Heap out of memory",
+      "File size: 50 GB"
+     ],
+     "tone": "error"
+    },
+    {
+     "op": "act",
+     "who": "dex",
+     "do": "shocked"
+    }
+   ]
+  },
+  {
+   "say": "Ben walks in, looking at the crashing dashboard with a heavy sigh.",
+   "keys": [
+    "Ben"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center"
+    },
+    {
+     "op": "shot",
+     "type": "two",
+     "on": "dex",
+     "with": "ben"
+    }
+   ]
+  },
+  {
+   "say": "The browser is overloaded because you are trying to parse the entire database at once.",
+   "keys": [
+    "overloaded"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "Stop trying to load 50GB into the client!",
+     "do": "facepalm"
+    }
+   ]
+  },
+  {
+   "chapter": "Why it breaks",
+   "kicker": "Direct Access",
+   "say": "Directly reading a database file from the client is a security risk and technically impossible for a browser.",
+   "keys": [
+    "dangerous",
+    "inefficient"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "flow",
+     "id": "f1",
+     "nodes": [
+      {
+       "label": "Browser",
+       "icon": "laptop"
+      },
+      {
+       "label": "Database",
+       "icon": "db"
+      }
+     ],
+     "dir": "right"
+    }
+   ]
+  },
+  {
+   "say": "The browser should ask a server for specific pieces of information instead.",
+   "keys": [
+    "ask"
+   ],
+   "do": [
+    {
+     "op": "packet",
+     "id": "f1",
+     "from": 0,
+     "to": 1,
+     "label": "Give me everything",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Ask Maya",
+   "say": "Maya points to the whiteboard where she draws a bridge between them.",
+   "keys": [
+    "bridge"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "board2",
+     "pose": "point"
+    },
+    {
+     "op": "shot",
+     "type": "board"
+    }
+   ]
+  },
+  {
+   "say": "She says, you need an API, an Application Programming Interface.",
+   "keys": [
+    "API"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Use a REST API to mediate the request.",
+     "do": "explain"
+    }
+   ]
+  },
+  {
+   "say": "It acts as a waiter, taking requests and bringing back only what's ordered.",
+   "keys": [
+    "waiter"
+   ],
+   "do": [
+    {
+     "op": "screen",
+     "name": "board",
+     "lines": [
+      "API = Waiter",
+      "Client -> HTTP Request -> Server",
+      "Server -> JSON Response -> Client"
+     ],
+     "tone": "board"
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "REST rules",
+   "say": "REST uses standard methods like GET to fetch data without overwhelming the client.",
+   "keys": [
+    "GET"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "flow",
+     "id": "f2",
+     "nodes": [
+      {
+       "label": "Browser",
+       "icon": "laptop"
+      },
+      {
+       "label": "REST API",
+       "icon": "cloud"
+      },
+      {
+       "label": "Database",
+       "icon": "db"
+      }
+     ],
+     "dir": "right"
+    }
+   ]
+  },
+  {
+   "say": "Dex sends a GET request for one specific order ID.",
+   "keys": [
+    "GET request"
+   ],
+   "do": [
+    {
+     "op": "packet",
+     "id": "f2",
+     "from": 0,
+     "to": 1,
+     "label": "GET /orders/101"
+    }
+   ]
+  },
+  {
+   "say": "The API queries the database, retrieves just that record, and serializes it.",
+   "keys": [
+    "API"
+   ],
+   "do": [
+    {
+     "op": "packet",
+     "id": "f2",
+     "from": 1,
+     "to": 2,
+     "label": "SELECT * WHERE ID=101"
+    },
+    {
+     "op": "packet",
+     "id": "f2",
+     "from": 2,
+     "to": 1,
+     "label": "Row Data"
+    }
+   ]
+  },
+  {
+   "say": "The response is returned as a lightweight format called JSON.",
+   "keys": [
+    "JSON."
+   ],
+   "do": [
+    {
+     "op": "packet",
+     "id": "f2",
+     "from": 1,
+     "to": 0,
+     "label": "{ \"id\": 101, \"item\": \"Laptop\" }",
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Implementing",
+   "say": "Dex updates his code to call the API endpoint instead of the raw file.",
+   "keys": [
+    "endpoint"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "fetch('/api/orders/101')",
+      ".then(res => res.json())",
+      ".then(data => console.log(data));"
+     ],
+     "tone": "code"
+    }
+   ]
+  },
+  {
+   "say": "The dashboard loads instantly now, and the server handles requests gracefully.",
+   "keys": [
+    "instantly"
+   ],
+   "do": [
+    {
+     "op": "act",
+     "who": "dex",
+     "do": "happy"
+    },
+    {
+     "op": "rack",
+     "state": "ok",
+     "unit": 1
+    },
+    {
+     "op": "pop",
+     "text": "Success!",
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "say": "REST APIs keep the client and server decoupled and scalable.",
+   "keys": [
+    "separate"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "wide"
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Stop crashing your browsers. Learn why REST APIs are the standard for web communication.",
+ "thumbnail": {
+  "label": "REST API",
+  "line": "Why your app crashed",
+  "who": "dex",
+  "pose": "shocked"
+ },
+ "youtube_title": "REST API explained in 90 seconds (Dex stops a 50GB crash)",
+ "youtube_description": "Learn how REST APIs work as a middleman between your browser and database. We explain GET requests, JSON responses, and why you should never try to load raw database files in the client. Join the conversation in the comments.",
+ "linkedin_text": "Stop loading entire databases into your client code.\n\nA REST API acts as a waiter: it takes specific requests and returns only the data you need.\n\nKey takeaways:\n- Use GET to fetch specific resources.\n- Use JSON to keep data lightweight.\n- Decouple your client from your database.",
+ "x_text": "Stop loading 50GB database files into your browser. A REST API acts as a waiter, fetching only the specific data you need via JSON.",
+ "hashtags": [
+  "restapi",
+  "webdev",
+  "backend",
+  "programming",
+  "coding"
+ ],
+ "topic": "What a REST API actually is",
+ "category": "backend",
+ "theme": "dark",
+ "approved": false,
+ "created": "2026-12-15T21:52:00",
+ "issue": 15
+}
