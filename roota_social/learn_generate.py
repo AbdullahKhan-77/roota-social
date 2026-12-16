@@ -252,11 +252,85 @@ def next_topic(state: dict, override: str | None = None) -> tuple[str, str]:
     return next_topic(state)
 
 
+labels: dict = {}
+
+
+def _fix_refs(i: int, o: dict, sizes: dict) -> bool:
+    """Repair references into arrays / trees / flows before checking them. Models often point at a node by its
+    label ("3") instead of its position, or one past the end. Map labels to positions, drop indices that still do
+    not exist, and drop the op (return False) only when nothing valid is left. Never fails the whole lesson."""
+    oid = o.get("id")
+    if not isinstance(oid, str) or oid not in sizes:
+        return True
+    typ, n = sizes[oid]
+    if typ not in ("array", "bars", "tree", "flow") or o.get("op") in ("note", "stamp", "clear", "unfocus", "focus"):
+        return True
+    names = labels.get(oid) or []
+
+    def fix(v):
+        if isinstance(v, bool):
+            return None
+        if isinstance(v, int) and 0 <= v < n:
+            return v
+        sv = str(v).strip()
+        if sv.lstrip("-").isdigit() and 0 <= int(sv) < n and not (typ == "tree" and sv in names and names.index(sv) != int(sv)):
+            return int(sv)
+        if sv in names:                                      # a label: use the position of that node / value
+            return names.index(sv)
+        return None
+    changed = False
+    for key in ("at", "a", "b", "from", "to"):
+        v = o.get(key)
+        if v is None or (o.get("op") == "packet" and typ == "graph"):
+            continue
+        if isinstance(v, list):
+            good = [x for x in (fix(x) for x in v) if x is not None]
+            changed |= len(good) != len(v)
+            if not good:
+                print(f"  beat {i}: dropped {o.get('op')} on {oid} (no valid positions)")
+                return False
+            o[key] = good
+        else:
+            g = fix(v)
+            if g is None:
+                print(f"  beat {i}: dropped {o.get('op')} on {oid} ({key}={v!r} is not in it)")
+                return False
+            o[key] = g
+    if typ == "tree" and o.get("op") == "badge" and isinstance(o.get("values"), dict):
+        vals = {}
+        for k, val in o["values"].items():
+            g = fix(k)
+            if g is not None:
+                vals[str(g)] = val
+        if not vals:
+            print(f"  beat {i}: dropped badge on {oid} (no matching nodes)")
+            return False
+        o["values"] = vals
+    if changed:
+        print(f"  beat {i}: repaired positions in {o.get('op')} on {oid}")
+    return True
+
+
+def _zero_based_code(beats: list) -> set:
+    """Code panels whose highlight ops count lines from 0 (models do this a lot). Those get shifted by one."""
+    seen: dict = {}
+    for b in beats:
+        for o in b.get("do") or []:
+            if o.get("op") == "line" and isinstance(o.get("id"), str):
+                try:
+                    seen.setdefault(o["id"], []).append(int(o.get("line")))
+                except (TypeError, ValueError):
+                    pass
+    return {k for k, v in seen.items() if v and min(v) == 0}
+
+
 def validate(lesson: dict) -> None:
     """Structure checks the AI can fix on a retry: beats, ops, ids, indices, code size, length."""
+    labels.clear()
     beats = lesson.get("beats") or []
     if not (12 <= len(beats) <= 32):
-        raise ValueError(f"need 16-26 beats, got {len(beats)}")
+        raise ValueError(f"need 16-26 beats (one short sentence each), got {len(beats)}")
+    zero = _zero_based_code(beats)
     sizes: dict[str, tuple[str, int]] = {}          # id -> (type, size)
     st3: dict = {"set": None, "here": set(), "cast": set()}
     words, visual, chapters = 0, 0, 0
@@ -270,7 +344,11 @@ def validate(lesson: dict) -> None:
         words += len(say.split())
         chapters += bool(b.get("chapter"))
         b["keys"] = [k for k in (b.get("keys") or []) if isinstance(k, str)][:4]
+        kept = []
         for o in b.get("do") or []:
+            if not _fix_refs(i, o, sizes):                   # a small visual slip (e.g. a badge on a node that is not there): drop that one op
+                continue
+            kept.append(o)
             op, oid = o.get("op"), o.get("id")
             if op in OPS3D or (op in ("say", "act") and o.get("who") and not oid):
                 _check3d(i, o, st3)
@@ -295,6 +373,7 @@ def validate(lesson: dict) -> None:
                         raise ValueError(f"beat {i}: code needs 1-14 lines")
                     o["lines"] = [str(x)[:56] for x in lines]
                 sizes[oid] = (op, n)
+                labels[oid] = [None if x is None else str(x).strip() for x in (o.get("nodes") or o.get("values") or o.get("items") or [])]
                 visual += op in VISUAL
                 continue
             if op in ("clear", "unfocus", "focus"):
@@ -321,8 +400,17 @@ def validate(lesson: dict) -> None:
                         raise ValueError(f"beat {i}: badge node {k!r} is outside tree {oid}")
             if typ == "character" and op in ("say", "pose", "react") and not 0 <= int(o.get("who") or 0) < n:
                 raise ValueError(f"beat {i}: {op} who={o.get('who')} but {oid} has {n} people")
-            if typ == "code" and op == "line" and not 1 <= int(o.get("line") or 0) <= n:
-                raise ValueError(f"beat {i}: code line {o.get('line')} does not exist")
+            if typ == "code" and op == "line":
+                try:
+                    ln = int(o.get("line")) + (oid in zero)
+                except (TypeError, ValueError):
+                    ln = 0
+                if not 1 <= ln <= n:                         # highlight on a line that is not there: drop just that op
+                    print(f"  beat {i}: dropped highlight of line {o.get('line')} on {oid} ({n} lines)")
+                    kept.pop()
+                    continue
+                o["line"] = ln
+        b["do"] = kept
     if chapters < 3:
         raise ValueError("use at least 3 chapters")
     if "dex" not in st3["cast"]:
@@ -346,9 +434,15 @@ def draft(topic: str | None = None) -> Path:
     last = None
     for attempt in range(4):
         try:
-            lesson = complete_json(system, prompt)
-            lesson = complete_json(system, REVIEW.format(lesson=json.dumps(lesson, ensure_ascii=False)))
-            validate(lesson)
+            first = complete_json(system, prompt)
+            backup = json.loads(json.dumps(first))
+            try:                                         # the review pass sometimes shortens or breaks a good draft
+                lesson = complete_json(system, REVIEW.format(lesson=json.dumps(first, ensure_ascii=False)))
+                validate(lesson)
+            except Exception as e:
+                print(f"  reviewed version rejected ({e}); checking the first draft")
+                lesson = backup
+                validate(lesson)
             break
         except Exception as e:                           # retry with the reason
             last = e
