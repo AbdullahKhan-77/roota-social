@@ -401,7 +401,7 @@
  "topic": "What a REST API actually is",
  "category": "backend",
  "theme": "dark",
- "approved": false,
+ "approved": true,
  "created": "2026-12-15T21:52:00",
  "issue": 15
 }
