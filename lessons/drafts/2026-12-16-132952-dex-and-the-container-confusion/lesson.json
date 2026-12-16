@@ -1,0 +1,445 @@
+{
+ "title": "Dex and the container confusion",
+ "kicker": "Virtualization basics",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex is trying to deploy his new app to the company server.",
+   "keys": [
+    "Dex",
+    "server."
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "deploy_app.sh",
+      "installing dependencies...",
+      "error: python 3.9 conflict",
+      "system broken"
+     ],
+     "tone": "error"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "Ben walks in, clearly frustrated by the downtime.",
+   "keys": [
+    "Ben"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center"
+    },
+    {
+     "op": "shot",
+     "type": "two",
+     "on": "dex",
+     "with": "ben"
+    }
+   ]
+  },
+  {
+   "say": "The server is a mess of conflicting versions and broken packages.",
+   "keys": [
+    "mess"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "Why is the site down again?",
+     "do": "explain",
+     "when": "Ben"
+    },
+    {
+     "op": "shot",
+     "type": "close",
+     "on": "dex",
+     "do": "facepalm"
+    }
+   ]
+  },
+  {
+   "say": "Dex sighs, knowing he needs an isolated environment for his code.",
+   "keys": [
+    "isolated"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "dex",
+     "text": "Everything is tangled up.",
+     "do": "shrug"
+    }
+   ]
+  },
+  {
+   "chapter": "Why it's broken",
+   "kicker": "Virtual Machines",
+   "say": "Dex tries a virtual machine, but it feels like using a cannon to kill a fly.",
+   "keys": [
+    "virtual machine"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "flow",
+     "id": "vm",
+     "nodes": [
+      {
+       "label": "Guest OS",
+       "icon": "server"
+      },
+      {
+       "label": "Hardware",
+       "icon": "cpu"
+      }
+     ],
+     "dir": "down"
+    },
+    {
+     "op": "shot",
+     "type": "board",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "A virtual machine runs an entire guest operating system on top of yours.",
+   "keys": [
+    "entire",
+    "guest"
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "Heavy!",
+     "tone": "bad",
+     "when": "machine"
+    }
+   ]
+  },
+  {
+   "say": "It consumes massive memory and takes minutes just to boot up.",
+   "keys": [
+    "memory",
+    "minutes"
+   ],
+   "do": [
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "2GB RAM + 5min boot",
+     "place": "upper"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Ask Maya",
+   "say": "Maya enters and notices Dex struggling with the slow VM.",
+   "keys": [
+    "Maya"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "right"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "She suggests he tries containers instead of heavy virtual machines.",
+   "keys": [
+    "containers"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Try a container, Dex.",
+     "do": "point",
+     "when": "containers"
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "Containers vs VMs",
+   "say": "Unlike a VM, a container shares the host system kernel.",
+   "keys": [
+    "shares",
+    "kernel"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "flow",
+     "id": "c",
+     "nodes": [
+      {
+       "label": "App",
+       "icon": "box"
+      },
+      {
+       "label": "Host Kernel",
+       "icon": "cpu"
+      }
+     ],
+     "dir": "down"
+    }
+   ]
+  },
+  {
+   "say": "It packages only the app and its libraries, keeping it super lightweight.",
+   "keys": [
+    "lightweight"
+   ],
+   "do": [
+    {
+     "op": "icons",
+     "id": "p",
+     "items": [
+      {
+       "icon": "box",
+       "label": "App"
+      },
+      {
+       "icon": "file",
+       "label": "Libs"
+      }
+     ]
+    },
+    {
+     "op": "pop",
+     "text": "No guest OS!",
+     "tone": "good",
+     "when": "lightweight"
+    }
+   ]
+  },
+  {
+   "say": "Because it uses the host kernel, it starts in milliseconds, not minutes.",
+   "keys": [
+    "milliseconds"
+   ],
+   "do": [
+    {
+     "op": "counter",
+     "id": "c",
+     "value": 500,
+     "label": "milliseconds",
+     "place": "upper"
+    }
+   ]
+  },
+  {
+   "say": "It provides isolation without the overhead of a full virtual machine.",
+   "keys": [
+    "isolation"
+   ],
+   "do": [
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "Isolation + Speed",
+     "place": "upper"
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "say": "Dex swaps the VM for a Docker container configuration.",
+   "keys": [
+    "Docker"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "shot",
+     "type": "screen",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "The app deploys instantly without conflicting with other system files.",
+   "keys": [
+    "instantly"
+   ],
+   "do": [
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "docker-compose up",
+      "Building image...",
+      "Container started!",
+      "App running at port 80"
+     ],
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "say": "Ben returns, checks the monitor, and gives a thumbs up.",
+   "keys": [
+    "thumbs up"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "right"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "desk"
+    },
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "Much better!",
+     "do": "happy"
+    }
+   ]
+  },
+  {
+   "chapter": "The code",
+   "kicker": "Dockerfile",
+   "say": "Here is the simple file Dex used to define his container.",
+   "keys": [
+    "file"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "code",
+     "id": "code",
+     "lang": "docker",
+     "lines": [
+      "FROM python:3.9-slim",
+      "WORKDIR /app",
+      "COPY . .",
+      "RUN pip install -r req.txt",
+      "CMD [\"python\", \"app.py\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "say": "It defines the base image, installs requirements, and runs his script.",
+   "keys": [
+    "defines",
+    "installs"
+   ],
+   "do": [
+    {
+     "op": "line",
+     "id": "code",
+     "line": 1,
+     "note": "Base OS layer"
+    },
+    {
+     "op": "line",
+     "id": "code",
+     "line": 4,
+     "note": "App dependencies"
+    },
+    {
+     "op": "line",
+     "id": "code",
+     "line": 5,
+     "note": "Start command"
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Stop wasting resources on full virtual machines. See how containers keep your apps isolated and fast.",
+ "thumbnail": {
+  "label": "CONTAINERS VS VM",
+  "before": "5 mins",
+  "after": "500",
+  "after_unit": "ms",
+  "who": "dex",
+  "pose": "happy"
+ },
+ "youtube_title": "Containers vs Virtual Machines explained (Dex fixes a slow deploy)",
+ "youtube_description": "Learn the difference between containers and virtual machines. We cover how container virtualization works for software deployment and why they are faster than traditional VMs.",
+ "linkedin_text": "Virtual Machines are heavy because they include a full Guest OS. \n\nContainers share the host kernel, making them lightweight and fast. \n\nUse containers for isolation without the resource overhead. \n\nWhat are you containerizing today?",
+ "x_text": "Virtual Machines vs Containers: VMs pack a full OS, while containers share the host kernel. Result: massive speed gains and lower overhead.",
+ "hashtags": [
+  "devops",
+  "docker",
+  "kubernetes",
+  "softwareengineering",
+  "cloudcomputing"
+ ],
+ "topic": "Containers vs virtual machines",
+ "category": "devops",
+ "theme": "light",
+ "approved": false,
+ "created": "2026-12-16T13:29:52",
+ "issue": 22
+}

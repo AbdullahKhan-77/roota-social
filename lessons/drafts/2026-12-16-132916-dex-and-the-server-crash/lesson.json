@@ -1,0 +1,396 @@
+{
+ "title": "Dex and the server crash",
+ "kicker": "Scaling systems",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex manages a flash sale backend that typically handles two hundred requests per second. Everything is humming along until a massive surge hits.",
+   "keys": [
+    "two hundred"
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "serverroom"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "rack",
+     "pose": "type"
+    },
+    {
+     "op": "rack",
+     "state": "ok",
+     "unit": 1
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "Suddenly, traffic spikes to five thousand requests per second. The CPU hits one hundred percent, and the application stops responding entirely.",
+   "keys": [
+    "five thousand"
+   ],
+   "do": [
+    {
+     "op": "rack",
+     "state": "error",
+     "unit": 1,
+     "when": "spikes"
+    },
+    {
+     "op": "pop",
+     "text": "CPU overload",
+     "tone": "bad",
+     "when": "spikes"
+    },
+    {
+     "op": "shot",
+     "type": "close",
+     "on": "dex",
+     "when": "spikes"
+    }
+   ]
+  },
+  {
+   "say": "Ben rushes into the server room, looking panicked as the error logs scroll by.",
+   "keys": [
+    "Ben"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center",
+     "face": "dex",
+     "when": "rushes"
+    }
+   ]
+  },
+  {
+   "say": "The site is down and customers are flooding the support queues.",
+   "keys": [
+    "site is down"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "Fix this now!",
+     "do": "explain",
+     "when": "site"
+    }
+   ]
+  },
+  {
+   "chapter": "Why it fails",
+   "kicker": "Vertical scaling",
+   "say": "Dex attempts vertical scaling by upgrading his single server instance. He thinks adding more RAM and CPU cores will solve the bottleneck.",
+   "keys": [
+    "vertical scaling"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "icons",
+     "id": "p",
+     "items": [
+      {
+       "icon": "server",
+       "label": "1 CPU"
+      }
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "He moves to a larger machine, but the performance gains are marginal and the cost is immense.",
+   "keys": [
+    "faster one"
+   ],
+   "do": [
+    {
+     "op": "icons",
+     "id": "p",
+     "items": [
+      {
+       "icon": "server",
+       "label": "8 CPUs"
+      }
+     ]
+    },
+    {
+     "op": "pop",
+     "text": "Still bottlenecked",
+     "tone": "bad",
+     "when": "enough"
+    }
+   ]
+  },
+  {
+   "say": "Vertical scaling hits a physical limit, known as a hard ceiling, and eventually becomes cost-prohibitive for high-traffic apps.",
+   "keys": [
+    "physical limit"
+   ],
+   "do": [
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "Max capacity reached",
+     "place": "upper",
+     "when": "physical"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Ask Maya",
+   "say": "Maya enters the room, checks the monitoring dashboard, and points to the rack.",
+   "keys": [
+    "Maya"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "scene",
+     "set": "serverroom"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "rack"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "left"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "She suggests horizontal scaling instead to spread the load.",
+   "keys": [
+    "horizontal scaling"
+   ],
+   "do": [
+    {
+     "op": "look",
+     "who": "dex",
+     "at": "maya"
+    },
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Add more servers instead.",
+     "do": "point",
+     "when": "instead."
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "Horizontal scaling",
+   "say": "Horizontal scaling adds more machines to a cluster to share the workload.",
+   "keys": [
+    "adds more"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "icons",
+     "id": "p",
+     "items": [
+      {
+       "icon": "server",
+       "label": "S1"
+      },
+      {
+       "icon": "server",
+       "label": "S2"
+      },
+      {
+       "icon": "server",
+       "label": "S3"
+      }
+     ]
+    },
+    {
+     "op": "flow",
+     "id": "fl",
+     "nodes": [
+      {
+       "label": "Load Balancer",
+       "icon": "gear"
+      },
+      {
+       "label": "Servers",
+       "icon": "server"
+      }
+     ],
+     "dir": "down"
+    }
+   ]
+  },
+  {
+   "say": "A load balancer acts as a traffic cop, distributing incoming requests across the new server pool.",
+   "keys": [
+    "load balancer"
+   ],
+   "do": [
+    {
+     "op": "packet",
+     "id": "fl",
+     "from": 0,
+     "to": 1,
+     "label": "Req 1"
+    },
+    {
+     "op": "packet",
+     "id": "fl",
+     "from": 0,
+     "to": 1,
+     "label": "Req 2",
+     "when": "across"
+    }
+   ]
+  },
+  {
+   "say": "If traffic grows further, we just spin up another instance in the group.",
+   "keys": [
+    "add another"
+   ],
+   "do": [
+    {
+     "op": "icons",
+     "id": "p",
+     "items": [
+      {
+       "icon": "server",
+       "label": "S1"
+      },
+      {
+       "icon": "server",
+       "label": "S2"
+      },
+      {
+       "icon": "server",
+       "label": "S3"
+      },
+      {
+       "icon": "server",
+       "label": "S4"
+      }
+     ]
+    },
+    {
+     "op": "pop",
+     "text": "Scalable",
+     "tone": "good",
+     "when": "group."
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Success",
+   "say": "Dex deploys four smaller, efficient servers. The traffic is balanced, and the site remains stable.",
+   "keys": [
+    "four smaller"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "scene",
+     "set": "serverroom"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "rack"
+    },
+    {
+     "op": "rack",
+     "state": "ok",
+     "unit": 4
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "Horizontal scaling scales out, while vertical scaling scales up. This is the foundation of high-availability architecture.",
+   "keys": [
+    "scales out",
+    "scales up"
+   ],
+   "do": [
+    {
+     "op": "formula",
+     "id": "f",
+     "text": "Horizontal = Scale Out",
+     "place": "upper",
+     "when": "scales out"
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Stop trying to upgrade one giant server. Learn how horizontal scaling keeps your app fast under heavy load.",
+ "thumbnail": {
+  "label": "HORIZONTAL SCALING",
+  "line": "Why your app crashed",
+  "who": "dex",
+  "pose": "explain"
+ },
+ "youtube_title": "Horizontal vs Vertical Scaling explained",
+ "youtube_description": "Learn the difference between horizontal and vertical scaling for your system design interviews. See how to scale your architecture by adding servers instead of just upgrading hardware.",
+ "linkedin_text": "Is your system crashing under high load?\n\nVertical scaling adds more power to a single server. It is easy but hits a hard ceiling.\n\nHorizontal scaling adds more servers to the pool. It is complex to manage but scales effectively.\n\nChoose horizontal when you need reliable, long-term growth.",
+ "x_text": "Vertical scaling makes one server stronger. Horizontal scaling adds more servers to the mix. Use horizontal scaling for growth.",
+ "hashtags": [
+  "systemdesign",
+  "cloudcomputing",
+  "softwareengineering",
+  "architecture",
+  "scaling"
+ ],
+ "topic": "Horizontal vs vertical scaling",
+ "category": "design",
+ "theme": "dark",
+ "approved": false,
+ "created": "2026-12-16T13:29:16",
+ "issue": 21
+}

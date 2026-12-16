@@ -4,9 +4,11 @@
   "What a neural network actually computes",
   "devops",
   "What a REST API actually is",
-  "DSA"
+  "DSA",
+  "Horizontal vs vertical scaling",
+  "Containers vs virtual machines"
  ],
- "cat": 3,
- "theme": 5,
+ "cat": 5,
+ "theme": 7,
  "n": 0
 }
