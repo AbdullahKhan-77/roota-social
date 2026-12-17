@@ -439,7 +439,7 @@
  "topic": "Containers vs virtual machines",
  "category": "devops",
  "theme": "light",
- "approved": false,
+ "approved": true,
  "created": "2026-12-16T13:29:52",
  "issue": 22
 }
