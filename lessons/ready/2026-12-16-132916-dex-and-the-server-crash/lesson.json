@@ -390,7 +390,7 @@
  "topic": "Horizontal vs vertical scaling",
  "category": "design",
  "theme": "dark",
- "approved": false,
+ "approved": true,
  "created": "2026-12-16T13:29:16",
  "issue": 21
 }
