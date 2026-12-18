@@ -447,7 +447,7 @@
  "topic": "Hash maps, buckets and collisions",
  "category": "dsa",
  "theme": "dark",
- "approved": false,
+ "approved": true,
  "created": "2026-12-18T08:15:22",
  "issue": 26
 }
