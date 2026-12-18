@@ -6,9 +6,10 @@
   "What a REST API actually is",
   "DSA",
   "Horizontal vs vertical scaling",
-  "Containers vs virtual machines"
+  "Containers vs virtual machines",
+  "Hash maps, buckets and collisions"
  ],
- "cat": 5,
- "theme": 7,
+ "cat": 6,
+ "theme": 8,
  "n": 0
 }

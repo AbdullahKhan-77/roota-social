@@ -1,0 +1,453 @@
+{
+ "title": "Dex and the instant order lookup",
+ "kicker": "Hash maps explained",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex is building a database for his shop's inventory tracking system.",
+   "keys": [
+    "database"
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "find(itemId):",
+      "  for item in database:",
+      "    if item.id == target:",
+      "      return item"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "Ben, his boss, walks in looking worried about the system's performance.",
+   "keys": [
+    "worried"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center",
+     "face": "dex",
+     "when": "walks"
+    },
+    {
+     "op": "shot",
+     "type": "two",
+     "on": "dex",
+     "with": "ben"
+    }
+   ]
+  },
+  {
+   "say": "Customers report that retrieving a single item takes way too long.",
+   "keys": [
+    "too long."
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "Searching is dragging, Dex!",
+     "do": "explain",
+     "when": "report"
+    }
+   ]
+  },
+  {
+   "say": "Dex runs a test on the search function and stares at the screen.",
+   "keys": [
+    "stares"
+   ],
+   "do": [
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "Scanning 500,000 items...",
+      "Time: 4.8 seconds",
+      "Result: Item found"
+     ],
+     "tone": "error"
+    },
+    {
+     "op": "pop",
+     "text": "4.8 seconds",
+     "tone": "bad",
+     "when": "stares"
+    }
+   ]
+  },
+  {
+   "chapter": "Why",
+   "kicker": "Linear search",
+   "say": "His loop checks every single entry until it finally hits the match.",
+   "keys": [
+    "every single entry"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "array",
+     "id": "a",
+     "values": [
+      101,
+      204,
+      399,
+      412,
+      505
+     ],
+     "label": "items"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 0,
+     "when": "every"
+    },
+    {
+     "op": "ptr",
+     "id": "a",
+     "name": "i",
+     "at": 4,
+     "when": "match."
+    }
+   ]
+  },
+  {
+   "say": "With half a million items, the computer performs half a million operations.",
+   "keys": [
+    "half a million"
+   ],
+   "do": [
+    {
+     "op": "counter",
+     "id": "c",
+     "value": 500000,
+     "label": "operations",
+     "when": "half"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Ask Maya",
+   "say": "Dex calls Maya over to his desk to look at the code.",
+   "keys": [
+    "Maya"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "left",
+     "face": "dex"
+    },
+    {
+     "op": "walk",
+     "who": "maya",
+     "to": "left",
+     "face": "dex",
+     "when": "calls"
+    }
+   ]
+  },
+  {
+   "say": "She suggests he uses a hash map for constant time lookups.",
+   "keys": [
+    "hash map"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Why not use a hash map?",
+     "do": "explain",
+     "when": "suggests"
+    }
+   ]
+  },
+  {
+   "say": "Dex is confused about how a simple table solves his search speed.",
+   "keys": [
+    "confused"
+   ],
+   "do": [
+    {
+     "op": "act",
+     "who": "dex",
+     "do": "think"
+    },
+    {
+     "op": "shot",
+     "type": "close",
+     "on": "dex"
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "Hashing",
+   "say": "Maya explains that a hash function turns any ID into a bucket index.",
+   "keys": [
+    "hash function",
+    "bucket index"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "card",
+     "id": "k",
+     "title": "hash(ID)",
+     "text": "ID % 10",
+     "icon": "hash"
+    },
+    {
+     "op": "table",
+     "id": "m",
+     "title": "buckets",
+     "cols": [
+      "Index",
+      "Data"
+     ],
+     "rows": [
+      [
+       "0",
+       ""
+      ],
+      [
+       "1",
+       ""
+      ],
+      [
+       "2",
+       ""
+      ],
+      [
+       "3",
+       ""
+      ]
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "board",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "If he has ID 412, the function places it directly into bucket two.",
+   "keys": [
+    "bucket two"
+   ],
+   "do": [
+    {
+     "op": "set",
+     "id": "m",
+     "row": 2,
+     "col": 1,
+     "value": "ID 412",
+     "tone": "good",
+     "when": "places"
+    }
+   ]
+  },
+  {
+   "say": "But what if two different IDs map to the exact same bucket index?",
+   "keys": [
+    "same bucket index"
+   ],
+   "do": [
+    {
+     "op": "set",
+     "id": "m",
+     "row": 2,
+     "col": 1,
+     "value": "ID 412, ID 522",
+     "tone": "focus",
+     "when": "what"
+    }
+   ]
+  },
+  {
+   "say": "That is called a collision, so we store them in a small list.",
+   "keys": [
+    "collision"
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "Collision!",
+     "tone": "bad",
+     "when": "collision"
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Optimization",
+   "say": "Dex updates his logic to pre-calculate the hash map once.",
+   "keys": [
+    "updates"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "map = {id: item}",
+      "def find(id):",
+      "  return map[hash(id)]"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    }
+   ]
+  },
+  {
+   "say": "Now, the computer jumps straight to the bucket instead of scanning.",
+   "keys": [
+    "jumps straight"
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "0.001 seconds",
+     "tone": "good",
+     "when": "jumps"
+    }
+   ]
+  },
+  {
+   "say": "Ben returns, seeing the speed improvement is immediate.",
+   "keys": [
+    "immediate"
+   ],
+   "do": [
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center",
+     "face": "dex"
+    },
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "That is lightning fast!",
+     "do": "happy",
+     "when": "returns"
+    }
+   ]
+  },
+  {
+   "chapter": "The code",
+   "kicker": "Python syntax",
+   "say": "In Python, a dictionary is already a built-in hash map implementation.",
+   "keys": [
+    "dictionary"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "code",
+     "id": "c",
+     "lang": "python",
+     "lines": [
+      "# Hash map lookup",
+      "inventory = {412: 'Widget'}",
+      "item = inventory.get(412)",
+      "print(item)"
+     ]
+    }
+   ]
+  },
+  {
+   "say": "The get method handles the hashing and collision logic for you.",
+   "keys": [
+    "get method"
+   ],
+   "do": [
+    {
+     "op": "line",
+     "id": "c",
+     "line": 3,
+     "when": "get"
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Stop scanning long lists. Learn how hash maps turn seconds into milliseconds.",
+ "thumbnail": {
+  "label": "HASH MAPS",
+  "before": "4.8s",
+  "after": "0.001",
+  "after_unit": "seconds",
+  "who": "dex",
+  "pose": "happy"
+ },
+ "youtube_title": "Hash maps explained: How to search databases in constant time",
+ "youtube_description": "Learn how hash maps, buckets, and collisions work to speed up data lookups from O(n) to O(1). Dex fixes a slow search implementation using hash tables. Have you ever had to debug a hash collision? Let us know below.",
+ "linkedin_text": "Searching through a massive list takes forever because you look at every item.\n\nA hash map changes the game by using a hash function to jump directly to a bucket.\n\nKey takeaways:\n1. Hashing turns keys into bucket indices.\n2. Collisions happen when multiple keys map to the same index.\n3. Hash maps provide O(1) average lookup time.",
+ "x_text": "Stop scanning millions of rows. Hash maps use a hash function to find data in constant time, making slow lookups lightning fast.",
+ "hashtags": [
+  "hashmap",
+  "datastructures",
+  "algorithms",
+  "softwareengineering",
+  "coding"
+ ],
+ "topic": "Hash maps, buckets and collisions",
+ "category": "dsa",
+ "theme": "dark",
+ "approved": false,
+ "created": "2026-12-18T08:15:22",
+ "issue": 26
+}
