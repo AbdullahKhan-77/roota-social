@@ -1,0 +1,55 @@
+{
+  "title": "Self-hosted forensics for air-gapped infrastructure",
+  "linkedin_text": "Production code in finance and defense cannot leave the network. Roota runs on your servers to keep data private. It performs crash analysis using your own AI models. Only a compact evidence packet is generated. No code repository is sent externally. You see the token cost for every report.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota runs on your servers. It uses your own AI models for crash analysis. Sensitive code never leaves your private infrastructure.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota runs on your servers. Use your own models for crash forensics without sending code off-site. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing a local Roota instance connected to a private AI model inside a secure corporate network.",
+  "format": "hook",
+  "visual": {
+    "pill": "Your Servers",
+    "kicker": "For private infrastructure",
+    "headline": "Analyze crashes inside your own perimeter.",
+    "highlight": "inside your own perimeter",
+    "subline": "Roota works air-gapped using your local LLM. No code leaves the building.",
+    "terminal_line": "SIGNAL 11 (SIGSEGV) at 0x400bd2",
+    "alert_title": "trading-engine crash",
+    "alert_time": "4:12 AM"
+  },
+  "pillar": "your-servers-your-ai",
+  "kind": "reel",
+  "angle": "who this is for and who it isn't for",
+  "scenario": "dangling-string-view",
+  "look": {
+    "theme": "light",
+    "type": "display",
+    "layout": "center",
+    "deco": "grid",
+    "header": "classic",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "SelfHosted",
+      "DevSecOps"
+    ],
+    "linkedin": [
+      "Debugging",
+      "SelfHosted",
+      "DevSecOps"
+    ],
+    "x": [
+      "SelfHosted"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "SelfHosted",
+    "DevSecOps"
+  ],
+  "created": "2026-12-21T10:02:46+00:00"
+}

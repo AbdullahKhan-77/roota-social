@@ -1,0 +1,51 @@
+{
+  "title": "Bring your own model to crash forensics",
+  "linkedin_text": "Production code in finance and defense cannot leave the building. Roota runs on your infrastructure. You choose the AI model. Roota sends only a compact evidence packet. No full repo transfers. Token usage is visible per analysis. You control where the data stays.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota analyzes crashes on your servers. You choose the AI model. Data stays in your environment.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota runs on your servers using your preferred AI model. Only a compact evidence packet is sent. Your data never leaves your environment. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing Roota's local analysis pipeline, connecting a crash dump to a local model without external data transmission.",
+  "format": "note",
+  "visual": {
+    "pill": "Data sovereignty",
+    "kicker": "Local AI analysis",
+    "quote": "Roota runs on your servers. You select the model. Your code stays within your perimeter.",
+    "highlight": "Your code stays within your perimeter"
+  },
+  "pillar": "your-servers-your-ai",
+  "kind": "reel",
+  "angle": "bring your own model: why it matters",
+  "scenario": "odr-violation",
+  "look": {
+    "theme": "dark",
+    "type": "editorial",
+    "layout": "bottom",
+    "deco": "mark",
+    "header": "classic",
+    "object": "chat"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "DataPrivacy",
+      "OnPrem"
+    ],
+    "linkedin": [
+      "Debugging",
+      "DataPrivacy",
+      "OnPrem"
+    ],
+    "x": [
+      "SelfHosted"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "DataPrivacy",
+    "OnPrem"
+  ],
+  "created": "2026-12-21T10:18:03+00:00"
+}

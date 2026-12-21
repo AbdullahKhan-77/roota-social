@@ -1,0 +1,129 @@
+{
+  "title": "Roota crash forensics",
+  "linkedin_text": "Production C++ crashes often report a SIGSEGV at a site that appears healthy. The stack trace shows where the crash occurred, not why. Roota reconstructs the memory state from the minidump. It identifies the bad variable and traces the data flow back to the point of origin.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota identifies the bad variable in C++ crashes by mapping memory and registers.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota reconstructs C++ crash memory states to find the source of the fault. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical UI showing a C++ crash analysis with the faulting instruction, the bad variable, and the data flow path.",
+  "format": "explainer",
+  "visual": {
+    "service": "ingest-engine",
+    "signal": "SIGSEGV at 0x00000000",
+    "crash_fn": "Stream::process()",
+    "hook": {
+      "say": "A crash happens in your engine at midnight.",
+      "hl": "at midnight"
+    },
+    "problem": {
+      "say": "The stack trace shows you where it died, not why.",
+      "hl": "not why",
+      "pains": [
+        "Stripped symbols",
+        "Missing context"
+      ]
+    },
+    "cost": {
+      "say": "Engineers lose hours digging through memory maps.",
+      "hl": "lose hours"
+    },
+    "reveal": {
+      "say": "Roota automates the forensics.",
+      "hl": "Roota"
+    },
+    "how": {
+      "say": "Roota reads the dump, maps registers, and traces the bad value.",
+      "steps": [
+        "Load minidump",
+        "Symbolicate",
+        "Trace data flow",
+        "Report cause"
+      ]
+    },
+    "product": {
+      "say": "The report shows the variable that failed.",
+      "question": "Why did ingest-engine crash?",
+      "answer": "The buffer pointer was cleared by an async task.",
+      "evidence": [
+        {
+          "k": "Crash type",
+          "v": "null pointer dereference"
+        },
+        {
+          "k": "Bad value",
+          "v": "buffer_ptr == nullptr"
+        },
+        {
+          "k": "Set in",
+          "v": "Task::reset() at line 42"
+        }
+      ],
+      "crashes": [
+        {
+          "title": "Null read in Stream::process()",
+          "sig": "SIGSEGV",
+          "svc": "ingest-engine",
+          "n": "12"
+        }
+      ],
+      "code": [
+        "buffer_ptr->write(data);",
+        "// crash occurs here",
+        "if (buffer_ptr) { ... }"
+      ],
+      "fix": [
+        "if (buffer_ptr) {",
+        "  buffer_ptr->write(data); }"
+      ]
+    },
+    "features": {
+      "say": "Roota runs on your servers, using your own AI.",
+      "items": [
+        "Self-hosted",
+        "Air-gapped",
+        "Your own AI"
+      ]
+    },
+    "vision": {
+      "say": "Fix the root cause, not the stack trace.",
+      "hl": "root cause"
+    },
+    "theme": "light",
+    "pipeline": "product"
+  },
+  "pillar": "inside-roota",
+  "kind": "explainer",
+  "angle": "who Roota is for, and who it isn't for",
+  "scenario": "data-race-counter",
+  "look": {
+    "theme": "light",
+    "type": "editorial",
+    "layout": "bottom",
+    "deco": "dots",
+    "header": "classic",
+    "object": "terminal"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "SoftwareEngineering",
+      "CrashForensics"
+    ],
+    "linkedin": [
+      "Debugging",
+      "SoftwareEngineering",
+      "CrashForensics"
+    ],
+    "x": [
+      "DevTools"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "SoftwareEngineering",
+    "CrashForensics"
+  ],
+  "created": "2026-12-21T10:03:29+00:00"
+}

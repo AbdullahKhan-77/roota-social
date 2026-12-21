@@ -1,0 +1,55 @@
+{
+  "title": "Double free in FrameBuffer::~FrameBuffer()",
+  "linkedin_text": "The crash log points to FrameBuffer::~FrameBuffer().\nIt reports a SIGABRT from a double free.\nThe signal occurs at the destructor, but the bug exists in Encoder::submit().\nA buffer was copied by value instead of by reference.\nRoota traces the bad value back to the source assignment.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "A crash at the destructor is often a ghost. Roota traces the data flow to find the real error.\n\nJoin the waitlist, link in bio.",
+  "x_text": "A crash at FrameBuffer::~FrameBuffer() is rarely the fault of the destructor. Roota traces the data flow to identify the root cause. Join the waitlist: tryroota.dev",
+  "alt_text": "A diagram showing a memory trace from a crash at a destructor back to an object copy in a separate encoder function.",
+  "format": "hook",
+  "visual": {
+    "pill": "Forensics",
+    "kicker": "Why, not where",
+    "headline": "The crash is in the destructor, but the bug is in the copy.",
+    "highlight": "bug is in the copy",
+    "subline": "Roota ignores the stack trace noise to find where the bad pointer was actually created.",
+    "terminal_line": "SIGNAL 6 (SIGABRT) at 0x40129c",
+    "alert_title": "video-encoder crashed",
+    "alert_time": "4:12 AM"
+  },
+  "pillar": "cpp-crash-education",
+  "kind": "post",
+  "angle": "the one-line fix and why it works",
+  "scenario": "double-free",
+  "look": {
+    "theme": "dark",
+    "type": "editorial",
+    "layout": "top",
+    "deco": "mark",
+    "header": "chip",
+    "object": "commit"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "Programming",
+      "SystemsProgramming"
+    ],
+    "linkedin": [
+      "Cpp",
+      "Programming",
+      "SystemsProgramming"
+    ],
+    "x": [
+      "Cpp"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "Programming",
+    "SystemsProgramming"
+  ],
+  "created": "2026-12-21T10:03:22+00:00"
+}

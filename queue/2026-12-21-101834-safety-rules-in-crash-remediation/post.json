@@ -1,0 +1,138 @@
+{
+  "title": "Safety rules in crash remediation",
+  "linkedin_text": "Roota automates crash forensics based on your safety rules. Every remediation step is logged, reversible, and subject to daily limits. A human always reviews and merges the generated patch.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota automates crash forensics within your safety rules. Every patch requires human review.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota automates crash forensics, but you define the safety rules. Every action is logged and requires human review. Join the waitlist: tryroota.dev",
+  "alt_text": "A screenshot showing a configuration panel for Roota safety rules including human-in-the-loop switches, daily action limits, and a log of past remediation attempts.",
+  "format": "explainer",
+  "visual": {
+    "service": "ingest-engine",
+    "signal": "SIGSEGV at 0x00005555",
+    "crash_fn": "Queue::pop()",
+    "hook": {
+      "say": "Safety matters when you automate C++ crash fixes.",
+      "hl": "Safety matters"
+    },
+    "problem": {
+      "say": "The stack trace shows the crash, but the bug is silent.",
+      "hl": "bug is silent",
+      "pains": [
+        "No root cause",
+        "Manual review",
+        "Nighttime alerts"
+      ]
+    },
+    "cost": {
+      "say": "Manual firefighting keeps engineers from building features.",
+      "hl": "manual firefighting"
+    },
+    "reveal": {
+      "say": "Roota brings automated diagnostics into your existing environment.",
+      "hl": "Roota"
+    },
+    "how": {
+      "say": "Roota reproduces the crash in a sandbox and verifies every potential patch.",
+      "steps": [
+        "Sandbox replay",
+        "Fix generation",
+        "Test validation",
+        "Human review"
+      ]
+    },
+    "product": {
+      "say": "You define the rules. Roota follows your safety protocols.",
+      "question": "Can I trust Roota in production?",
+      "answer": "Roota only patches crashes after your team reviews and approves the evidence.",
+      "evidence": [
+        {
+          "k": "Crash type",
+          "v": "Buffer overflow"
+        },
+        {
+          "k": "Bad value",
+          "v": "size_t overflow"
+        },
+        {
+          "k": "Set in",
+          "v": "Buffer.cpp:42"
+        }
+      ],
+      "crashes": [
+        {
+          "title": "Overflow in Queue::pop()",
+          "sig": "SIGSEGV",
+          "svc": "ingest-engine",
+          "n": "12"
+        },
+        {
+          "title": "Null read in Parser::run()",
+          "sig": "SIGSEGV",
+          "svc": "ingest-engine",
+          "n": "8"
+        },
+        {
+          "title": "Abort in Net::init()",
+          "sig": "SIGABRT",
+          "svc": "gateway",
+          "n": "2"
+        }
+      ],
+      "code": [
+        "char* buf = new char[n];",
+        "memcpy(buf, data, n);",
+        "return buf;"
+      ],
+      "fix": [
+        "if (n > MAX_SIZE) return;",
+        "char* buf = new char[n];"
+      ]
+    },
+    "features": {
+      "say": "Roota runs on your servers with your AI and proven fixes.",
+      "items": [
+        "Your servers",
+        "Your AI",
+        "Proven fixes",
+        "Strict safety"
+      ]
+    },
+    "vision": {
+      "say": "Keep control while Roota handles the crash details.",
+      "hl": "Keep control"
+    },
+    "theme": "dark",
+    "pipeline": "product"
+  },
+  "pillar": "inside-roota",
+  "kind": "explainer",
+  "angle": "what Roota will never do on its own (safety rules)",
+  "scenario": "integer-overflow-size",
+  "look": {
+    "theme": "green",
+    "type": "editorial",
+    "layout": "center",
+    "deco": "mark",
+    "header": "classic",
+    "object": "terminal"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp"
+    ],
+    "linkedin": [
+      "Debugging",
+      "Cpp"
+    ],
+    "x": [
+      "DevTools"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp"
+  ],
+  "created": "2026-12-21T10:18:34+00:00"
+}

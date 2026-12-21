@@ -1,0 +1,98 @@
+{
+  "title": "Use-after-free in chat-server",
+  "linkedin_text": "Production crashes at 3 AM mean manual firefighting. Roota is developing Night Guard to manage this. It reproduces crashes in a sandbox, tests fixes, and runs sanitizers. A pull request with evidence waits for your review in the morning. Night Guard is in development.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "Roota is developing Night Guard to reproduce crashes and verify fixes overnight. A pull request is ready when you wake up.\n\nJoin the waitlist, link in bio.",
+  "x_text": "Roota is developing Night Guard to reproduce crashes and verify fixes while you sleep. A tested PR waits for your morning review. Join the waitlist: tryroota.dev",
+  "alt_text": "A technical diagram showing a crash report flow from detection to sandbox reproduction, verification with ASan, and a final generated pull request.",
+  "format": "crash_fix",
+  "visual": {
+    "pill": "Proven fixes",
+    "kicker": "Night Guard in development",
+    "title": "Use-after-free in Connection::onMessage()",
+    "highlight": "Use-after-free",
+    "language": "cpp",
+    "service": "chat-server",
+    "signal": "SIGNAL 11 (SIGSEGV) at 0x7ffd5a12",
+    "trace_title": "chat-server · SIGSEGV",
+    "trace_lines": [
+      "#0 Connection::onMessage() conn.cpp:112",
+      "#1 Dispatcher::process() disp.cpp:45",
+      "#2 EventLoop::run() loop.cpp:202",
+      "#3 Thread::start() thread.cpp:15"
+    ],
+    "culprit_index": 0,
+    "file_ref": "net/conn.cpp:112",
+    "evidence": [
+      {
+        "k": "Crash type",
+        "v": "use-after-free"
+      },
+      {
+        "k": "Bad value",
+        "v": "lambda captured this after delete"
+      },
+      {
+        "k": "Set in",
+        "v": "Connection::start() conn.cpp:48"
+      }
+    ],
+    "root_cause": "An async callback captured raw `this` and fired after the connection was destroyed.",
+    "short_cause": "Async callback captures destroyed pointer.",
+    "fix_diff": [
+      {
+        "op": "-",
+        "code": "[this]() { this->send(); }"
+      },
+      {
+        "op": "+",
+        "code": "[weak = weak_from_this()]() {"
+      },
+      {
+        "op": "+",
+        "code": "  if (auto s = weak.lock()) s->send();"
+      }
+    ],
+    "verify": [
+      "Original crash replayed: no longer occurs",
+      "142 / 142 tests pass",
+      "ASan + TSan clean"
+    ]
+  },
+  "pillar": "proven-fixes",
+  "kind": "post",
+  "angle": "the difference between a suggested fix and a verified one",
+  "scenario": "lambda-capture-this",
+  "look": {
+    "theme": "green",
+    "type": "editorial",
+    "layout": "top",
+    "deco": "rings",
+    "header": "classic",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Debugging",
+      "Cpp",
+      "SRE",
+      "OnCall"
+    ],
+    "linkedin": [
+      "Debugging",
+      "SRE",
+      "OnCall"
+    ],
+    "x": [
+      "SRE"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Debugging",
+    "Cpp",
+    "SRE",
+    "OnCall"
+  ],
+  "created": "2026-12-21T10:17:58+00:00"
+}

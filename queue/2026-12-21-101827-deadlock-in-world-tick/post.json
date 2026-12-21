@@ -1,0 +1,55 @@
+{
+  "title": "Deadlock in World::tick()",
+  "linkedin_text": "The watchdog kills the game server after 30 seconds of silence. The stack trace points to World::tick(). It looks like an infinite loop. It is a deadlock. Physics::step() locks the physics mutex then the world mutex. World::tick() locks the world then the physics. The threads are stuck in a circular wait. Roota traces the mutex acquisition order to find the conflict.\n\nJoin the waitlist: tryroota.dev",
+  "instagram_caption": "The stack trace points to World::tick() but it is a deadlock. Roota traces the mutex acquisition order to find the conflict.\n\nJoin the waitlist, link in bio.",
+  "x_text": "The watchdog killed the game server after 30 seconds. The stack trace points to World::tick(), but the bug is a deadlock in Physics::step(). Roota traces the mutex order to find the conflict. Join the waitlist: tryroota.dev",
+  "alt_text": "An alert showing a SIGABRT signal at 3:07 AM, indicating a deadlock in the game server's tick function caused by conflicting mutex locks.",
+  "format": "hook",
+  "visual": {
+    "pill": "Forensics",
+    "kicker": "Why-Not-Where",
+    "headline": "The crash is a deadlock, not an infinite loop.",
+    "highlight": "deadlock, not an",
+    "subline": "The line that crashed is just where the watchdog timed out, not where the mutexes conflicted.",
+    "terminal_line": "SIGNAL 6 (SIGABRT) at 0x4f22a1",
+    "alert_title": "game-server stalled",
+    "alert_time": "3:07 AM"
+  },
+  "pillar": "cpp-crash-education",
+  "kind": "post",
+  "angle": "common wrong guesses for this crash",
+  "scenario": "deadlock-watchdog",
+  "look": {
+    "theme": "light",
+    "type": "editorial",
+    "layout": "center",
+    "deco": "none",
+    "header": "chip",
+    "object": "alert"
+  },
+  "tags": {
+    "instagram": [
+      "Roota",
+      "Cpp",
+      "Debugging",
+      "LowLevel",
+      "CodingTips"
+    ],
+    "linkedin": [
+      "Cpp",
+      "LowLevel",
+      "CodingTips"
+    ],
+    "x": [
+      "Cpp"
+    ]
+  },
+  "hashtags": [
+    "Roota",
+    "Cpp",
+    "Debugging",
+    "LowLevel",
+    "CodingTips"
+  ],
+  "created": "2026-12-21T10:18:27+00:00"
+}
