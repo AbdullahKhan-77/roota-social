@@ -1,0 +1,450 @@
+{
+ "title": "Dex and the frozen UI",
+ "kicker": "Systems programming",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex is building a heavy data processor for Ben's analytics dashboard.",
+   "keys": [
+    "Dex",
+    "processor"
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "process_data()",
+      "  for i in range(1000):",
+      "    render_frame(i)",
+      "    calculate_heavy_math()"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "He runs the app, but the interface immediately freezes solid.",
+   "keys": [
+    "freezes"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "dex"
+    },
+    {
+     "op": "pop",
+     "text": "Not Responding",
+     "tone": "bad",
+     "when": "freezes"
+    }
+   ]
+  },
+  {
+   "say": "Ben walks over and taps the screen, looking impatient.",
+   "keys": [
+    "Ben"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door",
+     "face": "dex"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center",
+     "face": "dex",
+     "when": "over"
+    },
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "It's stuck again, Dex!",
+     "do": "explain",
+     "when": "impatient"
+    }
+   ]
+  },
+  {
+   "say": "Dex realizes the math task is blocking the UI from updating.",
+   "keys": [
+    "blocking"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "over",
+     "on": "dex"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "UI Thread",
+      "    |",
+      "    x-- Blocked by Math",
+      "    |",
+      "    Render Loop"
+     ],
+     "tone": "error"
+    }
+   ]
+  },
+  {
+   "chapter": "Why it's slow",
+   "kicker": "Single process",
+   "say": "A process is a heavy container with its own private memory and resources.",
+   "keys": [
+    "process",
+    "container"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "memory",
+     "id": "mem",
+     "stack": [
+      {
+       "name": "Process",
+       "value": "ID: 402"
+      }
+     ],
+     "heap": [
+      {
+       "id": "h1",
+       "label": "Mem Segment",
+       "value": "1GB"
+      }
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "If you do everything in one thread, long tasks halt the whole thing.",
+   "keys": [
+    "one thread"
+   ],
+   "do": [
+    {
+     "op": "stack",
+     "id": "s",
+     "kind": "stack",
+     "items": [
+      "Main Thread"
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "dex"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Ask Maya",
+   "say": "Maya watches from the next desk and suggests a change.",
+   "keys": [
+    "Maya"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "right",
+     "face": "dex"
+    },
+    {
+     "op": "shot",
+     "type": "wide"
+    }
+   ]
+  },
+  {
+   "say": "She says, keep the UI in one thread and move the math to another.",
+   "keys": [
+    "another"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Threads share memory!",
+     "do": "explain",
+     "when": "another"
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "Threads vs Processes",
+   "say": "Processes are isolated, but threads are lightweight workers living inside a process.",
+   "keys": [
+    "lightweight",
+    "workers"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "memory",
+     "id": "mem",
+     "stack": [
+      {
+       "name": "Thread 1 (UI)",
+       "value": "Fast"
+      },
+      {
+       "name": "Thread 2 (Math)",
+       "value": "Heavy"
+      }
+     ],
+     "heap": [
+      {
+       "id": "h1",
+       "label": "Shared Memory",
+       "value": "Global"
+      }
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "wide"
+    }
+   ]
+  },
+  {
+   "say": "Because threads share memory, they can cooperate without heavy copying.",
+   "keys": [
+    "share memory"
+   ],
+   "do": [
+    {
+     "op": "packet",
+     "from": "mem",
+     "to": "mem",
+     "label": "data"
+    },
+    {
+     "op": "shot",
+     "type": "close",
+     "on": "mem"
+    }
+   ]
+  },
+  {
+   "say": "If the math thread hangs, the UI thread keeps running perfectly fine.",
+   "keys": [
+    "UI thread",
+    "running"
+   ],
+   "do": [
+    {
+     "op": "set",
+     "id": "mem",
+     "stack": [
+      {
+       "name": "UI Thread",
+       "value": "60 FPS"
+      },
+      {
+       "name": "Math Thread",
+       "value": "Busy"
+      }
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "wide"
+    }
+   ]
+  },
+  {
+   "say": "Processes are like separate houses, while threads are rooms in one home.",
+   "keys": [
+    "houses",
+    "rooms"
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "Process = House",
+     "tone": "info",
+     "when": "houses"
+    },
+    {
+     "op": "pop",
+     "text": "Thread = Room",
+     "tone": "focus",
+     "when": "rooms"
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Multithreading",
+   "say": "Dex rewrites his logic to spin up a background worker thread.",
+   "keys": [
+    "background worker"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "import threading",
+      "t = threading.Thread",
+      "t.start()",
+      "run_ui_loop()"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "shot",
+     "type": "over",
+     "on": "dex"
+    }
+   ]
+  },
+  {
+   "say": "Now the math runs in the background while the UI stays responsive.",
+   "keys": [
+    "responsive"
+   ],
+   "do": [
+    {
+     "op": "pop",
+     "text": "UI: 60 FPS",
+     "tone": "good",
+     "when": "responsive"
+    }
+   ]
+  },
+  {
+   "say": "Ben tests it and finally gives a thumbs up.",
+   "keys": [
+    "thumbs up"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "center"
+    },
+    {
+     "op": "act",
+     "who": "ben",
+     "do": "happy",
+     "when": "thumbs up"
+    }
+   ]
+  },
+  {
+   "chapter": "The code",
+   "kicker": "Core logic",
+   "say": "Here is how simple Python threading looks in practice.",
+   "keys": [
+    "Python",
+    "threading"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "code",
+     "id": "c",
+     "lang": "python",
+     "lines": [
+      "import threading",
+      "def math():",
+      "  # heavy lifting",
+      "worker = threading.Thread(target=math)",
+      "worker.start()"
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "screen"
+    }
+   ]
+  },
+  {
+   "say": "The key is start, which tells the OS to manage the execution.",
+   "keys": [
+    "start"
+   ],
+   "do": [
+    {
+     "op": "line",
+     "id": "c",
+     "line": 4,
+     "note": "spawns new thread"
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Stuck UI? Stop blocking the main thread and learn the difference between processes and threads.",
+ "thumbnail": {
+  "label": "THREADS VS PROCESS",
+  "line": "Why your app freezes",
+  "who": "dex",
+  "pose": "facepalm"
+ },
+ "youtube_title": "Processes vs Threads: Why your app freezes explained",
+ "youtube_description": "Ever wonder why your app stops responding? Dex explains the difference between processes and threads, and how to use multithreading to keep your UI smooth. Learn how to manage execution in your next interview or project. Drop a question below!",
+ "linkedin_text": "Processes are isolated containers with their own memory space.\nThreads are lightweight workers that share memory within a single process.\nUsing processes for everything is heavy and slow.\nUsing threads keeps your UI responsive during background tasks.\nKnowing when to use which is a systems design fundamental.",
+ "x_text": "Processes have private memory, while threads share it. Use threads to keep your UI responsive while running heavy background tasks.",
+ "hashtags": [
+  "softwareengineering",
+  "multithreading",
+  "computerscience",
+  "programming",
+  "systemdesign"
+ ],
+ "topic": "Processes vs threads",
+ "category": "systems",
+ "theme": "light",
+ "approved": false,
+ "created": "2026-12-21T08:55:51",
+ "issue": 31
+}

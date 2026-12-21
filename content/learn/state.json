@@ -7,9 +7,10 @@
   "DSA",
   "Horizontal vs vertical scaling",
   "Containers vs virtual machines",
-  "Hash maps, buckets and collisions"
+  "Hash maps, buckets and collisions",
+  "Processes vs threads"
  ],
- "cat": 6,
- "theme": 8,
+ "cat": 7,
+ "theme": 9,
  "n": 0
 }
