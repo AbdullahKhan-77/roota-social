@@ -8,9 +8,12 @@
   "Horizontal vs vertical scaling",
   "Containers vs virtual machines",
   "Hash maps, buckets and collisions",
-  "Processes vs threads"
+  "Processes vs threads",
+  {
+   "Clean code": "naming things well"
+  }
  ],
- "cat": 7,
- "theme": 9,
+ "cat": 8,
+ "theme": 10,
  "n": 0
 }

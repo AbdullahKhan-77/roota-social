@@ -1,0 +1,366 @@
+{
+ "title": "Dex and the Mystery Method Name",
+ "kicker": "Clean Code",
+ "beats": [
+  {
+   "chapter": "The problem",
+   "say": "Dex is refactoring a legacy service that calculates user discounts. He finds this function buried deep in the codebase.",
+   "keys": [
+    "Dex",
+    "refactoring"
+   ],
+   "do": [
+    {
+     "op": "scene",
+     "set": "office"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "type"
+    },
+    {
+     "op": "screen",
+     "name": "main",
+     "lines": [
+      "def f1(d):",
+      "  x = d * 0.1",
+      "  return x"
+     ],
+     "tone": "code"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "The code works, but Ben stops by during the review process and looks confused.",
+   "keys": [
+    "Ben"
+   ],
+   "do": [
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "door"
+    },
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "ben",
+     "move": "push"
+    },
+    {
+     "op": "walk",
+     "who": "ben",
+     "to": "center",
+     "face": "dex",
+     "when": "Ben"
+    }
+   ]
+  },
+  {
+   "say": "He has no idea what 'f1' or 'd' actually represent in this business context.",
+   "keys": [
+    "no idea"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "over",
+     "on": "dex",
+     "when": "he"
+    },
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "What is f1? And why is d a float?",
+     "do": "explain",
+     "when": "no idea"
+    }
+   ]
+  },
+  {
+   "say": "Dex shrugs, but realizes the code is impossible to maintain for new team members.",
+   "keys": [
+    "impossible"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "close",
+     "on": "dex"
+    },
+    {
+     "op": "act",
+     "who": "dex",
+     "do": "shrug"
+    },
+    {
+     "op": "pop",
+     "text": "Unreadable",
+     "tone": "bad",
+     "when": "impossible"
+    }
+   ]
+  },
+  {
+   "chapter": "Why naming matters",
+   "kicker": "Context",
+   "say": "Poor names force developers to stop reading the logic and start digging through the implementation just to guess the intent.",
+   "keys": [
+    "Poor names"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "code",
+     "id": "code",
+     "lang": "python",
+     "lines": [
+      "def f1(d):",
+      "  return d * 0.1"
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "screen",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "A good name should act as documentation, telling you the 'why' before you even see the 'how'.",
+   "keys": [
+    "name"
+   ],
+   "do": [
+    {
+     "op": "line",
+     "id": "code",
+     "line": 1,
+     "note": "What does this mean?"
+    }
+   ]
+  },
+  {
+   "chapter": "The idea",
+   "kicker": "Better Names",
+   "say": "Maya stops by to help with the cleanup.",
+   "keys": [
+    "Maya"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "maya",
+     "at": "right"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "push"
+    }
+   ]
+  },
+  {
+   "say": "She suggests using descriptive, intent-revealing names to replace the cryptic abbreviations.",
+   "keys": [
+    "descriptive"
+   ],
+   "do": [
+    {
+     "op": "say",
+     "who": "maya",
+     "text": "Name it for the intention, not just the math.",
+     "do": "explain",
+     "when": "suggests"
+    }
+   ]
+  },
+  {
+   "say": "Dex starts renaming the function to reflect the specific discount logic.",
+   "keys": [
+    "discount"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "dex",
+     "move": "push"
+    },
+    {
+     "op": "act",
+     "who": "dex",
+     "do": "type"
+    }
+   ]
+  },
+  {
+   "chapter": "How it works",
+   "kicker": "Renaming",
+   "say": "First, he identifies that the input is a price and the factor is a ten percent discount.",
+   "keys": [
+    "identifies"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "code",
+     "id": "code",
+     "lang": "python",
+     "lines": [
+      "def f1(d):",
+      "  # returns 10% off",
+      "  return d * 0.1"
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "screen",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "say": "Then, he refactors it to use a clear verb-noun pair: calculatediscount.",
+   "keys": [
+    "verb",
+    "noun"
+   ],
+   "do": [
+    {
+     "op": "line",
+     "id": "code",
+     "line": 1,
+     "note": "Change to calculate_discount(price)"
+    }
+   ]
+  },
+  {
+   "say": "Now, the name acts as built-in documentation for the entire team to see.",
+   "keys": [
+    "documentation"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "code",
+     "id": "code",
+     "lang": "python",
+     "lines": [
+      "def calculate_discount(price):",
+      "  return price * 0.10"
+     ]
+    },
+    {
+     "op": "shot",
+     "type": "screen",
+     "move": "still"
+    }
+   ]
+  },
+  {
+   "chapter": "The fix",
+   "kicker": "Clear code",
+   "say": "Ben returns, glances at the new code, and finally understands the logic immediately.",
+   "keys": [
+    "understands"
+   ],
+   "do": [
+    {
+     "op": "clear",
+     "id": "all"
+    },
+    {
+     "op": "cast",
+     "who": "ben",
+     "at": "center"
+    },
+    {
+     "op": "cast",
+     "who": "dex",
+     "at": "desk",
+     "pose": "happy"
+    },
+    {
+     "op": "shot",
+     "type": "wide",
+     "move": "still"
+    },
+    {
+     "op": "say",
+     "who": "ben",
+     "text": "Ah, much better! That makes sense now.",
+     "do": "happy",
+     "when": "understands"
+    }
+   ]
+  },
+  {
+   "say": "Naming is a small change with a massive impact on long-term readability. Names are code.",
+   "keys": [
+    "readability"
+   ],
+   "do": [
+    {
+     "op": "shot",
+     "type": "medium",
+     "on": "dex",
+     "move": "push"
+    },
+    {
+     "op": "say",
+     "who": "dex",
+     "text": "Code is read more often than written.",
+     "do": "explain",
+     "when": "readability"
+    }
+   ]
+  }
+ ],
+ "instagram_caption": "Stop wasting time guessing what your functions do. Learn the power of descriptive naming. Your future self will thank you.",
+ "thumbnail": {
+  "label": "CLEAN CODE",
+  "line": "Why naming matters",
+  "who": "dex",
+  "pose": "point"
+ },
+ "youtube_title": "Clean code: Why naming things well saves your team",
+ "youtube_description": "Dex learns that naming functions correctly makes code easier to read and maintain. Proper naming is a core clean code practice.",
+ "linkedin_text": "Good code doesn't just work, it explains itself.\n\nStop naming things like f1 or data2.\n\nUse descriptive, intent-revealing names that tell a story.\n\nCode is read more often than it is written.",
+ "x_text": "Naming is the most important part of writing maintainable code. If your function name doesn't explain the intention, your code is already broken.",
+ "hashtags": [
+  "cleancode",
+  "programming",
+  "softwareengineering",
+  "developer",
+  "bestpractices"
+ ],
+ "topic": {
+  "Clean code": "naming things well"
+ },
+ "category": "swe",
+ "theme": "dark",
+ "approved": false,
+ "created": "2026-12-22T08:53:50",
+ "issue": 34
+}
